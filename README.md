@@ -19,7 +19,7 @@ In summary, [Boden, Hu '94] and [Alfaya, Gómez '21] provide a description of th
 
 1. Clone the repository
    ```sh
-   git clone https://github.com/your_username/AI_for_Math_Development.git
+   git clone https://github.com/CIAMOD/stability_chambers.git
    ```
 2. Install the required packages
    ```sh
