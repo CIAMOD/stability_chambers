@@ -1,0 +1,62 @@
+# Stability Chamber Analysis
+## 1. Definitions
+- $X$: irreducible smooth complex projective curve.
+- $g$: genus of $X$.
+    - Number of holes in $X$.
+    - $g \in \mathbb{Z}_{\ge 0}$.
+- $ξ$: line bundle on $X$.
+    - Vector bundle of rank 1 and degree $d$.
+    - $d \in \mathbb{Z}_{\ge 0}$.
+- $D$: effective divisor on $X$. 
+    - Set of marked points, $D = \{x_1, \dots, x_n\}$
+    - $|D| = n \in \mathbb{N}$
+    - $x_i$ acts as an index. For all we care, $x_i \equiv 1 \le x \le n$.
+- $\alpha$: rank r generic full flag system of weights. 
+    - $\alpha \in \mathbb{M}_{nr}, 0 \le \alpha_{xi} \le 1$
+- $\bar n$: admissible matrix
+    - $\bar n \in \mathbb{M}_{nr}, \bar n_{xi} \in \{0, 1\}$
+    - $\sum_{i=1}^r \bar n_{xi} = r', \space\space \forall x, \space\space 0 \lt r' \lt r$
+- $\mathcal{N}$: set of admissible $\bar n$
+    - $S = |\mathcal{N}|$
+    - (Optional) Make this a tensor somehow.
+- $M(r, \alpha, d, \bar n) = \Bigl\lfloor \frac{r'd+r'\sum_{xi}\alpha_{xi} - r\sum_{xi}n_{xi}\alpha_{xi}}{r} \Bigl\rfloor \in \mathbb{N}$
+- $\overline{M}$: identifier vector
+    - Fixing $r$, $n$ and $d$, and choosing an ordering for all admisible $\bar n$ we can calculate the identifier vector of $\alpha$ as follows:
+    - $(M(r, \alpha, d, \bar n))_{\bar n \in \mathcal{N}} \in \mathbb{Z}^{S}$
+    - (Optional) Make this a tensor.
+
+## 2. Theorems
+
+> **Corollary 10.2.** Let $\alpha$ and $\alpha'$ be rank $r$ systems of weights such that <ins>for every admissible</ins> $\bar n$, $M(r, \alpha, d, \bar n) = M(r, \alpha', d, \bar n)$ then $\alpha$ and $\alpha'$ belong to the same stability chamber.
+
+> **Proposition 10.3.** There is a finite number of stability chambers in ∆.
+
+## 3. Calculations and Ideas
+
+- Lets calculate the number of admissible $\bar n$ for a given $r$ and $n$, $S(r, n)$.
+
+$$S(r, n) = \sum_{r'=1}^{r-1} \binom{r}{r'}^{n}$$
+
+- One way to tensorize $\mathcal{N}$ could be:
+    - Separate $\mathcal{N}$ into $r-1$ tensors, one for each $r'$.
+    - Each tensor would be an ($n$+2)-order tensor, $T_{r'} : \mathbb{Z}_2^{ r \choose r'} \times \mathbb{Z}_2^{ r \choose r'} \times \dots \times \mathbb{Z}_2^{ r \choose r'} \times \mathbb{Z}_2^{n} \times \mathbb{Z}_2^{r}$
+
+
+## 4. Code
+
+### 4.1. Analysis of $S(r, n)$
+
+We calculate S for fixed values of $r$ and $n$ and see how it grows. This helps us to get an idea of the order of magnitude of the number of admissible $\bar n$ we are dealing with.
+
+<h4 style="text-align: center;padding-top:10px;"><b>Fixing n</b></h4>
+<img src="./images/log_S_fixed_n_2.png" width="80%" style="display: block; margin: 0 auto">
+<img src="./images/log_S_fixed_n_5.png" width="80%" style="display: block; margin: 0 auto">
+<img src="./images/log_S_fixed_n_10.png" width="80%" style="display: block; margin: 0 auto">
+
+<h4 style="text-align: center;padding-top:10px;"><b>Fixing r</b></h4>
+<img src="./images/log_S_fixed_r_2.png" width="80%" style="display: block; margin: 0 auto">
+<img src="./images/log_S_fixed_r_5.png" width="80%" style="display: block; margin: 0 auto">
+<img src="./images/log_S_fixed_r_10.png" width="80%" style="display: block; margin: 0 auto">
+
+<h4 style="text-align: center;padding-top:10px;"><b>Contour plot</b></h4>
+<img src="./images/log_S_3d_10_10.png" width="80%" style="display: block; margin: 0 auto">
