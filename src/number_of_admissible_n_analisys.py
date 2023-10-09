@@ -12,10 +12,10 @@ def nchoosek(n, k):
         # Separate multiplication and division to avoid rounding errors
         coeff *= n - r + 1
         coeff /= r
-    return coeff
+    return int(coeff)
 
 
-def calculate_S(n, r):
+def calculate_S(n, r, add_trivial_cases=True):
     """
     Calculates S(n,r) for a given n and r.
     S(n, r) = sum_{r'=1}^r-1 nchoosek(r, r')^n
@@ -31,9 +31,10 @@ def calculate_S(n, r):
         S += r_choose_rp_pow_n
 
     # Add trivial cases r = 0 and r = r_max
-    S += 2
+    if add_trivial_cases:
+        S += 2
 
-    return S
+    return int(S)
 
 
 def plot_S_fixed_n(n, r_max, log_scale=False):

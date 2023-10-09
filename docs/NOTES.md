@@ -12,7 +12,7 @@
     - $|D| = n \in \mathbb{N}$
     - $x_i$ acts as an index. For all we care, $x_i \equiv 1 \le x \le n$.
 - $\alpha$: rank r generic full flag system of weights. 
-    - $\alpha \in \mathbb{M}_{nr}, 0 \le \alpha_{xi} \le 1$
+    - $\alpha \in \mathbb{M}_{nr}, 0 \le \alpha_{xi} \lt 1$
 - $\bar n$: admissible matrix
     - $\bar n \in \mathbb{M}_{nr}, \bar n_{xi} \in \{0, 1\}$
     - $\sum_{i=1}^r \bar n_{xi} = r', \space\space \forall x, \space\space 0 \lt r' \lt r$
@@ -41,6 +41,7 @@ $$S(r, n) = \sum_{r'=1}^{r-1} \binom{r}{r'}^{n}$$
     - Separate $\mathcal{N}$ into $r-1$ tensors, one for each $r'$.
     - Each tensor would be an ($n$+2)-order tensor, $T_{r'} : \mathbb{Z}_2^{ r \choose r'} \times \mathbb{Z}_2^{ r \choose r'} \times \dots \times \mathbb{Z}_2^{ r \choose r'} \times \mathbb{Z}_2^{n} \times \mathbb{Z}_2^{r}$
 
+- Since the upper bound for $M(r, d) = \frac{(r-1)d}{r} + (r-1)|D|$, we can use np.int32 as the dtype, since it can hold up to $2^{31}-1 = 2,147,483,647$.
 
 ## 4. Code
 
