@@ -1,5 +1,6 @@
 import numpy as np
-from number_of_admissible_n_analisys import calculate_S, nchoosek
+import matplotlib.pyplot as plt
+from number_of_admissible_n_analisys import calculate_S
 import itertools
 
 
@@ -23,14 +24,8 @@ def calculate_M(r: int, alpha: np.ndarray, d: int, n_hat: np.ndarray):
     M : int
     """
 
-    alpha_shape = alpha.shape
-    n_hat_shape = n_hat.shape
-
-    n = n_hat_shape[0]  # Number of points
-
-    assert alpha_shape[0] == n, "alpha must be of shape (n, r)"
-    assert alpha_shape[1] == r, "alpha must be of shape (n, r)"
-    assert alpha_shape == n_hat_shape, "alpha and n_ must have the same shape"
+    assert alpha.shape == (n_hat.shape[0], r), "alpha must have shape (n, r)"
+    assert alpha.shape == n_hat.shape, "alpha and n_ must have the same shape"
 
     r_prime = np.sum(n_hat[0])  # Get r'
 
@@ -137,7 +132,6 @@ def generate_admissible_matrices(n: int, r: int):
         for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
             N[:, :, i] = n_
             i += 1
-
     return N
 
 
@@ -156,23 +150,48 @@ def generate_M_vector(r: int, alpha: np.ndarray, d: int):
 
     Returns
     -------
-    M : np.ndarray
+    M : list[int]
         Vector of shape (S,) containing the values of M(r, alpha, d)
         for all admissible matrices \bar n.
     """
 
     n = alpha.shape[0]  # Number of points
-    S = calculate_S(n, r, add_trivial_cases=False)  # Size of the vector
 
-    M = np.zeros(S, dtype=int)
+    M = []  # Vector of M(r, alpha, d) for all admissible matrices
 
     # Generate all possible admissible matrices
-    i = 0
     for r_prime in range(1, r):
         for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
-            M[i] = calculate_M_fast(r, alpha, d, n_, r_prime)
-            i += 1
+            M.append(calculate_M_fast(r, alpha, d, n_, r_prime))
     return M
+
+
+def generate_random_alpha_matrices(n: int, r: int, n_alphas: int):
+    """
+    Generate n_alphas random alpha matrices.
+
+    Parameters
+    ----------
+    n : int
+        Number of points
+    r : int
+        Rank of the matrix
+    n_alphas : int
+        Number of random alpha matrices to generate
+
+    Returns
+    -------
+    alphas : np.ndarray
+        Array of shape (n_alphas, n, r) containing the random alpha matrices.
+    """
+
+    # Random numbers between [0, 1)
+    alphas = np.random.uniform(size=(n_alphas, n, r))
+
+    # sort the alpha matrices
+    alphas = np.sort(alphas, axis=2)
+
+    return alphas
 
 
 def bomb_chamber(n: int, r: int, d: int, n_alphas: int):
@@ -199,33 +218,8 @@ def bomb_chamber(n: int, r: int, d: int, n_alphas: int):
         belonging to each hash as values.
     """
 
-    # Generate n_alphas random alpha matrices
-    alphas = np.random.uniform(size=(n_alphas, n, r))
-
-    # Add combination of edge cases with alphas = 0 or 1
-
-    # Variations of 2 elements with repetitions
-    variations = itertools.product([0, 1], repeat=r)
-    # Repeat for each n
-    variations = itertools.product(variations, repeat=n)
-
-    trivial = np.zeros((2 ** (n * r), n, r))
-
-    for i, variation in enumerate(variations):
-        trivial[i, :, :] = np.array(variation).reshape(n, r)
-
-    print(trivial.shape)
-    print(trivial)
-
-    for trivial_case in trivial:
-        print("M vector for trivial case:")
-        print(trivial_case[:, 1] - trivial_case[:, 0])
-        print(
-            generate_M_vector(r, trivial_case, d),
-        )
-
-    # Concatenate the trivial cases with the random alphas
-    alphas = np.concatenate((alphas, trivial), axis=0)
+    # Generate the random alpha matrices
+    alphas = generate_random_alpha_matrices(n, r, n_alphas)
 
     # Calculate the hashes of the M vectors
     M_hashes = []
@@ -254,8 +248,6 @@ def plot_bombed_chamber_2d(n_alphas=1000):
     Plot all points in each chamber with a different color.
     """
 
-    import matplotlib.pyplot as plt
-
     n = 2
     r = 2
     d_max = 1
@@ -263,48 +255,43 @@ def plot_bombed_chamber_2d(n_alphas=1000):
     plt.figure(figsize=(12, 6))
 
     # Figure title are the parameters
-    plt.suptitle(f"Chambers for |D|={n}, r={r}")
+    plt.suptitle(f"Chambers for n={n}, r={r}")
 
+    # For every degree d
     for d in range(d_max + 1):
+        # Generate the chambers
         bomb_chamber_dict = bomb_chamber(n, r, d, n_alphas)
 
         plt.subplot(1, d_max + 1, d + 1)
+
+        # For every chamber
         for M_hash, alphas in bomb_chamber_dict.items():
-            # Alpha is a matrix of shape (n, r)
-            # We can substract the min element of each row
-            # and plot only epsilon_1 vs epsilon_2
+            # Convert alphas to epsilons
             alphas = np.array(alphas)
-
-            # # Sort the alphas
-            # alphas = np.sort(alphas, axis=2)
-
-            # # Substract the min element of each row
-            # alphas -= np.min(alphas, axis=2)[:, :, np.newaxis]
-
-            # Substract first row from second row
             alphas[:, :, 1] -= alphas[:, :, 0]
 
-            # Scale points inversely proportional to the number of points
-
+            # Plot the chamber
             plt.scatter(alphas[:, 0, 1], alphas[:, 1, 1], label=f"M={M_hash}")
             plt.xlabel(r"$\epsilon_1$")
             plt.ylabel(r"$\epsilon_2$")
 
         plt.title(f"{len(bomb_chamber_dict)} chambers with d={d}")
-        # Legend top right
         plt.legend(loc="upper left")
-    plt.show()
+
+    # Save as png
+    print(f"Saving ../images/bombed_chamber_2d.png")
+    plt.savefig(f"./bombed_chamber_2d.png")
+    plt.close()
 
 
-# generate_admissible_matrices(3, 2)
-n = 2
-r = 2
-d = 0
+plot_bombed_chamber_2d(1000)
 
-M1 = generate_M_vector(r, np.array([[0, 0], [0, 0]]), d)
-M2 = generate_M_vector(r, np.array([[0, 1], [0, 1]]), d)
+# NEXT: Plot
+# n = 3; r = 2; d = {0, 1} > 5 camaras
 
-print(M1, M1.data, str(M1))
-print(M2, M2.data, str(M2))
+# NEXT: 4d
+# Plot proyectando (57 camaras?)
 
-plot_bombed_chamber_2d()
+# OBJETIVO:
+# - fix r #camaras vs n
+# - fix n #camaras vs r

@@ -50,14 +50,22 @@ $$S(r, n) = \sum_{r'=1}^{r-1} \binom{r}{r'}^{n}$$
 We calculate S for fixed values of $r$ and $n$ and see how it grows. This helps us to get an idea of the order of magnitude of the number of admissible $\bar n$ we are dealing with.
 
 <h4 style="text-align: center;padding-top:10px;"><b>Fixing n</b></h4>
-<img src="./images/log_S_fixed_n_2.png" width="80%" style="display: block; margin: 0 auto">
-<img src="./images/log_S_fixed_n_5.png" width="80%" style="display: block; margin: 0 auto">
-<img src="./images/log_S_fixed_n_10.png" width="80%" style="display: block; margin: 0 auto">
+<img src="../images/log_S_fixed_n_1.png" width="80%" style="display: block; margin: 0 auto">
+<img src="../images/log_S_fixed_n_5.png" width="80%" style="display: block; margin: 0 auto">
+<img src="../images/log_S_fixed_n_10.png" width="80%" style="display: block; margin: 0 auto">
 
 <h4 style="text-align: center;padding-top:10px;"><b>Fixing r</b></h4>
-<img src="./images/log_S_fixed_r_2.png" width="80%" style="display: block; margin: 0 auto">
-<img src="./images/log_S_fixed_r_5.png" width="80%" style="display: block; margin: 0 auto">
-<img src="./images/log_S_fixed_r_10.png" width="80%" style="display: block; margin: 0 auto">
+<img src="../images/log_S_fixed_r_1.png" width="80%" style="display: block; margin: 0 auto">
+<img src="../images/log_S_fixed_r_5.png" width="80%" style="display: block; margin: 0 auto">
+<img src="../images/log_S_fixed_r_10.png" width="80%" style="display: block; margin: 0 auto">
 
 <h4 style="text-align: center;padding-top:10px;"><b>Contour plot</b></h4>
-<img src="./images/log_S_3d_10_10.png" width="80%" style="display: block; margin: 0 auto">
+<img src="../images/log_S_3d_10_10.png" width="80%" style="display: block; margin: 0 auto">
+
+### 4.2. Bomb Chambers with n=2, r=2
+
+<img src="../images/bombed_chamber_2d.png" width="80%" style="display: block; margin: 0 auto">
+
+### 4.3. Bomb Chambers with n=3, r=2
+
+<!-- Working on it -->
