@@ -33,15 +33,35 @@
 
 ## 3. Calculations and Ideas
 
+### 3.1. Number of admissible $\bar n$
 - Lets calculate the number of admissible $\bar n$ for a given $r$ and $n$, $S(r, n)$.
 
 $$S(r, n) = \sum_{r'=1}^{r-1} \binom{r}{r'}^{n}$$
 
+### 3.2. Possible tensorization of $\mathcal{N}$
 - One way to tensorize $\mathcal{N}$ could be:
     - Separate $\mathcal{N}$ into $r-1$ tensors, one for each $r'$.
     - Each tensor would be an ($n$+2)-order tensor, $T_{r'} : \mathbb{Z}_2^{ r \choose r'} \times \mathbb{Z}_2^{ r \choose r'} \times \dots \times \mathbb{Z}_2^{ r \choose r'} \times \mathbb{Z}_2^{n} \times \mathbb{Z}_2^{r}$
 
+### 3.3. Integer types to increase speed
 - Since the upper bound for $M(r, d) = \frac{(r-1)d}{r} + (r-1)|D|$, we can use np.int32 as the dtype, since it can hold up to $2^{31}-1 = 2,147,483,647$.
+
+### 3.4. Planes with r=2
+- For $r=2$, the size of the identifier vector is $S = |M| = 2^{n}$.
+- Each of the terms of M is of the following form:
+
+$$\frac{d \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_n}{2}$$
+- These give raise to $2^{n}$ different planes that separate different integer regions (the chambers):
+
+$$\frac{d \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_n}{2} = k$$
+
+$$d \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_n = 2k$$
+
+- Since $\epsilon_i \in (0, 1)$, we know that $d \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_n \in (d-a, d+b)$, where $a$ is the number of $-1$'s and $b$ is the number of $+1$'s.
+
+- So $2k \in K = \{d-a+1, d-a+1, \dots, d+b-1\}$, and $k$ is the set of all even numbers in that interval, $k \in \{c \in K \space | \space c \space mod \space 2 = 0\}$.
+
+- The condition for a plane to exist is then $2 \le a+b = n$
 
 ## 4. Code
 
@@ -62,10 +82,17 @@ We calculate S for fixed values of $r$ and $n$ and see how it grows. This helps 
 <h4 style="text-align: center;padding-top:10px;"><b>Contour plot</b></h4>
 <img src="../images/log_S_3d_10_10.png" width="80%" style="display: block; margin: 0 auto">
 
-### 4.2. Bomb Chambers with n=2, r=2
+### 4.2. Bombed Chambers with n=2, r=2
 
 <img src="../images/bombed_chamber_2d.png" width="80%" style="display: block; margin: 0 auto">
 
-### 4.3. Bomb Chambers with n=3, r=2
+### 4.3. Bombed Chambers with n=3, r=2
 
-<!-- Working on it -->
+<img src="../images/bombed_chamber_3d.png" width="80%" style="display: block; margin: 0 auto">
+
+
+### 4.4. Bombed Chambers with n=4, r=2
+
+### 4.5. Growth of Number of Chambers with r=cte, n increasing
+
+### 4.6. Growth of Number of Chambers with n=cte, r increasing

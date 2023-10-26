@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from number_of_admissible_n_analisys import calculate_S
 import itertools
+import math
 
 
 def calculate_M(r: int, alpha: np.ndarray, d: int, n_hat: np.ndarray):
@@ -29,7 +30,7 @@ def calculate_M(r: int, alpha: np.ndarray, d: int, n_hat: np.ndarray):
 
     r_prime = np.sum(n_hat[0])  # Get r'
 
-    return int((r_prime * (d + np.sum(alpha)) - r * np.sum(alpha * n_hat)) / r)
+    return math.floor((r_prime * (d + np.sum(alpha)) - r * np.sum(alpha * n_hat)) / r)
 
 
 def calculate_M_fast(
@@ -61,7 +62,7 @@ def calculate_M_fast(
         May raise an exception if the parameters are not of the correct shape.
     """
 
-    return int((r_prime * (d + np.sum(alpha)) - r * np.sum(alpha * n_hat)) / r)
+    return math.floor((r_prime * (d + np.sum(alpha)) - r * np.sum(alpha * n_hat)) / r)
 
 
 def generate_admissible_matrices_fixed_r_prime(n: int, r: int, r_prime: int):
@@ -119,18 +120,18 @@ def generate_admissible_matrices(n: int, r: int):
     Returns
     -------
     N : np.ndarray
-        Admissible tensor of shape (n, r, S), where S is the number of
+        Admissible tensor of shape (S, n, r), where S is the number of
         admissible matrices.
     """
 
     S = calculate_S(n, r, add_trivial_cases=False)
-    N = np.zeros((n, r, S), dtype=int)
+    N = np.zeros((S, n, r), dtype=int)
 
     # Generate all possible admissible matrices
     i = 0
     for r_prime in range(1, r):
         for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
-            N[:, :, i] = n_
+            N[i, :, :] = n_
             i += 1
     return N
 
@@ -194,6 +195,33 @@ def generate_random_alpha_matrices(n: int, r: int, n_alphas: int):
     return alphas
 
 
+def generate_random_epsilon_matrices(n: int, r: int, n_alphas: int):
+    """
+    Generate n_alphas random epsilon matrices.
+
+    Parameters
+    ----------
+    n : int
+        Number of points
+    r : int
+        Rank of the matrix
+    n_alphas : int
+        Number of random epsilon matrices to generate
+
+    Returns
+    -------
+    epsilons : np.ndarray
+        Array of shape (n_alphas, n, r) containing the random epsilon matrices.
+    """
+
+    # Random numbers between [0, 1)
+    epsilons = np.random.uniform(size=(n_alphas, n, r))
+
+    epsilons[:, :, 0] = 0
+
+    return epsilons
+
+
 def bomb_chamber(n: int, r: int, d: int, n_alphas: int):
     """
     Generate n_alphas random alpha matrices and calculate the M vector
@@ -219,7 +247,7 @@ def bomb_chamber(n: int, r: int, d: int, n_alphas: int):
     """
 
     # Generate the random alpha matrices
-    alphas = generate_random_alpha_matrices(n, r, n_alphas)
+    alphas = generate_random_epsilon_matrices(n, r, n_alphas)
 
     # Calculate the hashes of the M vectors
     M_hashes = []
@@ -264,11 +292,16 @@ def plot_bombed_chamber_2d(n_alphas=1000):
 
         plt.subplot(1, d_max + 1, d + 1)
 
+        # Plot line e2 = -e1 + 1
+        x = np.linspace(0, 1, 100)
+        y = -x + 1 if d == 1 else x
+        plt.plot(x, y, color="green", alpha=0.6)
+        plt.text(1, 0, "e2 = -e1 + 1", color="green")
+
         # For every chamber
         for M_hash, alphas in bomb_chamber_dict.items():
             # Convert alphas to epsilons
             alphas = np.array(alphas)
-            alphas[:, :, 1] -= alphas[:, :, 0]
 
             # Plot the chamber
             plt.scatter(alphas[:, 0, 1], alphas[:, 1, 1], label=f"M={M_hash}")
@@ -281,10 +314,116 @@ def plot_bombed_chamber_2d(n_alphas=1000):
     # Save as png
     print(f"Saving ../images/bombed_chamber_2d.png")
     plt.savefig(f"./bombed_chamber_2d.png")
-    plt.close()
+
+    plt.show()
+
+
+def plot_bombed_chamber_3d(n_alphas=1000):
+    """
+    For the values of:
+        n = 3
+        r = 2
+        d = {0, 1}
+
+    Plot all points in each chamber with a different color.
+    """
+
+    n = 3
+    r = 2
+    d_max = r - 1
+
+    plt.figure(figsize=(12, 6))
+
+    # Figure title are the parameters
+    plt.suptitle(f"Chambers for n={n}, r={r}")
+
+    # For every degree d make a 3d scatter plot
+    for d in range(d_max + 1):
+        # Generate the chambers
+        bomb_chamber_dict = bomb_chamber(n, r, d, n_alphas)
+
+        ax = plt.subplot(1, d_max + 1, d + 1, projection="3d")
+        # Limit the axis
+        ax.set_xlim([0, 1])
+        ax.set_ylim([0, 1])
+        ax.set_zlim([0, 1])
+
+        # For every chamber
+        for M_hash, alphas in bomb_chamber_dict.items():
+            # Convert alphas to epsilons
+            alphas = np.array(alphas)
+            alphas[:, :, 1] -= alphas[:, :, 0]
+
+            # 3d scatter plot
+            ax.scatter(
+                alphas[:, 0, 1],
+                alphas[:, 1, 1],
+                alphas[:, 2, 1],
+                label=f"M={M_hash}",
+            )
+
+            # Label x, y, z axis
+            ax.set_xlabel(r"$\epsilon_1$")
+            ax.set_ylabel(r"$\epsilon_2$")
+            ax.set_zlabel(r"$\epsilon_3$")
+
+        plt.title(f"{len(bomb_chamber_dict)} chambers with d={d}")
+        plt.legend(loc="upper left")
+
+    # Save as png
+    print(f"Saving ../images/bombed_chamber_3d.png")
+    plt.savefig(f"./bombed_chamber_3d.png")
+
+    plt.show()
+
+
+def generate_uniform_alphas(n: int, r: int, n_alphas: int):
+    """
+    Generate n_alphas random alpha matrices with uniform distribution.
+
+    Parameters
+    ----------
+    r : int
+        Rank of the matrix
+    n : int
+        Number of points
+    n_alphas : int
+        Number of random alpha matrices to generate
+
+    Returns
+    -------
+    alphas : np.ndarray
+        Array of shape (n_alphas, n, r) containing the random alpha matrices.
+    """
+
+    # Grid of points between [0, 1)
+    grid = np.linspace(0, 1, n_alphas + 2)[1:-1]
+
+    print(grid)
+
+
+def get_planes_simple(n: int, d: int):
+    """
+    Find all separating planes for:
+        - |D| = n
+        -  r = 2
+        -  degree = d
+
+    Returns:
+    --------
+    planes : list
+        List of all separating planes with n-1 coefficients and the possible constant
+        terms at the end.
+
+    """
 
 
 plot_bombed_chamber_2d(1000)
+
+# matrices = generate_admissible_matrices(3, 2)
+# # Permute the dimensions
+# matrices = np.transpose(matrices, (2, 0, 1))
+# print(matrices)
 
 # NEXT: Plot
 # n = 3; r = 2; d = {0, 1} > 5 camaras
