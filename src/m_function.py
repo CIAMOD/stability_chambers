@@ -348,11 +348,30 @@ def plot_bombed_chamber_3d(n_alphas=1000):
         ax.set_ylim([0, 1])
         ax.set_zlim([0, 1])
 
+        # Plot planes
+        planes = get_planes_simple(n, d)
+
+        for plane in planes:
+            # Get the constant term
+            b = plane[-1][0]
+
+            # Get the coefficients
+            coeffs = plane[:-1]
+
+            # Get the points in the plane
+            x = np.linspace(0, 1, 3)
+            y = np.linspace(0, 1, 3)
+            X, Y = np.meshgrid(x, y)
+
+            Z = coeffs[0] * X + coeffs[1] * Y + b
+
+            # Plot the plane
+            ax.plot_surface(X, Y, Z, alpha=0.2)
+
         # For every chamber
         for M_hash, alphas in bomb_chamber_dict.items():
             # Convert alphas to epsilons
             alphas = np.array(alphas)
-            alphas[:, :, 1] -= alphas[:, :, 0]
 
             # 3d scatter plot
             ax.scatter(
@@ -417,8 +436,34 @@ def get_planes_simple(n: int, d: int):
 
     """
 
+    # List of all separating planes
+    planes = [[None] * n for _ in range(2 ** (n - 1))]
 
-plot_bombed_chamber_2d(1000)
+    # For all possible combinations of coefficients (0 is -1, 1 is 1)
+    for p, coeffs in enumerate(itertools.product(range(2), repeat=n - 1)):
+        b = sum(coeffs)
+
+        # Check if there are even numbers between 1-b and n-b
+        if (d + 1 - b) % 2 == 1 and (n - 1) <= 1:
+            continue
+
+        ks = [c for c in range(1 - b, n - b) if (c + d) % 2 == 0]
+
+        for i in range(n - 1):
+            planes[p][i] = (-1) ** (1 - coeffs[i])
+
+        planes[p][-1] = ks
+
+    return planes
+
+
+# print(get_planes_simple(2, 0))
+# print(get_planes_simple(2, 1))
+# print(get_planes_simple(3, 0))
+print(get_planes_simple(1, 3))
+
+# plot_bombed_chamber_3d(1000)
+
 
 # matrices = generate_admissible_matrices(3, 2)
 # # Permute the dimensions

@@ -55,13 +55,15 @@ $$\frac{d \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_n}{2}$$
 
 $$\frac{d \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_n}{2} = k$$
 
-$$d \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_n = 2k$$
+$$\epsilon_n = \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_{n-1} \pm (2k-d)$$
 
-- Since $\epsilon_i \in (0, 1)$, we know that $d \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_n \in (d-a, d+b)$, where $a$ is the number of $-1$'s and $b$ is the number of $+1$'s.
+$$\epsilon_n = \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_{n-1} + k'$$
 
-- So $2k \in K = \{d-a+1, d-a+1, \dots, d+b-1\}$, and $k$ is the set of all even numbers in that interval, $k \in \{c \in K \space | \space c \space mod \space 2 = 0\}$.
+- Since $\epsilon_i \in (0, 1)$, we know that $\sum \pm \epsilon_i \in (-a, b)$, being $a$ and $b$ the number of $-$ and $+$ signs respectively.
 
-- The condition for a plane to exist is then $2 \le a+b = n$
+- In order for the plane to cut the hypercube, we need $k' \in K=\{1-b, 2-b, \dots, a\}$.
+
+- So we have $k = \{c \in K \space | \space \frac{c+d}{2} \in \mathbb{Z}\}$.
 
 ## 4. Code
 
