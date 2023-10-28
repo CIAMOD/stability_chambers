@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 from number_of_admissible_n_analisys import calculate_S
 import itertools
 import math
+import os
 
 
 def calculate_M(r: int, alpha: np.ndarray, d: int, n_hat: np.ndarray):
@@ -167,7 +168,7 @@ def generate_M_vector(r: int, alpha: np.ndarray, d: int):
     return M
 
 
-def generate_random_alpha_matrices(n: int, r: int, n_alphas: int):
+def generate_random_alpha_matrices(n: int, r: int, n_alphas: int, make_epsilons=True):
     """
     Generate n_alphas random alpha matrices.
 
@@ -188,6 +189,8 @@ def generate_random_alpha_matrices(n: int, r: int, n_alphas: int):
 
     # Random numbers between [0, 1)
     alphas = np.random.uniform(size=(n_alphas, n, r))
+    if make_epsilons:
+        alphas[:, :, 0] = 0
 
     # sort the alpha matrices
     alphas = np.sort(alphas, axis=2)
@@ -195,34 +198,7 @@ def generate_random_alpha_matrices(n: int, r: int, n_alphas: int):
     return alphas
 
 
-def generate_random_epsilon_matrices(n: int, r: int, n_alphas: int):
-    """
-    Generate n_alphas random epsilon matrices.
-
-    Parameters
-    ----------
-    n : int
-        Number of points
-    r : int
-        Rank of the matrix
-    n_alphas : int
-        Number of random epsilon matrices to generate
-
-    Returns
-    -------
-    epsilons : np.ndarray
-        Array of shape (n_alphas, n, r) containing the random epsilon matrices.
-    """
-
-    # Random numbers between [0, 1)
-    epsilons = np.random.uniform(size=(n_alphas, n, r))
-
-    epsilons[:, :, 0] = 0
-
-    return epsilons
-
-
-def bomb_chamber(n: int, r: int, d: int, n_alphas: int):
+def bomb_chambers(n: int, r: int, d: int, n_alphas: int, make_epsilons=True):
     """
     Generate n_alphas random alpha matrices and calculate the M vector
     for each of them. Return a dictionary containing the M vectors hashes as keys and the points
@@ -247,7 +223,7 @@ def bomb_chamber(n: int, r: int, d: int, n_alphas: int):
     """
 
     # Generate the random alpha matrices
-    alphas = generate_random_epsilon_matrices(n, r, n_alphas)
+    alphas = generate_random_alpha_matrices(n, r, n_alphas, make_epsilons)
 
     # Calculate the hashes of the M vectors
     M_hashes = []
@@ -266,118 +242,80 @@ def bomb_chamber(n: int, r: int, d: int, n_alphas: int):
     return bomb_chamber_dict
 
 
-def plot_bombed_chamber_2d(n_alphas=1000):
+def plot_bombed_chamber_n2_r2(n_alphas=1000):
     """
-    For the values of:
-        n = 2
-        r = 2
-        d = {0, 1}
-
     Plot all points in each chamber with a different color.
     """
 
-    n = 2
-    r = 2
-    d_max = 1
+    n, r = 2, 2
 
-    plt.figure(figsize=(12, 6))
+    fig, axes = plt.subplots(1, r, figsize=(12, 6))
 
     # Figure title are the parameters
-    plt.suptitle(f"Chambers for n={n}, r={r}")
+    fig.suptitle(f"Chambers for n={n}, r={r}")
 
     # For every degree d
-    for d in range(d_max + 1):
+    for d in range(r):
         # Generate the chambers
-        bomb_chamber_dict = bomb_chamber(n, r, d, n_alphas)
+        bomb_chamber_dict = bomb_chambers(n, r, d, n_alphas)
 
-        plt.subplot(1, d_max + 1, d + 1)
-
-        # Plot line e2 = -e1 + 1
-        x = np.linspace(0, 1, 100)
-        y = -x + 1 if d == 1 else x
-        plt.plot(x, y, color="green", alpha=0.6)
-        plt.text(1, 0, "e2 = -e1 + 1", color="green")
+        ax = axes[d]
 
         # For every chamber
         for M_hash, alphas in bomb_chamber_dict.items():
             # Convert alphas to epsilons
             alphas = np.array(alphas)
 
+            # Get the two dimensions
+            epsilons = alphas[:, :, 1:].reshape(-1, 2)
+
             # Plot the chamber
-            plt.scatter(alphas[:, 0, 1], alphas[:, 1, 1], label=f"M={M_hash}")
-            plt.xlabel(r"$\epsilon_1$")
-            plt.ylabel(r"$\epsilon_2$")
+            ax.scatter(epsilons[:, 0], epsilons[:, 1], label=f"M={M_hash}")
+            ax.set_xlabel(r"$\epsilon_1$")
+            ax.set_ylabel(r"$\epsilon_2$")
 
-        plt.title(f"{len(bomb_chamber_dict)} chambers with d={d}")
-        plt.legend(loc="upper left")
+        ax.set_title(f"{len(bomb_chamber_dict)} chambers with d={d}")
+        ax.legend(loc="upper left")
 
-    # Save as png
-    print(f"Saving ../images/bombed_chamber_2d.png")
-    plt.savefig(f"./bombed_chamber_2d.png")
-
-    plt.show()
+    return fig, axes
 
 
-def plot_bombed_chamber_3d(n_alphas=1000):
+def plot_bombed_chamber_n3_r2(n_alphas=1000):
     """
-    For the values of:
-        n = 3
-        r = 2
-        d = {0, 1}
-
     Plot all points in each chamber with a different color.
     """
 
-    n = 3
-    r = 2
-    d_max = r - 1
+    n, r = 3, 2
 
-    plt.figure(figsize=(12, 6))
+    fig = plt.figure(figsize=(12, 6))
 
     # Figure title are the parameters
     plt.suptitle(f"Chambers for n={n}, r={r}")
 
     # For every degree d make a 3d scatter plot
-    for d in range(d_max + 1):
+    for d in range(r):
         # Generate the chambers
-        bomb_chamber_dict = bomb_chamber(n, r, d, n_alphas)
+        bomb_chamber_dict = bomb_chambers(n, r, d, n_alphas)
 
-        ax = plt.subplot(1, d_max + 1, d + 1, projection="3d")
+        ax = plt.subplot(1, r, d + 1, projection="3d")
         # Limit the axis
         ax.set_xlim([0, 1])
         ax.set_ylim([0, 1])
         ax.set_zlim([0, 1])
-
-        # Plot planes
-        planes = get_planes_simple(n, d)
-
-        for plane in planes:
-            # Get the constant term
-            b = plane[-1][0]
-
-            # Get the coefficients
-            coeffs = plane[:-1]
-
-            # Get the points in the plane
-            x = np.linspace(0, 1, 3)
-            y = np.linspace(0, 1, 3)
-            X, Y = np.meshgrid(x, y)
-
-            Z = coeffs[0] * X + coeffs[1] * Y + b
-
-            # Plot the plane
-            ax.plot_surface(X, Y, Z, alpha=0.2)
 
         # For every chamber
         for M_hash, alphas in bomb_chamber_dict.items():
             # Convert alphas to epsilons
             alphas = np.array(alphas)
 
+            # Get the two dimensions
+            epsilons = alphas[:, :, 1:].reshape(-1, 3)
+
             # 3d scatter plot
             ax.scatter(
-                alphas[:, 0, 1],
-                alphas[:, 1, 1],
-                alphas[:, 2, 1],
+                epsilons[:, 0],
+                epsilons[:, 1],
+                epsilons[:, 2],
                 label=f"M={M_hash}",
             )
 
@@ -389,39 +327,112 @@ def plot_bombed_chamber_3d(n_alphas=1000):
         plt.title(f"{len(bomb_chamber_dict)} chambers with d={d}")
         plt.legend(loc="upper left")
 
-    # Save as png
-    print(f"Saving ../images/bombed_chamber_3d.png")
-    plt.savefig(f"./bombed_chamber_3d.png")
-
-    plt.show()
+    return fig
 
 
-def generate_uniform_alphas(n: int, r: int, n_alphas: int):
+def plot_bombed_chamber_n1_r3(n_alphas=1000):
     """
-    Generate n_alphas random alpha matrices with uniform distribution.
-
-    Parameters
-    ----------
-    r : int
-        Rank of the matrix
-    n : int
-        Number of points
-    n_alphas : int
-        Number of random alpha matrices to generate
-
-    Returns
-    -------
-    alphas : np.ndarray
-        Array of shape (n_alphas, n, r) containing the random alpha matrices.
+    Plot all points in each chamber with a different color.
     """
 
-    # Grid of points between [0, 1)
-    grid = np.linspace(0, 1, n_alphas + 2)[1:-1]
+    n, r = 1, 3
 
-    print(grid)
+    fig, axes = plt.subplots(1, r, figsize=(14, 5))
+
+    # Figure title are the parameters
+    fig.suptitle(f"Chambers for n={n}, r={r}")
+
+    # For every degree d
+    for d in range(r):
+        # Generate the chambers
+        bomb_chamber_dict = bomb_chambers(n, r, d, n_alphas)
+
+        ax = axes[d]
+
+        # For every chamber
+        for M_hash, alphas in bomb_chamber_dict.items():
+            # Convert alphas to epsilons
+            alphas = np.array(alphas)
+
+            # Get the two dimensions
+            epsilons = alphas[:, :, 1:].reshape(-1, 2)
+
+            # Plot the chamber
+            ax.scatter(epsilons[:, 0], epsilons[:, 1], label=f"M={M_hash}")
+            ax.set_xlabel(r"$\epsilon_1$")
+            ax.set_ylabel(r"$\epsilon_2$")
+
+        ax.set_title(f"{len(bomb_chamber_dict)} chambers with d={d}")
+        ax.legend(loc="upper left")
+
+    return fig, axes
 
 
-def get_planes_simple(n: int, d: int):
+def plot_bombed_chamber_n1_r4(n_alphas=1000):
+    """
+    Plot all points in each chamber with a different color.
+    """
+
+    n, r = 1, 4
+
+    figs = []
+
+    # For every degree d make a 3d scatter plot
+    for d in range(r):
+        # Generate the chambers
+        bomb_chamber_dict = bomb_chambers(n, r, d, n_alphas)
+
+        fig = plt.figure(figsize=(10, 6))
+
+        # Figure title are the parameters
+        plt.suptitle(f"Chambers for n={n}, r={r}")
+
+        ax = plt.subplot(1, 1, 1, projection="3d")
+        # Limit the axis
+        ax.set_xlim([0, 1])
+        ax.set_ylim([0, 1])
+        ax.set_zlim([0, 1])
+
+        # For every chamber
+        for M_hash, alphas in bomb_chamber_dict.items():
+            # Convert alphas to epsilons
+            alphas = np.array(alphas)
+
+            # Get the two dimensions
+            epsilons = alphas[:, :, 1:].reshape(-1, 3)
+
+            # 3d scatter plot
+            ax.scatter(
+                epsilons[:, 0],
+                epsilons[:, 1],
+                epsilons[:, 2],
+                label=f"M={M_hash}",
+            )
+
+            # Label x, y, z axis
+            ax.set_xlabel(r"$\epsilon_1$")
+            ax.set_ylabel(r"$\epsilon_2$")
+            ax.set_zlabel(r"$\epsilon_3$")
+
+        plt.title(f"{len(bomb_chamber_dict)} chambers with d={d}")
+        # plt.legend(loc="upper left")
+        # Legend outside the plot to the left
+        plt.legend(
+            bbox_to_anchor=(1.1, 1),
+            loc="upper left",
+            borderaxespad=0.0,
+            title="Legend",
+        )
+
+        # More margin to the right
+        plt.subplots_adjust(right=0.6)
+
+        figs.append(fig)
+
+    return figs, ax
+
+
+def get_planes_fixed_r2_simple(n: int, d: int):
     """
     Find all separating planes for:
         - |D| = n
@@ -457,18 +468,36 @@ def get_planes_simple(n: int, d: int):
     return planes
 
 
-# print(get_planes_simple(2, 0))
-# print(get_planes_simple(2, 1))
-# print(get_planes_simple(3, 0))
-print(get_planes_simple(1, 3))
+# ---------------------------------------------------------------------------------------------
+# PLOTS
+fig, axes = plot_bombed_chamber_n1_r4(n_alphas=1000)
 
-# plot_bombed_chamber_3d(1000)
+# plt.show()
+
+for i, fig in enumerate(fig):
+    fig.savefig(f"./images/bombed_chamber_n1_r4_d{i}.png", bbox_inches="tight")
+# ---------------------------------------------------------------------------------------------
+
+# matrices = generate_admissible_matrices(4, 4)
+# print(matrices.shape)
+# # print(matrices)
+
+# # for m in matrices:
+# #     print(m[:, 1:].reshape(-1))
+
+# eps_matrices = matrices[:, :, 1:].reshape(len(matrices), -1)
+
+# print(eps_matrices)
+
+# # Find duplicates in the epsilons
+# unique_epsilons = np.unique(eps_matrices, axis=0)
+# print(unique_epsilons.shape)
+# print(unique_epsilons)
 
 
-# matrices = generate_admissible_matrices(3, 2)
-# # Permute the dimensions
-# matrices = np.transpose(matrices, (2, 0, 1))
-# print(matrices)
+# # Print repeated epsilons
+# unique_epsilons = np.unique(eps_matrices, axis=0, return_counts=True)
+# print(unique_epsilons[0][unique_epsilons[1] > 1])
 
 # NEXT: Plot
 # n = 3; r = 2; d = {0, 1} > 5 camaras

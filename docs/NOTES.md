@@ -65,6 +65,18 @@ $$\epsilon_n = \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_{n-1} + k'$$
 
 - So we have $k = \{c \in K \space | \space \frac{c+d}{2} \in \mathbb{Z}\}$.
 
+### 3.5. Planes for all n, r
+
+- All planes are of the following form:
+$$\sum_{xi} (r' - r n_{xi}) \alpha_{xi} = kr - r'd$$
+
+
+- Exact way to get all planes:
+
+1. For all possible $r'$:
+    1. For all possible admissible $\bar n$ with $r'$:
+        - The normal vector of the plane is $\vec{n} = [(r' - r \bar n_{xi})] \quad \forall x, i$.
+
 ## 4. Code
 
 ### 4.1. Analysis of $S(r, n)$
