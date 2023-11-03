@@ -1,3 +1,4 @@
+from time import perf_counter
 import numpy as np
 import matplotlib.pyplot as plt
 from number_of_admissible_n_analisys import calculate_S
@@ -365,6 +366,10 @@ def plot_bombed_chamber_n1_r3(n_alphas=1000):
         ax.set_title(f"{len(bomb_chamber_dict)} chambers with d={d}")
         ax.legend(loc="upper left")
 
+    plt.show()
+
+    plt.savefig(f"./images/bombed_chamber_n1_r3.png", bbox_inches="tight")
+
     return fig, axes
 
 
@@ -468,17 +473,318 @@ def get_planes_fixed_r2_simple(n: int, d: int):
     return planes
 
 
+def get_planes(n: int, r: int, d: int):
+    """
+    Find all separating planes for:
+        - |D| = n
+        -  r = r
+        -  degree = d
+
+    Returns:
+    --------
+    planes : list
+        List of all separating planes with n-1 coefficients and the possible constant
+        terms at the end.
+    """
+    print(f"n={n}, r={r}, d={d}")
+    planes = []
+    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+        print(f"r_prime={r_prime}")
+        new_planes = []
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
+            n_eps = n_[:, 1:].flatten()
+
+            # Normal vector
+            v = r_prime - r * n_eps
+
+            # Constant terms
+            b = n_eps.sum()  # Number of ones in n_
+            a = n * (r - 1) - b  # Number of zeros in n_
+
+            lower = -b * (r - r_prime) + 1
+            upper = a * (r_prime) - 1
+
+            print(v, list(range(lower, upper + 1)))
+
+            ks = [kp for kp in range(lower, upper + 1) if (kp + r_prime * d) % r == 0]
+
+            if len(ks) > 0:
+                new_planes.append((list(v), ks))
+
+        # Remove the even symmetry
+        if r_prime * 2 == r:
+            new_planes = new_planes[: len(new_planes) // 2]
+
+        planes += new_planes
+
+    return planes
+
+
+def count_planes(n: int, r: int, d: int):
+    """
+    Count the number of planes for a given n, r, d
+
+    Parameters
+    ----------
+    n : int
+    r : int
+        Rank of the matrix
+    d : int
+        Degree of the bundle
+
+    Returns:
+    --------
+    n_planes : int
+        Number of planes
+    """
+
+    n_planes = 0
+    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+        new_planes = 0
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
+            n_eps = n_[:, 1:].flatten()
+
+            b = n_eps.sum()  # Number of ones in n_
+            a = n * (r - 1) - b  # Number of zeros in n_
+
+            lower = -b * (r - r_prime) + 1  # Lower bound for the constant term
+            upper = a * (r_prime) - 1  # Upper bound for the constant term
+
+            for kp in range(lower, upper + 1):
+                if (kp + r_prime * d) % r == 0:
+                    new_planes += 1
+
+        # Remove the even symmetry
+        if r_prime * 2 == r:
+            new_planes = new_planes // 2
+
+        n_planes += new_planes
+
+    return n_planes
+
+
+def count_chambers(n: int, r: int, d: int, n_alphas: int):
+    """
+    Count the number of chambers for a given n, r, d and n_alphas
+
+    Parameters
+    ----------
+    n : int
+    r : int
+        Rank of the matrix
+    d : int
+        Degree of the bundle
+    n_alphas : int
+        Number of random alpha matrices to generate
+
+    Returns:
+    --------
+    n_chambers : int
+        Number of chambers
+    chambers : dict
+        Dictionary containing the chambers. The keys are the M vectors hashes and the values
+        are the alpha matrices belonging to each chamber.
+    """
+
+    # Generate the random alpha matrices
+    alphas = generate_random_alpha_matrices(n, r, n_alphas, True)
+
+    M = [[] for _ in range(n_alphas)]  # Vector M for each alpha matrix
+    # Generate all possible admissible matrices
+    for r_prime in range(1, r):
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
+            for i, alpha in enumerate(alphas):
+                M[i].append(calculate_M_fast(r, alpha, d, n_, r_prime))
+
+    # Calculate the hashes of the M vectors
+    chambers = set([str(m) for m in M])
+
+    return len(chambers), chambers
+
+
+def my_upper_bound(n: int, r: int):
+    """
+    Calculate the upper bound for the number of chambers for a given n, r, d
+    Use the upper bound for the number of planes. Each new plane create maximum four chambers.
+    Returns:
+    --------
+    upper_bound : int
+        Upper bound for the number of chambers
+    """
+
+    # Max number of planes
+    max_planes = 0
+    for rp in range(1, r):
+        # Max number of intercepts
+        max_intercepts = 2 * n * rp * (r - rp) // r
+        # Number of normal vectors
+        n_normal_vectors = math.comb(r, rp) ** n
+        if rp * 2 == r:
+            n_normal_vectors = n_normal_vectors // 2
+
+        max_planes += max_intercepts * n_normal_vectors
+
+    # Max number of chambers
+    upper_bound = 0
+    dimensions = n * (r - 1)
+    for dim in range(dimensions + 1):
+        upper_bound += math.comb(max_planes, dim)
+
+    return upper_bound, max_planes
+
+
+def bound_planes(n: int, r: int):
+    """
+    Calculate the upper bound for the number of chambers for a given n, r, d
+    Use the upper bound for the number of planes. Each new plane create maximum four chambers.
+    Returns:
+    --------
+    lower_bound : int
+    upper_bound : int
+        Upper bound for the number of chambers
+    """
+
+    # Min and Max number of planes
+    min_planes, max_planes = 0, 0
+    for rp in range(1, r // 2 + 1):  # Remove the odd symmetry
+        # Min and max number of intercepts
+        Lmin = n * (r - 1) * rp + n * (rp - 1) * (r - 2 * rp)
+        Lmax = n * rp * (2 * (r - rp) - 1)
+
+        Imin = math.floor((Lmin - 2) / r)
+        Imax = math.floor((Lmax - 2) / r) + 1
+
+        # print(f"rp={rp}, Lmin={Lmin}, Lmax={Lmax}, Imin={Imin}, Imax={Imax}")
+
+        # Number of normal vectors with r'
+        n_normal_vectors = math.comb(r, rp) ** n
+
+        if rp * 2 == r:  # Remove the even symmetry
+            n_normal_vectors = n_normal_vectors // 2
+
+        min_planes += Imin * n_normal_vectors
+        max_planes += Imax * n_normal_vectors
+
+    return min_planes, max_planes
+
+
+def number_of_chambers_fixed_n1(r_max: int, n_alphas: int):
+    """
+    Count the number for all possible values of r,d fixing n=1
+    Returns:
+    --------
+    n_chambers : np.ndarray
+        Array of shape (r_max, r_max) containing the number of chambers for each r and d
+    """
+
+    n = 1
+
+    n_chambers_table = np.zeros((r_max, r_max), dtype=int)
+
+    for r in range(2, r_max + 1):
+        # upper_bound, max_planes = my_upper_bound(n, r)
+        for d in range(r):
+            n_chambers_table[r - 1, d] = count_chambers(n, r, d, n_alphas)[0]
+            print(f"r={r}, d={d}, n_chambers={n_chambers_table[r - 1, d]}")
+
+    return n_chambers_table
+
+
+def number_of_planes_fixed_n(n_fixed: int, r_max: int):
+    """
+    Count the number for all possible values of r,d fixing n=1
+    Returns:
+    --------
+    n_chambers : np.ndarray
+        Array of shape (r_max, r_max) containing the number of chambers for each r and d
+    """
+
+    n_planes_table = np.zeros((r_max, r_max), dtype=int)
+
+    nps_d0 = []
+    lower_bounds_d0 = []
+    upper_bounds_d0 = []
+
+    for r in range(2, r_max + 1):
+        # upper_bound, max_planes = my_upper_bound(n, r)
+        for d in range(r):
+            n_planes_table[r - 1, d] = count_planes(n_fixed, r, d)
+            print(
+                f"n={n_fixed}, r={r}, d={d}, n_planes={n_planes_table[r - 1, d]}, bound={bound_planes(n_fixed, r)}"
+            )
+            if d == 0:
+                nps_d0.append(n_planes_table[r - 1, d])
+                lower_bounds_d0.append(bound_planes(n_fixed, r)[0])
+                upper_bounds_d0.append(bound_planes(n_fixed, r)[1])
+
+    # plot
+    _, ax = plt.subplots(1, 1, figsize=(10, 6))
+    ax.plot(range(2, r_max + 1), np.log(nps_d0), label="n_planes")
+    # ax.plot(range(2, r_max + 1), np.log(bounds_d0), label="bound")
+    ax.plot(range(2, r_max + 1), np.log(lower_bounds_d0), label="lower_bound")
+    ax.plot(range(2, r_max + 1), np.log(upper_bounds_d0), label="upper_bound")
+    ax.set_xlabel("r")
+    ax.set_ylabel("log(n_planes)")
+    ax.legend(loc="upper left")
+    ax.set_title(f"n={n_fixed}, r={r_max}, d=0")
+
+    # plt.show()
+
+    # Save plot
+    plt.savefig(
+        f"./images/number_of_planes_n{n_fixed}_r{r_max}_d0.png", bbox_inches="tight"
+    )
+
+    return n_planes_table
+
+
 # ---------------------------------------------------------------------------------------------
 # PLOTS
-fig, axes = plot_bombed_chamber_n1_r4(n_alphas=1000)
+# plot_bombed_chamber_n1_r3(1000)
+# fig, axes = plot_bombed_chamber_n1_r4(n_alphas=1000)
 
-# plt.show()
+# # plt.show()
 
-for i, fig in enumerate(fig):
-    fig.savefig(f"./images/bombed_chamber_n1_r4_d{i}.png", bbox_inches="tight")
+# for i, fig in enumerate(fig):
+#     fig.savefig(f"./images/bombed_chamber_n1_r4_d{i}.png", bbox_inches="tight")
 # ---------------------------------------------------------------------------------------------
+# NUMBER OF CHAMBERS
+# n, r = 4, 2
+# for d in range(r):
+#     count, chambers = count_chambers(n, r, d, 10000)
+#     print(count)
 
-# matrices = generate_admissible_matrices(4, 4)
+# start = perf_counter()
+# n_chambers_table = number_of_chambers_fixed_n1(7, 10000)
+# end = perf_counter()
+# print(n_chambers_table)
+# print(end - start, "seconds")
+
+# ---------------------------------------------------------------------------------------------
+# PLANES
+# print("n=1, r=3, d=0 -> ", count_planes(n=1, r=3, d=0))
+# print("n=1, r=3, d=1 -> ", count_planes(n=1, r=3, d=1))
+# print("n=1, r=4, d=0 -> ", count_planes(n=1, r=4, d=0))
+# print("n=1, r=4, d=1 -> ", count_planes(n=1, r=4, d=1))
+# print("n=2, r=2, d=0 -> ", count_planes(n=2, r=2, d=0))
+# print("n=2, r=2, d=1 -> ", count_planes(n=2, r=2, d=1))
+# print("n=3, r=2, d=0 -> ", count_planes(n=3, r=2, d=0))
+# print("n=3, r=2, d=1 -> ", count_planes(n=3, r=2, d=1))
+
+n_planes_table = number_of_planes_fixed_n(1, 16)
+n_planes_table = number_of_planes_fixed_n(2, 9)
+n_planes_table = number_of_planes_fixed_n(3, 7)
+n_planes_table = number_of_planes_fixed_n(4, 5)
+n_planes_table = number_of_planes_fixed_n(5, 5)
+# print(n_planes_table)
+
+# print(get_planes(2, 2, 1), bound_planes(2, 2))
+
+# ---------------------------------------------------------------------------------------------
+# n = 2
+# r = 4
+# matrices = generate_admissible_matrices(n, r)
+# print("All")
 # print(matrices.shape)
 # # print(matrices)
 
@@ -487,17 +793,48 @@ for i, fig in enumerate(fig):
 
 # eps_matrices = matrices[:, :, 1:].reshape(len(matrices), -1)
 
+# print("Epsilons (Bad)")
+# print(eps_matrices.shape)
 # print(eps_matrices)
 
 # # Find duplicates in the epsilons
-# unique_epsilons = np.unique(eps_matrices, axis=0)
+# unique_epsilons, counts = np.unique(eps_matrices, axis=0, return_counts=True)
+# print("Unique epsilons")
 # print(unique_epsilons.shape)
-# print(unique_epsilons)
+# print("Valid epsilons")
+# print(counts.sum())
 
+# # print(unique_epsilons, unique_epsilons.sum(axis=1))
+# for eps, count in zip(unique_epsilons, counts):
+#     print(eps, count)
 
-# # Print repeated epsilons
+# n, m = n, r - 1
+
+# s = 1
+# for a in range(1, m + 1):
+#     s += math.comb(m + 1, a) ** n - math.comb(m, a - 1) ** n
+
+# print("ALEX: real =", unique_epsilons[0].shape[0], "max =", s)
+
+# print("Invalid epsilons")
+# # Convert rows of epsilons (binary digits) to decimal and find numbers missing from 0 to 2^(n*(r-1))-1
+# numbers = np.array([int("".join(map(str, row)), 2) for row in eps_matrices])
+# missing = np.setdiff1d(range(2 ** eps_matrices.shape[1]), numbers)
+# missing = np.array(
+#     [list(map(int, bin(i)[2:].zfill(eps_matrices.shape[1]))) for i in missing]
+# )
+# print(missing.shape)
+# print(missing)
+
+# Print repeated epsilons
 # unique_epsilons = np.unique(eps_matrices, axis=0, return_counts=True)
+# print("Repeated")
+# print(unique_epsilons[0][unique_epsilons[1] > 1].shape)
 # print(unique_epsilons[0][unique_epsilons[1] > 1])
+
+# print("Unique")
+# print(unique_epsilons[0][unique_epsilons[1] == 1].shape)
+# print(unique_epsilons[0][unique_epsilons[1] == 1])
 
 # NEXT: Plot
 # n = 3; r = 2; d = {0, 1} > 5 camaras
@@ -508,3 +845,17 @@ for i, fig in enumerate(fig):
 # OBJETIVO:
 # - fix r #camaras vs n
 # - fix n #camaras vs r
+if __name__ == "__main__":
+    import sys
+
+    args = sys.argv[1:]
+
+    if len(args) == 0:
+        print("No arguments given")
+    elif args[0] == "n_":
+        n = int(args[1])
+        r = int(args[2])
+        for r_prime in range(1, r):
+            print(f"r_prime={r_prime}")
+            for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
+                print(n_.flatten())

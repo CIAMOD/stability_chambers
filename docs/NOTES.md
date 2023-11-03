@@ -68,14 +68,66 @@ $$\epsilon_n = \pm \epsilon_1 \pm \epsilon_2 \pm \dots \pm \epsilon_{n-1} + k'$$
 ### 3.5. Planes for all n, r
 
 - All planes are of the following form:
-$$\sum_{xi} (r' - r n_{xi}) \alpha_{xi} = kr - r'd$$
+$$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad k,k' \in \mathbb{Z}$$
 
 
 - Exact way to get all planes:
 
-1. For all possible $r'$:
-    1. For all possible admissible $\bar n$ with $r'$:
-        - The normal vector of the plane is $\vec{n} = [(r' - r \bar n_{xi})] \quad \forall x, i$.
+    1. For all possible $r'$:
+        1. For all possible admissible $\bar n$ with $r'$:
+            - The normal vector of the plane is $\vec{n} = [(r' - r \bar n_{xi})] \quad \forall x, i \gt 1$.
+            - The intercepts are all $k$ such that $\frac{k'+r'd}{r} \in \mathbb{Z}$,
+                - where $k' \in [1-(nr'(r-1)-b), b(r-r')]$.
+                - where $b = \sum_{xi} \bar n_{xi}$.
+
+- https://mathoverflow.net/questions/349547/division-of-space-by-hyper-planes
+
+- Bounds assuming $\epsilon_{xi} \in [0, 1]$
+
+    $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} \in \Bigl[-b(r-r'), ar'\Bigl]$$
+
+    - where $b = \sum_{x} \sum_{i=1}^{r-1} \bar n_{xi}$.
+    - where $a = n(r-1) - b$.
+
+    $$n(r'-1) \le b \le nr'$$
+
+    - The length of the interval is:
+
+    $$ar' + b(r-r') = (n(r-1) - b)r' + b(r-r') = n(r-1)r' - br' + br - br' = $$
+
+    $$= n(r-1)r' + b(r-2r') = L$$
+
+    - Since the odd symetry limits $r' \le \frac{r}{2}$, we have:
+
+    $$L \le n(r-1)\frac{r}{2} + n(r-1)(r-2) = n(r-1)\frac{3r-4}{2}$$
+
+    - Or in terms of $r'$ to be more precise:
+
+    $$L \le n(r-1)r' + nr'(r-2r') = nr'(2(r-r')-1) = L_{max}(r')$$
+
+    - Similarly:
+
+
+    $$L \ge n(r-1) $$
+
+    - Or in terms of $r'$ to be more precise:
+
+    $$L \ge n(r-1)r' + n(r'-1)(r-2r') = L_{min}(r')$$
+
+    - So we have:
+
+    $$L_{min}(r') = n(r-1)r' + n(r'-1)(r-2r')$$
+
+    $$L_{max}(r') = nr'(2(r-r')-1)$$
+
+    - This gives us the bounds for $k'$. But since we have that $k = \frac{k'+r'd}{r}$, we can get the bounds for the number of valid $k$, i.e, the number of possible interceps, $I(r')$:
+
+    $$I_{min}(r') = \Bigl\lfloor \frac{L_{min}(r')-2}{r} \Bigl\rfloor$$
+
+    $$I_{max}(r') = \Bigl\lfloor \frac{L_{max}(r')-2}{r} \Bigl\rfloor +1$$
+
+    - We remove the first and last term of the interval since the epsilons are in $(0, 1)$, divide by $r$, since the number of terms that are divisible by $r$ in an interval of size $N$ is $\frac{N}{r}$, and add 1 to account for the zero in the max case, since is the only number that is divisible by $r$ always.
+
 
 ## 4. Code
 
@@ -105,7 +157,7 @@ We calculate S for fixed values of $r$ and $n$ and see how it grows. This helps 
 <img src="../images/bombed_chamber_3d.png" width="80%" style="display: block; margin: 0 auto">
 
 
-### 4.4. Bombed Chambers with n=4, r=2
+### 4.4. Bombed Chambers with n=4, r=2 (4d projection, 57 chambers?)
 
 ### 4.5. Growth of Number of Chambers with r=cte, n increasing
 
