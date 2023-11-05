@@ -67,6 +67,20 @@ def calculate_M_fast(
     return math.floor((r_prime * (d + np.sum(alpha)) - r * np.sum(alpha * n_hat)) / r)
 
 
+def calculate_M_vector(n, r, d, alpha):
+    """
+    Calculate the vector M(r, alpha, d) \in \mathbb{N}^S.
+
+    Parameters
+    """
+    M = []  # Vector of M(r, alpha, d) for all admissible matrices
+    for r_prime in range(1, r):
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
+            M.append(calculate_M_fast(r, alpha, d, n_, r_prime))
+
+    return M
+
+
 def generate_admissible_matrices_fixed_r_prime(n: int, r: int, r_prime: int):
     """
     Generate all possible admissible matrices of shape (n, r) with a fixed
@@ -278,6 +292,8 @@ def plot_bombed_chamber_n2_r2(n_alphas=1000):
         ax.set_title(f"{len(bomb_chamber_dict)} chambers with d={d}")
         ax.legend(loc="upper left")
 
+    fig.savefig(f"./images/bombed_chamber_n2_r2.png", bbox_inches="tight")
+
     return fig, axes
 
 
@@ -328,6 +344,8 @@ def plot_bombed_chamber_n3_r2(n_alphas=1000):
         plt.title(f"{len(bomb_chamber_dict)} chambers with d={d}")
         plt.legend(loc="upper left")
 
+    fig.savefig(f"./images/bombed_chamber_n3_r2.png", bbox_inches="tight")
+
     return fig
 
 
@@ -366,9 +384,7 @@ def plot_bombed_chamber_n1_r3(n_alphas=1000):
         ax.set_title(f"{len(bomb_chamber_dict)} chambers with d={d}")
         ax.legend(loc="upper left")
 
-    plt.show()
-
-    plt.savefig(f"./images/bombed_chamber_n1_r3.png", bbox_inches="tight")
+    fig.savefig(f"./images/bombed_chamber_n1_r3.png", bbox_inches="tight")
 
     return fig, axes
 
@@ -596,8 +612,22 @@ def count_chambers(n: int, r: int, d: int, n_alphas: int):
             for i, alpha in enumerate(alphas):
                 M[i].append(calculate_M_fast(r, alpha, d, n_, r_prime))
 
-    # Calculate the hashes of the M vectors
-    chambers = set([str(m) for m in M])
+    # print(calculate_M_fast(r, alphas[0], d, np.ones((n, r)), r_prime))
+
+    # # Calculate the hashes of the M vectors
+    # chambers = set([str(m) for m in M])
+
+    # Dictionary with unique M vectors and one representative alpha matrix
+    chambers = {}
+    for i, m in enumerate(M):
+        m_hash = str(m)
+        chambers[m_hash] = alphas[i]
+
+    for m_hash, alpha in chambers.items():
+        # print(m_hash, calculate_M_fast(r, alpha, d, np.ones((n, r)), r_prime))
+        M = eval(m_hash)
+        # assert M[0] + M[-1] == d - 1, "M[0] + M[-1] != d - 1"
+        print(M, "cte =", M[0] + M[-1])
 
     return len(chambers), chambers
 
@@ -740,7 +770,7 @@ def number_of_planes_fixed_n(n_fixed: int, r_max: int):
 
 # ---------------------------------------------------------------------------------------------
 # PLOTS
-# plot_bombed_chamber_n1_r3(1000)
+# plot_bombed_chamber_n3_r2(1000)
 # fig, axes = plot_bombed_chamber_n1_r4(n_alphas=1000)
 
 # # plt.show()
@@ -751,8 +781,12 @@ def number_of_planes_fixed_n(n_fixed: int, r_max: int):
 # NUMBER OF CHAMBERS
 # n, r = 4, 2
 # for d in range(r):
+#     print(f"n={n}, r={r}, d={d}")
 #     count, chambers = count_chambers(n, r, d, 10000)
-#     print(count)
+# print(count)
+# print(chambers)
+
+# generate_admissible_matrices(1, 4)
 
 # start = perf_counter()
 # n_chambers_table = number_of_chambers_fixed_n1(7, 10000)
@@ -771,14 +805,21 @@ def number_of_planes_fixed_n(n_fixed: int, r_max: int):
 # print("n=3, r=2, d=0 -> ", count_planes(n=3, r=2, d=0))
 # print("n=3, r=2, d=1 -> ", count_planes(n=3, r=2, d=1))
 
-n_planes_table = number_of_planes_fixed_n(1, 16)
-n_planes_table = number_of_planes_fixed_n(2, 9)
-n_planes_table = number_of_planes_fixed_n(3, 7)
-n_planes_table = number_of_planes_fixed_n(4, 5)
-n_planes_table = number_of_planes_fixed_n(5, 5)
+# n_planes_table = number_of_planes_fixed_n(1, 16)
+# n_planes_table = number_of_planes_fixed_n(2, 9)
+# n_planes_table = number_of_planes_fixed_n(3, 7)
+# n_planes_table = number_of_planes_fixed_n(4, 5)
+# n_planes_table = number_of_planes_fixed_n(5, 5)
 # print(n_planes_table)
 
-# print(get_planes(2, 2, 1), bound_planes(2, 2))
+# print(get_planes(1, 3, 0), bound_planes(1, 3))
+
+print(calculate_M_vector(1, 3, 0, np.array([[0, 0.28571429, 0.85714286]])))
+print(calculate_M_vector(1, 3, 0, np.array([[0, 0.42857143, 0.85714286]])))
+print(calculate_M_vector(1, 3, 0, np.array([[0, 0.85714286, 0.85714286]])))
+
+print(calculate_M_vector(1, 3, 0, np.array([[0, 1, 2]]) / 10))
+
 
 # ---------------------------------------------------------------------------------------------
 # n = 2
@@ -858,4 +899,4 @@ if __name__ == "__main__":
         for r_prime in range(1, r):
             print(f"r_prime={r_prime}")
             for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
-                print(n_.flatten())
+                print(n_)
