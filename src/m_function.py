@@ -899,4 +899,4 @@ if __name__ == "__main__":
         for r_prime in range(1, r):
             print(f"r_prime={r_prime}")
             for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
-                print(n_)
+                print(n_.flatten())

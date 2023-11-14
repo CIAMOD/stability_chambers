@@ -124,8 +124,6 @@ def generate_meshgrid_alpha_chunks(n: int, r: int, n_points: int):
 
         chunk_size = A_nr // required_chunks
 
-    print("Chunk size:", chunk_size)
-
     # Ordered lists of size r-1 choosing from [1, npoints]
     combinations = itertools.combinations(range(1, n_points + 1), r - 1)
 
@@ -156,7 +154,6 @@ def generate_meshgrid_alpha_chunks(n: int, r: int, n_points: int):
 
     # Yield the last chunk if it is not empty
     if chunk_count != 0:
-        print("Yielding last chunk", chunk_count)
         yield alpha_chunk[:chunk_count]
 
 
@@ -182,8 +179,6 @@ def generate_admissible_matrices_fixed_r_prime_chunks(n: int, r: int, r_prime: i
     """
 
     S_rp = math.comb(r, r_prime) ** n  # Number of admissible matrices with fixed r'
-
-    print("S_rp:", S_rp)
 
     MAX_MEM_USAGE_MB = 5  # Maximum memory usage in MB
     mem_usage_mb = S_rp * n * r * INT_BYTES / 1000000
@@ -215,8 +210,6 @@ def generate_admissible_matrices_fixed_r_prime_chunks(n: int, r: int, r_prime: i
         # print(
         #     f"Memory usage per chunk: {chunk_size * n * r * INT_BYTES / 1000000:.2f} MB"
         # )
-
-    print("Chunk size 2:", chunk_size)
 
     # Generate all r choose r' combinations
     combs = itertools.combinations(range(r), r_prime)
@@ -327,9 +320,7 @@ def unhash_M(M_hash: bytes):
     return np.frombuffer(M_hash, dtype=INT_DTYPE).reshape((S,))
 
 
-def count_chambers_chunks_N(
-    n: int, r: int, d: int, n_alphas: int = None, deterministic=False
-):
+def count_chambers_chunks_N(n: int, r: int, d: int, n_alphas: int = 1000):
     """
     Count the number of chambers for a given n, r, d and n_alphas
 
@@ -353,19 +344,9 @@ def count_chambers_chunks_N(
         are the alpha matrices belonging to each chamber.
     """
 
-    if deterministic:
-        # Generate meshgrid alpha matrices to assure all possible chambers are found
-        alphas = generate_meshgrid_alpha_matrices(n, r, math.factorial(r))
-        n_alphas = alphas.shape[0]
-        mem_usage_mb = n_alphas * n * r * FLOAT_BYTES / 1000000
-        print(f"n_alphas: {n_alphas}")
-        print(f"Memory used for alphas: {sys.getsizeof(alphas)/1000000:.2f} MB")
-        if sys.getsizeof(alphas) / 1000000 > 100:
-            raise Exception(f"Memory usage too high. Memory: {mem_usage_mb:.2f} MB")
-    else:
-        # Generate the random alpha matrices
-        assert n_alphas is not None
-        alphas = generate_random_alpha_matrices(n_alphas, n, r)
+    # Generate the random alpha matrices
+    assert n_alphas is not None
+    alphas = generate_random_alpha_matrices(n_alphas, n, r)
 
     # Initialize the M matrix
     S = calculate_S(n, r, d)
@@ -423,10 +404,15 @@ def count_chambers_by_chunks_N_alphas_deterministic(n: int, r: int, d: int):
     # Initialize the M matrix
     n_alphas = math.comb(math.factorial(r), r - 1) ** n
     S = calculate_S(n, r, d)
-    M = np.zeros((n_alphas, S), dtype=INT_DTYPE)
 
-    print("M SHAPE:", M.shape)
-    print(f"Memory usage for M: {sys.getsizeof(M)/1000000:.2f} MB")
+    mem_usage_M_mb = n_alphas * S * INT_BYTES / 1000000
+
+    # Too much memory usage
+    if mem_usage_M_mb > 100:
+        print(f"Memory usage for M: {mem_usage_M_mb:.2f} MB is too high.")
+        return -1, {}
+
+    M = np.zeros((n_alphas, S), dtype=INT_DTYPE)
 
     r_factorial = math.factorial(r)
 
@@ -481,7 +467,6 @@ def min_bound_chambers(
     max_n: int,
     max_r: int,
     n_alphas: int = None,
-    deterministic=False,
     out_file="min_chambers",
 ):
     """
@@ -508,17 +493,85 @@ def min_bound_chambers(
     with open(out_file, "w") as f:
         f.write("n,r,d,n_chambers\n")
 
+    times = []
     # For each n, r, d bomb chamber to find the minimum number of chambers
     with open(out_file, "a") as f:
         for n in range(1, max_n + 1):
             for r in range(1, max_r + 1):
                 for d in range(r):
-                    n_chambers, _ = count_chambers(n, r, d, n_alphas, deterministic)
+                    start = perf_counter()
+                    n_chambers, _ = count_chambers_chunks_N(n, r, d, n_alphas)
+                    end = perf_counter()
 
                     # Write the results to the output file
                     f.write(f"{n},{r},{d},{n_chambers}\n")
 
                     print(f"n: {n}, r: {r}, d: {d}, n_chambers: {n_chambers}")
+
+                    times.append(end - start)
+
+    print(f"Total time: {sum(times):.2f} s")
+    print(f"Average time: {sum(times)/len(times):.2f} s")
+
+    return times
+
+
+def count_chambers(
+    max_n: int,
+    max_r: int,
+    out_file="number_of_chambers.csv",
+):
+    """
+    For each n, r, d bomb chamber to find the minimum number of chambers.
+    Write the results to a csv file.
+
+    Parameters
+    ----------
+    max_n : int
+        Maximum number of points
+    max_r : int
+        Maximum rank of the matrix
+    out_file : str
+        Output file name
+
+    Returns
+    -------
+    None
+    """
+
+    # Check if data folder exists
+    if not os.path.exists("data"):
+        os.makedirs("data")
+
+    out_path = "./data/" + out_file
+
+    # Create the output file
+    with open(out_path, "w") as f:
+        f.write("n,r,d,n_chambers\n")
+
+    times = []
+    # For each n, r, d bomb chamber to find the minimum number of chambers
+    with open(out_path, "a") as f:
+        for n in range(1, max_n + 1):
+            for r in range(1, max_r + 1):
+                for d in range(r):
+                    start = perf_counter()
+                    n_chambers, _ = count_chambers_by_chunks_N_alphas_deterministic(
+                        n, r, d
+                    )
+                    end = perf_counter()
+
+                    # Write the results to the output file
+                    f.write(f"{n},{r},{d},{n_chambers}\n")
+
+                    print(f"n: {n}, r: {r}, d: {d}, n_chambers: {n_chambers}")
+
+                    times.append(end - start)
+
+    print(f"Total time: {sum(times):.2f} s")
+    print(f"Average time: {sum(times)/len(times):.2f} s")
+
+    return times
 
 
 # N = generate_admissible_matrices_fixed_r_prime_chunks(5, 5, 2)
@@ -529,11 +582,12 @@ def min_bound_chambers(
 # end = perf_counter()
 # print(f"Time: {end - start:.2f} s")
 
-n_chambers, chambers = count_chambers_by_chunks_N_alphas_deterministic(1, 3, 0)
-print(n_chambers)
-for chamber, alpha in chambers.items():
-    print(unhash_M(chamber))
-    print(alpha)
+# n, r, d = 1, 3, 0
+# n_chambers, chambers = count_chambers_by_chunks_N_alphas_deterministic(n, r, d)
+# print(n_chambers)
+# for chamber, alpha in chambers.items():
+#     print(unhash_M(chamber))
+#     print(alpha)
 
 # cProfile.run("for _ in range(1000): count_chambers(3, 2, 0, 1000)", sort="cumtime")
 
@@ -571,3 +625,10 @@ for chamber, alpha in chambers.items():
 # m2 = np.array([[4, 5, 6], [7, 8, 9], [10, 11, 12]])
 
 # print(m1 + m2)
+
+if __name__ == "__main__":
+    max_n, max_r = 5, 5
+    count_chambers(max_n, max_r, f"number_of_chambers_max_n_{max_n}_max_r_{max_r}.csv")
+    # min_bound_chambers(
+    #     max_n, max_r, 2000, f"min_chambers_max_n_{max_n}_max_r_{max_r}.csv"
+    # )
