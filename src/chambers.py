@@ -50,7 +50,9 @@ def generate_random_alpha_matrices(n_alphas: int, n: int, r: int, make_epsilons=
     return alphas
 
 
-def generate_random_alpha_chunks(n_alphas: int, n: int, r: int, make_epsilons=True):
+def generate_random_alpha_chunks(
+    n_alphas: int, n: int, r: int, n_chunks: int = None, make_epsilons=True
+):
     """
     Generate n_alphas random alpha matrices in chunks to avoid memory overflow.
 
@@ -62,23 +64,36 @@ def generate_random_alpha_chunks(n_alphas: int, n: int, r: int, make_epsilons=Tr
         Rank of the matrix
     n_alphas : int
         Number of random alpha matrices to generate
+    n_chunks : int
+        Number of chunks to generate
 
     Returns
     -------
-
+    Iterator[np.ndarray]
+        Iterator of alpha matrices chunks of shape (chunk_size, n, r) containing the
+        random alpha matrices.
     """
 
     MAX_MEM_USAGE_MB = 5  # Maximum memory usage in MB
-    mem_usage_mb = n_alphas * n * r * FLOAT_BYTES / 1000000
 
-    chunk_size = n_alphas
-
-    # Divide the alpha matrices in chunks to avoid memory overflow
-    if mem_usage_mb > MAX_MEM_USAGE_MB:
-        # Number of chunks required not to exceed MAX_MEM_USAGE_MB
+    if n_chunks is None:
+        # Chunk size required not to exceed MAX_MEM_USAGE_MB
+        mem_usage_mb = n_alphas * n * r * FLOAT_BYTES / 1000000
         required_chunks = math.ceil(mem_usage_mb / MAX_MEM_USAGE_MB)
-
         chunk_size = n_alphas // required_chunks
+    elif n_chunks > n_alphas:
+        raise Exception(
+            f"Number of chunks: {n_chunks} is greater than the number of alpha matrices: {n_alphas}."
+        )
+    else:
+        required_chunks = n_chunks
+        chunk_size = n_alphas // n_chunks
+        mem_usage_mb = chunk_size * n * r * FLOAT_BYTES / 1000000
+
+        if mem_usage_mb > MAX_MEM_USAGE_MB:
+            raise Exception(
+                f"Memory usage for alpha matrices: {mem_usage_mb:.2f} MB is too high."
+            )
 
     # Generate the required number of chunks
     for _ in range(required_chunks - 1):
@@ -90,7 +105,7 @@ def generate_random_alpha_chunks(n_alphas: int, n: int, r: int, make_epsilons=Tr
     )
 
 
-def generate_meshgrid_alpha_chunks(n: int, r: int, n_points: int):
+def generate_meshgrid_alpha_chunks(n_points: int, n: int, r: int, n_chunks: int = None):
     """
     Get all points in the n*r-dimensional space that are uniformly distributed
     and satisfy the constraint that coord_ij <= coord_i(j+1) for all i,j.
@@ -99,30 +114,41 @@ def generate_meshgrid_alpha_chunks(n: int, r: int, n_points: int):
 
     Parameters
     ----------
-    n : int
-    r : int
     n_points : int
         Number of interior points in each dimension
+    n : int
+    r : int
+    n_chunks : int
+        Number of chunks to generate
 
     Returns
     -------
-    alphas : np.ndarray
-        Array of shape ((n_points choose r-1)**n, n, r) containing the coordinates
-        of the points in the n*r-dimensional space.
+    Iterator[np.ndarray]
+        Iterator of alpha matrices chunks of shape (chunk_size, n, r) containing the
+        random alpha matrices.
     """
 
+    MAX_MEM_USAGE_MB = 5  # Maximum memory usage in MB per chunk
     A_nr = math.comb(n_points, r - 1) ** n  # Number of alpha matrices
 
-    MAX_MEM_USAGE_MB = 5  # Maximum memory usage in MB
-    mem_usage_mb = A_nr * n * r * FLOAT_BYTES / 1000000
-
-    chunk_size = A_nr
-
-    if mem_usage_mb > MAX_MEM_USAGE_MB:
-        # Number of chunks required not to exceed MAX_MEM_USAGE_MB
+    if n_chunks is None:
+        # Chunk size required not to exceed MAX_MEM_USAGE_MB per chunk
+        mem_usage_mb = A_nr * n * r * FLOAT_BYTES / 1000000
         required_chunks = math.ceil(mem_usage_mb / MAX_MEM_USAGE_MB)
+        chunk_size = math.ceil(A_nr / required_chunks)
 
-        chunk_size = A_nr // required_chunks
+    elif n_chunks > A_nr:
+        raise Exception(
+            f"Number of chunks: {n_chunks} is greater than the number of alpha matrices: {A_nr}."
+        )
+    else:
+        chunk_size = math.ceil(A_nr / n_chunks)
+        mem_usage_mb = chunk_size * n * r * FLOAT_BYTES / 1000000
+
+        if mem_usage_mb > MAX_MEM_USAGE_MB:
+            raise Exception(
+                f"Memory usage for alpha matrices: {mem_usage_mb:.2f} MB is too high. Try a higher number of chunks."
+            )
 
     # Ordered lists of size r-1 choosing from [1, npoints]
     combinations = itertools.combinations(range(1, n_points + 1), r - 1)
@@ -133,7 +159,7 @@ def generate_meshgrid_alpha_chunks(n: int, r: int, n_points: int):
     # Initialize the alphas matrix
     alpha_chunk = np.zeros((chunk_size, n, r), dtype=FLOAT_DTYPE)
 
-    chunk_count = 0
+    alpha_count = 0
     for alpha_index in alpha_indexes:
         # Convert to numpy array and normalize
         alphas = np.array(alpha_index) / (n_points + 1)
@@ -142,22 +168,24 @@ def generate_meshgrid_alpha_chunks(n: int, r: int, n_points: int):
         alphas = np.insert(alphas, 0, 0, axis=1)
 
         # Add the alpha matrix to the chunk
-        alpha_chunk[chunk_count] = alphas
+        alpha_chunk[alpha_count] = alphas
 
-        chunk_count += 1
+        alpha_count += 1
 
         # If the chunk is full, yield it and reset it
-        if chunk_count == chunk_size:
+        if alpha_count == chunk_size:
             yield alpha_chunk
-            chunk_count = 0
+            alpha_count = 0
             alpha_chunk = np.zeros((chunk_size, n, r), dtype=FLOAT_DTYPE)
 
     # Yield the last chunk if it is not empty
-    if chunk_count != 0:
-        yield alpha_chunk[:chunk_count]
+    if alpha_count != 0:
+        yield alpha_chunk[:alpha_count]
 
 
-def generate_admissible_matrices_fixed_r_prime_chunks(n: int, r: int, r_prime: int):
+def generate_admissible_matrices_fixed_r_prime_chunks(
+    n: int, r: int, r_prime: int, n_chunks: int = None
+):
     """
     Generate all possible admissible matrices of shape (n, r) with a fixed
     sum of the first row.
@@ -177,39 +205,27 @@ def generate_admissible_matrices_fixed_r_prime_chunks(n: int, r: int, r_prime: i
         A chunk of admissible matrices of shape (S_rp_chunk, n, r) that do not
         exceed the maximum memory usage in MB.
     """
+    MAX_MEM_USAGE_MB = 5  # Maximum memory usage in MB per chunk
 
     S_rp = math.comb(r, r_prime) ** n  # Number of admissible matrices with fixed r'
 
-    MAX_MEM_USAGE_MB = 5  # Maximum memory usage in MB
-    mem_usage_mb = S_rp * n * r * INT_BYTES / 1000000
-
-    chunk_size = S_rp
-
-    # print(f"Number of admissible matrices with r'={r_prime}: {S_rp}")
-    # print(f"Memory used for S_rp: {sys.getsizeof(S_rp)} bytes")
-    # print(f"Estimated memory usage: {mem_usage_mb:.2f} MB")
-
-    # Divide the admissible matrices in chunks to avoid memory overflow
-    if mem_usage_mb > MAX_MEM_USAGE_MB:
-        # Number of chunks required not to exceed MAX_MEM_USAGE_MB
+    if n_chunks is None:
+        # Chunk size required not to exceed MAX_MEM_USAGE_MB
+        mem_usage_mb = S_rp * n * r * INT_BYTES / 1000000
         required_chunks = math.ceil(mem_usage_mb / MAX_MEM_USAGE_MB)
+        chunk_size = math.ceil(S_rp / required_chunks)
+    elif n_chunks > S_rp:
+        raise Exception(
+            f"Number of chunks: {n_chunks} is greater than the number of admissible matrices: {S_rp}."
+        )
+    else:
+        chunk_size = math.ceil(S_rp / n_chunks)
+        mem_usage_mb = chunk_size * n * r * INT_BYTES / 1000000
 
-        # ALTERNATIVE: # https://en.wikipedia.org/wiki/Binomial_coefficient#Divisibility_properties:~:text=It%20can%20be%20deduced,n%2Ck)
-
-        # Closest power of divisor to required_chunks, greater to assure MAX_MEM_USAGE_MB
-        # divisor = r // math.gcd(r, r_prime)  # Divisor of (r choose r')
-        # p = 1
-        # while divisor < required_chunks and p < n:
-        #     divisor *= divisor
-        #     p += 1
-
-        chunk_size = S_rp // required_chunks
-
-        # print(f"Chunk size: {chunk_size}")
-        # print(f"N chunks: {required_chunks}")
-        # print(
-        #     f"Memory usage per chunk: {chunk_size * n * r * INT_BYTES / 1000000:.2f} MB"
-        # )
+        if mem_usage_mb > MAX_MEM_USAGE_MB:
+            raise Exception(
+                f"Memory usage for admissible matrices: {mem_usage_mb:.2f} MB is too high. Try a higher number of chunks."
+            )
 
     # Generate all r choose r' combinations
     combs = itertools.combinations(range(r), r_prime)
@@ -219,24 +235,25 @@ def generate_admissible_matrices_fixed_r_prime_chunks(n: int, r: int, r_prime: i
 
     N_chunk = np.zeros((chunk_size, n, r), dtype=INT_DTYPE)
 
-    chunk_count = 0
+    n_count = 0
     # Fill the admissible matrices
     for variation in variations:
         # Generate the admissible matrix from the variation
         for i in range(n):
             for j in variation[i]:
-                N_chunk[chunk_count, i, j] = 1
-        chunk_count += 1
+                N_chunk[n_count, i, j] = 1
+
+        n_count += 1
 
         # If the chunk is full, yield it and reset it
-        if chunk_count == chunk_size:
+        if n_count == chunk_size:
             yield N_chunk
-            chunk_count = 0
+            n_count = 0
             N_chunk = np.zeros((chunk_size, n, r), dtype=INT_DTYPE)
 
     # Yield the last chunk if it is not empty
-    if chunk_count != 0:
-        yield N_chunk[:chunk_count]
+    if n_count != 0:
+        yield N_chunk[:n_count]
 
 
 def calculate_M_fast_tensorized(
@@ -320,7 +337,7 @@ def unhash_M(M_hash: bytes):
     return np.frombuffer(M_hash, dtype=INT_DTYPE).reshape((S,))
 
 
-def count_chambers_chunks_N(n: int, r: int, d: int, n_alphas: int = 1000):
+def min_bound_chambers_chunks_N(n: int, r: int, d: int, n_alphas: int = 1000):
     """
     Count the number of chambers for a given n, r, d and n_alphas
 
@@ -377,7 +394,7 @@ def count_chambers_chunks_N(n: int, r: int, d: int, n_alphas: int = 1000):
     return len(chambers), chambers
 
 
-def count_chambers_by_chunks_N_alphas_deterministic(n: int, r: int, d: int):
+def count_chambers_by_chunks_N_alphas(n: int, r: int, d: int):
     """
     Count the number of chambers for a given n, r, d and n_alphas
 
@@ -500,7 +517,7 @@ def min_bound_chambers(
             for r in range(1, max_r + 1):
                 for d in range(r):
                     start = perf_counter()
-                    n_chambers, _ = count_chambers_chunks_N(n, r, d, n_alphas)
+                    n_chambers, _ = min_bound_chambers_chunks_N(n, r, d, n_alphas)
                     end = perf_counter()
 
                     # Write the results to the output file
