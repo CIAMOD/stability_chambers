@@ -15,7 +15,7 @@ def nchoosek(n, k):
     return int(coeff)
 
 
-def calculate_S(n, r, add_trivial_cases=True):
+def calculate_S(n, r, add_trivial_cases=False):
     """
     Calculates S(n,r) for a given n and r.
     S(n, r) = sum_{r'=1}^r-1 nchoosek(r, r')^n

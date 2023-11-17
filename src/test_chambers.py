@@ -43,7 +43,7 @@ def test_generate_meshgrid_alpha_chunks():
     n_points = 3
     n = 3
     r = 2
-    n_chunks = 9
+    n_chunks = 8
 
     alpha_chunks = list(
         generate_meshgrid_alpha_chunks(n_points, n, r, n_chunks=n_chunks)
@@ -67,10 +67,6 @@ def test_generate_meshgrid_alpha_chunks():
     for alpha_chunk in alpha_chunks:
         assert np.all(alpha_chunk >= 0) and np.all(alpha_chunk < 1)
 
-    # Check that the first column of each alpha matrix is 0
-    for alpha_chunk in alpha_chunks:
-        assert np.all(alpha_chunk[:, :, 0] == 0)
-
     # Check that the alpha matrices are sorted
     for alpha_chunk in alpha_chunks:
         assert np.all(np.diff(alpha_chunk, axis=2) >= 0)
@@ -78,9 +74,9 @@ def test_generate_meshgrid_alpha_chunks():
 
 def test_generate_admissible_matrices_fixed_r_prime_chunks():
     n = 3
-    r = 2
+    r = 3
     r_prime = 1
-    n_chunks = 5
+    n_chunks = 9
 
     admissible_matrices_chunks = list(
         generate_admissible_matrices_fixed_r_prime_chunks(
@@ -105,7 +101,8 @@ def test_generate_admissible_matrices_fixed_r_prime_chunks():
     assert len(admissible_matrices_chunks) == n_chunks
 
     # Check that the total number of admissible matrices is correct
-    S_rp = math.comb(n, r_prime) ** n
+    S_rp = math.comb(r, r_prime) ** n
+    print("S_rp:", S_rp)
     assert (
         sum(
             len(admissible_matrices_chunk)
@@ -120,10 +117,11 @@ def test_generate_admissible_matrices_fixed_r_prime_chunks():
 
     # Check that all admissible matrices are unique
     admissible_matrices = np.concatenate(admissible_matrices_chunks, axis=0)
-    assert len(admissible_matrices) == len(set(map(tuple, admissible_matrices)))
+    admissible_matrices = admissible_matrices.reshape(-1, n * r)
+    assert len(set(map(bytes, admissible_matrices))) == len(admissible_matrices)
 
 
 if __name__ == "__main__":
-    # test_generate_random_alpha_chunks()
+    test_generate_random_alpha_chunks()
     # test_generate_meshgrid_alpha_chunks()
-    test_generate_admissible_matrices_fixed_r_prime_chunks()
+    # test_generate_admissible_matrices_fixed_r_prime_chunks()

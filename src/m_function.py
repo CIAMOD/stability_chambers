@@ -504,7 +504,7 @@ def get_planes(n: int, r: int, d: int):
     """
     print(f"n={n}, r={r}, d={d}")
     planes = []
-    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+    for r_prime in range(1, r):  # Remove the odd symmetry
         print(f"r_prime={r_prime}")
         new_planes = []
         for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
@@ -900,3 +900,9 @@ if __name__ == "__main__":
             print(f"r_prime={r_prime}")
             for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
                 print(n_.flatten())
+    elif args[0] == "planes":
+        n = int(args[1])
+        r = int(args[2])
+        d = int(args[3])
+
+        print(get_planes(n, r, d))
