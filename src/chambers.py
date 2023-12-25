@@ -1,5 +1,6 @@
 # TODO: Optimize code to bomb chambers faster
 # TODO: Make deterministic chamber finder
+# TOO: Center of mass to get best representant of chamber?
 # TODO: Implement chamber changer functions
 # TODO: Create graphs of chambers
 
@@ -12,6 +13,7 @@ import math
 import os
 import sys
 import cProfile
+import memory_profiler
 import gc
 
 INT_DTYPE = np.int32
@@ -180,7 +182,9 @@ def generate_meshgrid_alpha_chunks(n_points: int, n: int, r: int, n_chunks: int 
         if alpha_count == chunk_size:
             yield alpha_chunk
             alpha_count = 0
-            alpha_chunk = np.zeros((chunk_size, n, r), dtype=FLOAT_DTYPE)
+            # Fill with zeros to avoid memory leaks
+            # alpha_chunk = np.zeros((chunk_size, n, r), dtype=FLOAT_DTYPE)
+            alpha_chunk.fill(0)
 
     # FILL UP THE LAST CHUNK
     alpha_chunk = np.zeros((A_nr - (required_chunks - 1) * chunk_size, n, r))
@@ -270,7 +274,9 @@ def generate_admissible_matrices_fixed_r_prime_chunks(
         if n_count == chunk_size:
             yield N_chunk
             n_count = 0
-            N_chunk = np.zeros((chunk_size, n, r), dtype=INT_DTYPE)
+            # Fill with zeros to avoid memory leaks
+            # N_chunk = np.zeros((chunk_size, n, r), dtype=INT_DTYPE)
+            N_chunk.fill(0)
 
     # FILL UP THE LAST CHUNK
     last_chunk_size = S_rp - (required_chunks - 1) * chunk_size
@@ -428,6 +434,7 @@ def is_degenerate(M_vector_decimal: np.ndarray):
     return np.any(np.isclose(M_vector_decimal, np.round(M_vector_decimal)))
 
 
+# @memory_profiler.profile
 def min_bound_chambers_chunks_N_alphas(
     n: int,
     r: int,
@@ -463,6 +470,7 @@ def min_bound_chambers_chunks_N_alphas(
         are the alpha matrices belonging to each chamber.
     """
 
+    # Calculate the size of the M vector
     S = calculate_S(n, r)
 
     # Parameters check
@@ -478,6 +486,7 @@ def min_bound_chambers_chunks_N_alphas(
 
     # Generate all possible admissible matrices
     for alpha_chunk in generate_random_alpha_chunks(n_alphas, n, r, alpha_chunks):
+        # Get the size of the chunk
         alpha_chunk_size = alpha_chunk.shape[0]
 
         # Initialize M chunk of alphas
@@ -504,14 +513,14 @@ def min_bound_chambers_chunks_N_alphas(
                 # Add the size of the chunk to the cumulative size
                 cum_chunks_size += N_chunk_size
 
+                # gc.collect()
+
         # Add the unique non-degenerate M vectors hash to the chambers dictionary
         for i, m_dec in enumerate(M_chunk):
             if not is_degenerate(m_dec):
                 m_vector = np.floor(m_dec).astype(INT_DTYPE)
                 m_hash = hash_M(m_vector)
                 chambers[m_hash] = alpha_chunk[i]
-
-        gc.collect()
 
     return len(chambers), chambers
 
@@ -584,6 +593,7 @@ def count_chambers_by_chunks_N_alphas(n: int, r: int, d: int):
 
     # Calculate the hashes of the M vectors
     chambers = {}
+
     # Get the alpha representants indices
     for i, m in enumerate(M):
         m_hash = hash_M(m)
@@ -630,13 +640,19 @@ def min_bound_chambers(
     None
     """
 
+    # Check if data folder exists
+    if not os.path.exists("data"):
+        os.makedirs("data")
+
+    out_path = "./data/" + out_file
+
     # Create the output file
-    with open(out_file, "w") as f:
+    with open(out_path, "w") as f:
         f.write("n,r,d,n_chambers\n")
 
     times = []
     # For each n, r, d bomb chamber to find the minimum number of chambers
-    with open(out_file, "a") as f:
+    with open(out_path, "a") as f:
         for n in range(1, max_n + 1):
             for r in range(1, max_r + 1):
                 for d in range(r):
@@ -654,7 +670,6 @@ def min_bound_chambers(
                     times.append(end - start)
 
     print(f"Total time: {sum(times):.2f} s")
-    print(f"Average time: {sum(times)/len(times):.2f} s")
 
     return times
 
@@ -717,70 +732,10 @@ def count_chambers(
     return times
 
 
-# N = generate_admissible_matrices_fixed_r_prime_chunks(5, 5, 2)
-# next(N)
-
-# start = perf_counter()
-# min_bound_chambers(3, 3, deterministic=True)
-# end = perf_counter()
-# print(f"Time: {end - start:.2f} s")
-
-# n, r, d = 1, 4, 1
-# n_alphas, alpha_chunks, max_N_chunk_size = 1000, 1, 1000
-# n_chambers, chambers = min_bound_chambers_chunks_N_alphas(
-#     n, r, d, n_alphas, alpha_chunks, max_N_chunk_size
-# )
-# print(n_chambers)
-# for chamber, alpha in chambers.items():
-#     print(unhash_M(chamber))
-#     print(alpha)
-# n_chambers, chambers = count_chambers_by_chunks_N_alphas_deterministic(n, r, d)
-# print(n_chambers)
-# for chamber, alpha in chambers.items():
-#     print(unhash_M(chamber))
-#     print(alpha)
-
-# cProfile.run("for _ in range(1000): count_chambers(3, 2, 0, 1000)", sort="cumtime")
-
-# Unitary test for calculate_M_fast_tensorized
-
-# n = 3
-# r = 2
-# d = 1
-# n_alphas = 4
-# S_rp_chunk = 5
-
-# alphas = generate_random_alpha_matrices(n_alphas, n, r)
-
-# N = np.array(
-#     [
-#         [[1, 0], [0, 1], [1, 0]],
-#         [[1, 0], [0, 1], [0, 1]],
-#         [[0, 1], [1, 0], [1, 0]],
-#         [[0, 1], [1, 0], [0, 1]],
-#         [[0, 1], [0, 1], [0, 1]],
-#     ]
-# )
-# print(N.shape)
-# print(alphas.shape)
-
-# Tensor product of the alpha matrices and the admissible matrices
-# alpha * N
-# alpha_N = np.tensordot(alphas, N, axes=([1, 2], [1, 2]))
-# print(alpha_N.shape)
-
-# alpha_sum = np.sum(alphas, axis=(1, 2)).reshape((n_alphas, 1))
-# print(alpha_sum.shape)
-
-# m1 = np.array([1, 2, 3]).reshape(3, 1)
-# m2 = np.array([[4, 5, 6], [7, 8, 9], [10, 11, 12]])
-
-# print(m1 + m2)
-
 if __name__ == "__main__":
-    max_n, max_r = 1, 4
+    max_n, max_r = 4, 4
     # count_chambers(max_n, max_r, f"number_of_chambers_max_n_{max_n}_max_r_{max_r}.csv")
-    n_alphas, alpha_chunks, max_N_chunk_size = 2000, 2, 5000
+    n_alphas, alpha_chunks, max_N_chunk_size = 2000, 2, 10000
     min_bound_chambers(
         max_n,
         max_r,

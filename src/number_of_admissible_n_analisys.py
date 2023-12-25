@@ -45,7 +45,7 @@ def plot_S_fixed_n(n, r_max, log_scale=False):
     rs = list(range(1, r_max + 1))  # With numpy gives numerical errors WHY?
     S = np.zeros(r_max)
     for i in range(r_max):
-        S[i] = calculate_S(n, rs[i])
+        S[i] = calculate_S(n, rs[i], add_trivial_cases=True)
 
     print(f"S(n={n}, r=1:{r_max})=")
     print(S)
@@ -98,7 +98,7 @@ def plot_S_fixed_r(r, n_max, log_scale=False):
     ns = list(range(1, n_max + 1))  # With numpy gives numerical errors WHY?
     S = np.zeros(n_max)
     for i in range(n_max):
-        S[i] = calculate_S(ns[i], r)
+        S[i] = calculate_S(ns[i], r, add_trivial_cases=True)
 
     print(f"S(n=1:{n_max}, r={r})=")
     print(S)
@@ -157,7 +157,7 @@ def plot_S_3d(r_max, n_max, log_scale=False):
     S = np.zeros((r_max - 1, n_max - 1))
     for i in range(len(n)):
         for j in range(len(r)):
-            S[i, j] = calculate_S(n[i, j], r[i, j])
+            S[i, j] = calculate_S(n[i, j], r[i, j], add_trivial_cases=True)
 
     # Plot the surface
     if log_scale:

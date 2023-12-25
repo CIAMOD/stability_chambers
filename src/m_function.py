@@ -906,3 +906,7 @@ if __name__ == "__main__":
         d = int(args[3])
 
         print(get_planes(n, r, d))
+    elif args[0] == "S":
+        n = int(args[1])
+        r = int(args[2])
+        print(calculate_S(n, r))
