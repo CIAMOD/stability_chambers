@@ -30,7 +30,7 @@ def calculate_S(n, r, add_trivial_cases=False):
         r_choose_rp_pow_n /= r_prime**n
         S += r_choose_rp_pow_n
 
-    # Add trivial cases r = 0 and r = r_max
+    # Add trivial cases r' = 0 and r' = r
     if add_trivial_cases:
         S += 2
 
@@ -175,27 +175,53 @@ def plot_S_3d(r_max, n_max, log_scale=False):
 
 
 if __name__ == "__main__":
-    if not os.path.exists("images"):
-        os.makedirs("images")
+    # if not os.path.exists("images"):
+    #     os.makedirs("images")
 
-    ns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    r_max = 24
-    for n in ns:
-        plt.figure(figsize=(12, 4))
-        plot_S_fixed_n(n, r_max, log_scale=True)
-        plt.savefig(f"images/log_S_fixed_n_{n}.png")
-        plt.close()
+    # ns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    # r_max = 24
+    # for n in ns:
+    #     plt.figure(figsize=(12, 4))
+    #     plot_S_fixed_n(n, r_max, log_scale=True)
+    #     plt.savefig(f"images/log_S_fixed_n_{n}.png")
+    #     plt.close()
 
-    rs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    n_max = 24
-    for r in rs:
-        plt.figure(figsize=(12, 4))
-        plot_S_fixed_r(r, n_max, log_scale=True)
-        plt.savefig(f"images/log_S_fixed_r_{r}.png")
-        plt.close()
+    # rs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    # n_max = 24
+    # for r in rs:
+    #     plt.figure(figsize=(12, 4))
+    #     plot_S_fixed_r(r, n_max, log_scale=True)
+    #     plt.savefig(f"images/log_S_fixed_r_{r}.png")
+    #     plt.close()
 
-    r_max = 10
-    n_max = 10
-    plt.figure(figsize=(12, 4))
-    plot_S_3d(r_max, n_max, log_scale=True)
-    plt.savefig(f"images/log_S_3d_{r_max}_{n_max}.png")
+    # r_max = 10
+    # n_max = 10
+    # plt.figure(figsize=(12, 4))
+    # plot_S_3d(r_max, n_max, log_scale=True)
+    # plt.savefig(f"images/log_S_3d_{r_max}_{n_max}.png")
+
+    # Create a table with S(0<n<6, 1<r<6) values in html for markdown
+    r_max = 8
+    n_max = 8
+    S = np.zeros((n_max, r_max - 1))
+    for i in range(len(S)):
+        for j in range(len(S[i])):
+            S[i, j] = calculate_S(i + 1, j + 2, add_trivial_cases=False)
+
+    # Create the html table
+    html_table = "<table>\n"
+    html_table += "<tr>\n"
+    html_table += "<th></th>\n"
+    for r in range(2, r_max + 1):
+        html_table += f"<th>r={r}</th>\n"
+    html_table += "</tr>\n"
+    for n in range(1, n_max + 1):
+        html_table += "<tr>\n"
+        html_table += f"<th>n={n}</th>\n"
+        for r in range(2, r_max + 1):
+            html_table += f"<td>{int(S[n-1, r-2])}</td>\n"
+        html_table += "</tr>\n"
+    html_table += "</table>\n"
+
+    # Print the html table
+    print(html_table)

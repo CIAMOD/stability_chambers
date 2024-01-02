@@ -185,3 +185,6 @@ n_alphas, alpha_chunks, max_N_chunk_size = 2000, 2, 10000
 
 Total Time = 231.69s
 Max Memory = 4,3GB (Only 5,4 and 5,5, the rest stable at 1GB)
+
+
+
