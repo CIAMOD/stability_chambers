@@ -19,11 +19,27 @@
 - $\mathcal{N}$: set of admissible $\bar n$
     - $S = |\mathcal{N}|$
     - (Optional) Make this a tensor somehow.
-- $M(r, \alpha, d, \bar n) = \Bigl\lfloor \frac{r'd+r'\sum_{xi}\alpha_{xi} - r\sum_{xi}n_{xi}\alpha_{xi}}{r} \Bigl\rfloor \in \mathbb{N}$
+- $M(r, \alpha, d, \bar n) = \Bigl\lfloor \frac{r'd+r'\sum_{xi}\alpha_{xi} - r\sum_{xi}n_{xi}\alpha_{xi}}{r} \Bigl\rfloor \in \mathbb{Z}$
 - $\overline{M}$: identifier vector
     - Fixing $r$, $n$ and $d$, and choosing an ordering for all admisible $\bar n$ we can calculate the identifier vector of $\alpha$ as follows:
     - $(M(r, \alpha, d, \bar n))_{\bar n \in \mathcal{N}} \in \mathbb{Z}^{S}$
     - (Optional) Make this a tensor.
+
+## 1.1 Basic Transformations
+
+- $\mathcal{H}_{H}(\alpha)$: Hecke transform
+    - $H$:  vector of length $n$ with elements $h_x \in \{0, 1, \dots, r-1\}$.
+    - $\mathcal{H}_{H}(\alpha)_j(x) = \begin{cases} \alpha_{j+h_x}(x)-\alpha_{1+h_x}(x), & \text{if}\ j+h_x \le r \\ 1+\alpha_{j+h_x}(x)-\alpha_{1+h_x}(x), & \text{if}\ j+h_x \gt r  \end{cases}$
+    - $d = d-\sum_{x=1}^n h_x  \mod r$
+
+- $\Sigma_{\sigma}(\alpha)$: permutation
+    - $\sigma$: permutation of the set $\{1, 2, \dots, n\}$.
+    - $\Sigma_{\sigma}(\alpha_{xj}) = \alpha_{\sigma(x)j}$
+    - $d = d \mod r$
+
+- $D^-(\alpha)$: Dualization
+    - $D^-(\alpha(x)_i) = 1-\alpha(x)_{r-i-1}$
+    - $d = -d \mod r$
 
 ## 2. Theorems
 
@@ -131,23 +147,6 @@ $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad 
 
 ## 4. Code
 
-### 4.1. Analysis of $S(r, n)$
-
-We calculate S for fixed values of $r$ and $n$ and see how it grows. This helps us to get an idea of the order of magnitude of the number of admissible $\bar n$ we are dealing with.
-
-<h4 style="text-align: center;padding-top:10px;"><b>Fixing n</b></h4>
-<img src="../images/log_S_fixed_n_1.png" width="80%" style="display: block; margin: 0 auto">
-<img src="../images/log_S_fixed_n_5.png" width="80%" style="display: block; margin: 0 auto">
-<img src="../images/log_S_fixed_n_10.png" width="80%" style="display: block; margin: 0 auto">
-
-<h4 style="text-align: center;padding-top:10px;"><b>Fixing r</b></h4>
-<img src="../images/log_S_fixed_r_1.png" width="80%" style="display: block; margin: 0 auto">
-<img src="../images/log_S_fixed_r_5.png" width="80%" style="display: block; margin: 0 auto">
-<img src="../images/log_S_fixed_r_10.png" width="80%" style="display: block; margin: 0 auto">
-
-<h4 style="text-align: center;padding-top:10px;"><b>Contour plot</b></h4>
-<img src="../images/log_S_3d_10_10.png" width="80%" style="display: block; margin: 0 auto">
-
 ### 4.2. Bombed Chambers with n=2, r=2
 
 <img src="../images/bombed_chamber_2d.png" width="80%" style="display: block; margin: 0 auto">
@@ -155,36 +154,3 @@ We calculate S for fixed values of $r$ and $n$ and see how it grows. This helps 
 ### 4.3. Bombed Chambers with n=3, r=2
 
 <img src="../images/bombed_chamber_3d.png" width="80%" style="display: block; margin: 0 auto">
-
-
-### 4.4. Bombed Chambers with n=4, r=2 (4d projection, 57 chambers?)
-
-### 4.5. Growth of Number of Chambers with r=cte, n increasing
-
-### 4.6. Growth of Number of Chambers with n=cte, r increasing
-
-### 4.7. Time and Memory Analysis of Min Chambers
-
-- garbage collector every alpha chunk
-max_n, max_r = 5, 5
-n_alphas, alpha_chunks, max_N_chunk_size = 2000, 2, 10000
-
-Total Time = 75.41s
-Max Memory = 4GB (Increasing)
-
-- garbage collector every N chunk
-max_n, max_r = 5, 5
-n_alphas, alpha_chunks, max_N_chunk_size = 2000, 2, 10000
-
-Total Time = 83.46s
-Max Memory = 4,3GB (Increasing)
-
-- fill 0 in N chunks
-max_n, max_r = 5, 5
-n_alphas, alpha_chunks, max_N_chunk_size = 2000, 2, 10000
-
-Total Time = 231.69s
-Max Memory = 4,3GB (Only 5,4 and 5,5, the rest stable at 1GB)
-
-
-
