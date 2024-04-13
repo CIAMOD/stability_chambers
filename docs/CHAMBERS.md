@@ -99,7 +99,6 @@
 $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad k,k' \in \mathbb{Z}$$
 
 ## 3. Number of chambers
-
 <table>
 <tr>
 <th></th>
@@ -107,6 +106,8 @@ $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad 
 <th>r=3</th>
 <th>r=4</th>
 <th>r=5</th>
+<th>r=6</th>
+<th>r=7</th>
 </tr>
 <tr>
 <th>n=1</th>
@@ -114,19 +115,24 @@ $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad 
 <td>2</td>
 <td>4</td>
 <td>14</td>
+<td>80</td>
+<td>1296</td>
+<td>>76703</td>
 </tr>
 <tr>
 <th>n=2</th>
 <td>2</td>
-<td>5</td>
+<td>12</td>
 <td>640</td>
 <td>>2028745</td>
+<td></td>
 </tr>
 <tr>
 <th>n=3</th>
 <td>5</td>
 <td>720</td>
-<td>>996131</td>
+<td>>1984886</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -135,6 +141,7 @@ $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad 
 <td>>4533710</td>
 <td>>>1000000</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <th>n=5</th>
@@ -142,7 +149,18 @@ $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad 
 <td></td>
 <td></td>
 <td></td>
+<td></td>
 </tr>
+<tr>
+<th>n=6</th>
+<td>31916</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<th>n=7</th>
+<td>>>1000000</td>
 </table>
 
 
@@ -156,6 +174,7 @@ $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad 
 <th>r=4</th>
 <th>r=5</th>
 <th>r=6</th>
+<th>r=7</th>
 </tr>
 <tr>
 <th>n=1</th>
@@ -164,6 +183,7 @@ $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad 
 <td>2</td>
 <td>7</td>
 <td>40</td>
+<td>648</td>
 </tr>
 <tr>
 <th>n=2</th>
@@ -185,6 +205,22 @@ $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad 
 <tr>
 <th>n=4</th>
 <td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th>n=5</th>
+<td>8</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th>n=6</th>
+<td>12/14 + 2 (15?)</td>
 <td></td>
 <td></td>
 <td></td>

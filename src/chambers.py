@@ -2,6 +2,7 @@ from random import random
 from time import perf_counter
 from matplotlib import pyplot as plt
 import numpy as np
+from tqdm import tqdm
 from number_of_admissible_n_analisys import calculate_S
 import itertools
 import math
@@ -86,87 +87,6 @@ def generate_random_alpha_chunks(
     )
 
 
-def generate_meshgrid_alpha_chunks(
-    n_points: int, n: int, r: int, chunk_size: int = None
-):
-    """
-    Get all points in the n*r-dimensional space that are uniformly distributed
-    and satisfy the constraint that coord_ij <= coord_i(j+1) for all i,j.
-
-    Density of meshgrid is 1/(n_points+1) in each dimension.
-
-    Parameters
-    ----------
-    n_points : int
-        Number of interior points in each dimension
-    n : int
-    r : int
-    n_chunks : int
-        Number of chunks to generate
-
-    Returns
-    -------
-    Iterator[np.ndarray]
-        Iterator of alpha matrices chunks of shape (chunk_size, n, r) containing the
-        random alpha matrices.
-    """
-
-    print("n_points:", n_points)
-    A_nr = math.comb(n_points, r - 1) ** n  # Number of alpha matrices
-    print("A_nr:", A_nr)
-    chunk_size = A_nr if chunk_size is None else chunk_size
-
-    # Calculate the number of chunks
-    n_chunks = math.ceil(A_nr / chunk_size)
-
-    # Ordered lists of size r-1 choosing from [1, npoints]
-    combinations = itertools.combinations(range(1, n_points + 1), r - 1)
-
-    # Variations with repetition
-    alpha_indexes = itertools.product(combinations, repeat=n)
-
-    # FILL UP N-1 CHUNKS
-    alpha_chunk = np.zeros((chunk_size, n, r), dtype=FLOAT_DTYPE)
-    alpha_count = 0
-    for _ in range((n_chunks - 1) * chunk_size):
-        # Get the next alpha matrix
-        alpha_index = next(alpha_indexes)
-
-        # Convert to numpy array and normalize
-        alphas = np.array(alpha_index) / (n_points + 1)
-
-        # Add column of zeros to the left of the second dimension
-        alphas = np.insert(alphas, 0, 0, axis=1)
-
-        # Add the alpha matrix to the chunk
-        alpha_chunk[alpha_count] = alphas
-
-        alpha_count += 1
-
-        # If the chunk is full, yield it and reset it
-        if alpha_count == chunk_size:
-            yield alpha_chunk
-            alpha_count = 0
-            alpha_chunk.fill(0)
-
-    # FILL UP THE LAST CHUNK
-    alpha_chunk = np.zeros((A_nr - (n_chunks - 1) * chunk_size, n, r))
-    alpha_count = 0
-    for alpha_index in alpha_indexes:
-        # Convert to numpy array and normalize
-        alphas = np.array(alpha_index) / (n_points + 1)
-
-        # Add column of zeros to the left of the second dimension
-        alphas = np.insert(alphas, 0, 0, axis=1)
-
-        # Add the alpha matrix to the chunk
-        alpha_chunk[alpha_count] = alphas
-
-        alpha_count += 1
-
-    yield alpha_chunk
-
-
 def generate_admissible_matrices_fixed_r_prime_chunks(
     n: int, r: int, r_prime: int, chunk_size: int
 ):
@@ -202,8 +122,9 @@ def generate_admissible_matrices_fixed_r_prime_chunks(
 
     # FILL UP N-1 CHUNKS
     N_chunk = np.zeros((chunk_size, n, r), dtype=INT_DTYPE)
-    n_count = 0
+
     # Fill the admissible matrices
+    n_count = 0
     for _ in range((n_chunks - 1) * chunk_size):
         # Get the next variation
         variation = next(variations)
@@ -268,66 +189,48 @@ def calculate_M_fast_tensorized_decimal(
     return (r_prime * (d + alpha_sum) - r * alpha_tdot_N) / r
 
 
-def calculate_M_vector(alpha: np.ndarray, d: int):
+def calculate_M_vector(alphas: np.ndarray, d: int, max_N_chunk_size: int = None):
     """
-    Calculate the M vector for a single alpha matrix.
+    Calculate the M vector for the given alpha matrices.
 
     Parameters
     ----------
     alpha : np.ndarray
-        Weight system tensor of shape (n, r)
+        Weight system tensor of shape (n_alphas, n, r)
     d : int
         Degree of the bundle
 
     Returns
     -------
     M : np.ndarray
-        Array of shape (S, ) containing the M values for each
-        admissible matrix.
+        Array of shape (n_alphas, S) containing the M values for each alpha matrix and
     """
-    n, r = alpha.shape
+
+    max_N_chunk_size = max_N_chunk_size or 1000
 
     # Add batch dimension to alpha
-    alpha = np.expand_dims(alpha, axis=0)
+    if len(alphas.shape) == 2:
+        alphas = np.expand_dims(alphas, axis=0)
+
+    n_alphas, n, r = alphas.shape
 
     # Create empty M vector
     S = calculate_S(n, r)
-    M = np.zeros((S,), dtype=INT_DTYPE)
+    M = np.zeros((n_alphas, S), dtype=INT_DTYPE)
 
     index = 0
     for r_prime in range(1, r):
         for N_chunk in generate_admissible_matrices_fixed_r_prime_chunks(
-            n, r, r_prime, 1000
+            n, r, r_prime, max_N_chunk_size
         ):
             N_chunk_size = N_chunk.shape[0]
-            M[index : index + N_chunk_size] = np.floor(
+            M[:, index : index + N_chunk_size] = np.floor(
                 calculate_M_fast_tensorized_decimal(
-                    r, alpha, d, N_chunk, r_prime
+                    r, alphas, d, N_chunk, r_prime
                 ).squeeze()
             )
             index += N_chunk_size
     return M
-
-
-# def hash_M_vector(M: np.ndarray):
-#     """
-#     Calculate the hash of the M vector.
-
-#     Parameters
-#     ----------
-#     M : np.ndarray
-#         Array of shape (S, ) containing the M values for each alpha matrix and
-#         admissible matrix.
-
-#     Returns
-#     -------
-#     hash : bytes
-#         Hash of the M vector.
-#     """
-#     # return str(M.tolist())
-#     # return M.tobytes()
-#     # efficient hash
-#     return M.data.tobytes()
 
 
 def unhash_M_vector(M_hash: bytes):
@@ -438,7 +341,28 @@ def get_efficient_chunk_sizes(n, r, n_alphas):
         return x, x
 
 
-def plot_rel_vols(n: int, r: int, chambers: list):
+def get_efficient_N_chunk_size(n, r, n_alphas):
+    """
+    Find the number of N chunks that maximaze the memory usage
+    and minimize the time.
+    Returns
+    -------
+    N_chunk_size : int
+    """
+    # Maximum memory usage of a M_chunk (M vectors for a given chunk of alpha matrices)
+    MAX_MEM_USAGE_TOTAL_BYTES = 500_000_000
+
+    S = calculate_S(n, r)
+
+    mem_usage = n_alphas * S * FLOAT_BYTES
+
+    if mem_usage <= MAX_MEM_USAGE_TOTAL_BYTES:
+        return S
+    else:
+        return math.floor(MAX_MEM_USAGE_TOTAL_BYTES / (n_alphas * FLOAT_BYTES))
+
+
+def plot_rel_vols(n: int, r: int, n_alphas: int, chambers: list):
     """
     Relative volume of the chambers plot. Used to visually
     identify clusters of chambers.
@@ -454,6 +378,8 @@ def plot_rel_vols(n: int, r: int, chambers: list):
         [0.5 + (2 * random() - 1) / 4 for _ in range(len(vols))],
         "o",
         label=f"n_chambers: {len(chambers[0])}",
+        # Size of the points
+        markersize=5,
     )
     plt.title(f"n: {n}, r: {r}")
     plt.xlabel("Relative Volume")
@@ -615,9 +541,9 @@ def get_chamber_dicts_montecarlo(n: int, r: int, n_alphas: int) -> tuple[dict, d
 def min_bound_chambers(
     ns: int | list[int],
     rs: int | list[int],
+    ds: int | list[int] | None,
     n_alphas: int,
     out_file: str = None,
-    ds: int | list[int] = None,
     show_plots: bool = False,
 ):
     """
@@ -626,10 +552,12 @@ def min_bound_chambers(
 
     Parameters
     ----------
-    max_n : int
-        Maximum number of points
-    max_r : int
-        Maximum rank of the matrix
+    ns : int | list[int]
+        Number of points
+    rs : int | list[int]
+        Rank of the matrix
+    ds : int | list[int] | None
+        Degree of the bundle. If None, it will be calculated for all possible values.
     n_alphas : int
         Number of random alpha matrices to generate
     out_file : str
@@ -656,54 +584,62 @@ def min_bound_chambers(
     if out_file is None:
         ns_pretty = ns if len(ns) > 1 else ns[0]
         rs_pretty = rs if len(rs) > 1 else rs[0]
-        ds_string = "" if ds is None else f"_d_{ds}"
-        out_file = f"min_chambers_n_{ns_pretty}_r_{rs_pretty}{ds_string}_n_alphas_{n_alphas}.csv"
-
-    out_path = "./data/" + out_file
+        ds_string = "" if ds is None else f"_d{ds}"
+        out_file = (
+            f"min_chambers_n{ns_pretty}_r{rs_pretty}{ds_string}_n_alphas_{n_alphas}.csv"
+        )
 
     # Check if the output file already exists
-    if os.path.exists(out_path):
-        print("WARNING: The output file already exists.")
-        # Add timestamp to the output file
-        # out_path = out_path.replace(".csv", f"_{int(perf_counter())}.csv")
+    if out_file is not None:
+        out_path = f"./data/{out_file}"
+        if os.path.exists(out_path):
+            print("WARNING: The output file already exists.")
+            out_path = None
+    else:
         out_path = None
 
     # For each n, r, d bomb chamber to find the minimum number of chambers
     data_list: list[tuple] = []
     total_time = 0
-    for n in ns:
-        for r in rs:
-            chambers_counts = []
-            chambers_lists = []
-            start = perf_counter()
-            for d in range(r) if ds is None else ds:
-                max_alpha_chunk_size, max_N_chunk_size = get_efficient_chunk_sizes(
-                    n, r, n_alphas
-                )
-
-                n_chambers, chambers = min_bound_chambers_chunks_N_alphas(
-                    n, r, d, n_alphas, max_alpha_chunk_size, max_N_chunk_size
-                )
-                chambers_counts.append(n_chambers)
-                chambers_lists.append(chambers)
-
-            elapsed_time = perf_counter() - start
-
-            # Write the results to the output file
-            data_list.append((n, r, chambers_counts, elapsed_time))
-            print(
-                f"n: {n}, r: {r}, n_chambers: {chambers_counts}, time: {elapsed_time:.2f} s"
+    chambers_dict = {}
+    for n, r in itertools.product(ns, rs):
+        chambers_counts = []
+        chambers_lists = []
+        start = perf_counter()
+        pbar = tqdm(
+            range(r) if ds is None else ds,
+            total=len(ds) if ds is not None else r,
+            desc=f"n = {n}, r = {r}",
+        )
+        for d in pbar:
+            max_alpha_chunk_size, max_N_chunk_size = get_efficient_chunk_sizes(
+                n, r, n_alphas
             )
 
-            # Plot the chambers relative volumes
-            fig = plot_rel_vols(n, r, chambers_lists)
-            if show_plots:
-                fig.show()
+            n_chambers, chambers = min_bound_chambers_chunks_N_alphas(
+                n, r, d, n_alphas, max_alpha_chunk_size, max_N_chunk_size
+            )
+            chambers_counts.append(n_chambers)
+            chambers_lists.append(chambers)
+            chambers_dict[(n, r, d)] = np.array(
+                [unhash_M_vector(m_hash) for m_hash in chambers.keys()], dtype=INT_DTYPE
+            )
 
-            # Save figure
-            fig.savefig(f"./images/rel_vols_n_{n}_r_{r}_{n_alphas}.png")
+        elapsed_time = perf_counter() - start
 
-            total_time += elapsed_time
+        # Write the results to the output file
+        data_list.append((n, r, chambers_counts, elapsed_time))
+        print(
+            f"n: {n}, r: {r}, n_chambers: {chambers_counts}, time: {elapsed_time:.2f} s"
+        )
+
+        # Plot the chambers relative volumes
+        if show_plots:
+            fig = plot_rel_vols(n, r, n_alphas, chambers_lists)
+            plt.show()
+            fig.savefig(f"./images/rel_vols_n{n}_r{r}_{n_alphas}.png")
+
+        total_time += elapsed_time
 
     # write the data to the output file
     if out_path is not None:
@@ -713,22 +649,32 @@ def min_bound_chambers(
                 f.write(f"{data[0]},{data[1]},{data[2]},{data[3]:.2f}\n")
 
     print(f"Total time: {total_time:.2f} s")
+    return chambers_dict
 
 
 if __name__ == "__main__":
     # ------------------------
     # MIN BOUND CHAMBERS TESTS
     # ------------------------
-    n, r, d = range(1, 6), 2, None
-    n_alphas = 100000
+    n, r, d = 6, 2, None
+    n_alphas = 5000000
     min_bound_chambers(
         n,
         r,
+        d,
         n_alphas,
-        ds=d,
-        show_plots=False,
+        show_plots=True,
     )
     # cProfile.run(
     #     "min_bound_chambers(n, r, n_alphas, ds=d, show_plots=False)",
     #     sort="cumulative",
     # )
+
+    # Generate a chunk of admissible matrices
+    # n, r, r_prime = 4, 4, 2
+    # chunk_size = 1000
+    # for N_chunk in generate_admissible_matrices_fixed_r_prime_chunks(
+    #     n, r, r_prime, chunk_size
+    # ):
+    #     print("Total matrices:", N_chunk.shape[0])
+    #     break

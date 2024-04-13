@@ -3,14 +3,14 @@ import itertools
 from typing import Generator
 
 
-def pullback(alpha: np.ndarray, d: int, sigma: list[int] | tuple[int]):
+def pullback(alphas: np.ndarray, d: np.array, sigma: list[int] | tuple[int]):
     """
     Parameters
     ----------
     alphas : np.ndarray
-        Single alpha matrix of shape [n, r]
-    d : int
-        Degree of the bundle
+        Alpha matrices of shape [*, n, r]
+    d : np.array
+        Degree of the each bundle. Shape [*] same as alphas
     sigma : list
         List of length n with permutations of the alphas
 
@@ -18,22 +18,22 @@ def pullback(alpha: np.ndarray, d: int, sigma: list[int] | tuple[int]):
     -------
     tuple:
         np.ndarray
-            New alpha matrix after applying the sigma operation
-        int
-            New degree of the bundle
+            New alpha matrices with shape [*, n, r]
+        np.array
+            New degree of each bundle
     """
 
-    return alpha[sigma, :], d
+    return alphas[:, sigma, :], d
 
 
-def hecke(alpha: np.ndarray, d: int, H: list[int] | tuple[int]):
+def hecke(alphas: np.ndarray, d: np.array, H: list[int] | tuple[int]):
     """
     Parameters
     ----------
-    alpha : np.ndarray
-        Single alpha matrix of shape [n, r]
-    d : int
-        Degree of the bundle
+    alphas : np.ndarray
+        Alpha matrices of shape [*, n, r]
+    d : np.array
+        Degree of the each bundle. Shape [*] same as alphas
     H : list[int]
         Hecke operator. Vector of integers between 0 and r-1 of size n
 
@@ -41,52 +41,58 @@ def hecke(alpha: np.ndarray, d: int, H: list[int] | tuple[int]):
     -------
     tuple:
         np.ndarray
-            New alpha matrix after applying the Hecke operator
-        int
-            New degree of the bundle
+            New alpha matrices with shape [*, n, r]
+        np.array
+            New degree of each bundle
     """
-    r: int = alpha.shape[1]
-    for i, row in enumerate(alpha):
-        alpha[i] -= row[H[i] % r]
-        alpha[i] = np.roll(row, -H[i])
-        alpha[i, -H[i] :] += 1
-    return alpha, (d - sum(H)) % r
+    rows, column_indices = np.ogrid[: alphas.shape[1], : alphas.shape[2]]
+    shifts = -np.array(H) % alphas.shape[2]
+    column_indices = column_indices - shifts[:, np.newaxis]
+
+    # Roll each row independently
+    new_alphas = alphas[:, rows, column_indices]
+    # Substract first element of row to all elements
+    new_alphas = new_alphas - new_alphas[:, :, 0:1]
+    # Add 1 to negative values
+    new_alphas[new_alphas < 0] += 1
+
+    return new_alphas, (d - sum(H)) % alphas.shape[-1]
 
 
-def dualization(alpha: np.ndarray, d: int):
+def dualization(alphas: np.ndarray, d: np.array):
     """
     Parameters
     ----------
-    alpha : np.ndarray
-        Single alpha matrix of shape [n, r]
-    d : int
-        Degree of the bundle
+    alphas : np.ndarray
+        Alpha matrices of shape [*, n, r]
+    d : np.array
+        Degree of the each bundle. Shape [*] same as alphas
 
     Returns
     -------
     tuple:
         np.ndarray
-            New alpha matrix after applying the dual operation
-        int
-            New degree of the bundle
+            New alpha matrices with shape [*, n, r]
+        np.array
+            New degree of each bundle
     """
-    return 1 - np.flip(alpha, axis=1), -d % alpha.shape[1]
+    return 1 - np.flip(alphas, axis=-1), -d % alphas.shape[-1]
 
 
 def basic_transformation(
-    alpha: np.ndarray,
-    d: int,
+    alphas: np.ndarray,
+    d: np.array,
     sigma: list[int] | tuple[int],
     s: int,
     H: list[int] | tuple[int],
-):
+) -> tuple[np.ndarray, np.array]:
     """
     Parameters
     ----------
-    alpha : np.ndarray
-        Single alpha matrix of shape [n, r]
-    d : int
-        Degree of the bundle
+    alphas : np.ndarray
+        Alpha matrices of shape [*, n, r]
+    d : np.array
+        Degree of the each bundle. Shape [*] same as alphas
     sigma : list
         List of length n with permutations of the alphas
     s : int
@@ -99,13 +105,13 @@ def basic_transformation(
     tuple:
         np.ndarray
             New alpha matrix after applying the basic transformation
-        int
-            New degree of the bundle
+        np.array
+            New degree of each bundle
     """
-    alpha, d = pullback(alpha, d, sigma)
-    alpha, d = hecke(alpha, d, H)
-    alpha, d = dualization(alpha, d) if s == 1 else (alpha, d)
-    return alpha, d
+    alphas, d = pullback(alphas, d, sigma)
+    alphas, d = hecke(alphas, d, H)
+    alphas, d = dualization(alphas, d) if s == 1 else (alphas, d)
+    return alphas, d
 
 
 def generate_all_transformations(
@@ -126,20 +132,26 @@ def generate_all_transformations(
 
 
 if __name__ == "__main__":
-    alpha = np.array([[0.1, 0.4, 0.7, 0.9], [0.2, 0.5, 0.6, 0.7]])
+    alpha = np.array(
+        [
+            [0.1, 0.4, 0.7, 0.9],
+            [0.2, 0.5, 0.6, 0.7],
+        ]
+    )
+    alpha = alpha[np.newaxis, :, :]
     d = 1
 
     sigma = [1, 0]
     print("Sigma operation")
-    print(pullback(alpha, sigma, d))
+    print(pullback(alpha, d, sigma))
 
     H = [1, 3]
     print("Hecke operation")
-    print(hecke(alpha, H, d))
+    print(hecke(alpha, d, H))
 
     print("Dual operation")
     print(dualization(alpha, d))
 
-    print("All possible transformations")
-    for t in generate_all_transformations(2, 4):
-        print(t)
+    # print("All possible transformations")
+    # for t in generate_all_transformations(2, 4):
+    #     print(t)
