@@ -7,37 +7,36 @@ def get_simplex_vertices(n: int, r: int):
     Get the vertices of the corner simplex in n dimensions.
     """
 
-    cube = pc.box2poly([[0, 1]] * n * (r - 1))
+    A, b = get_inequalities(n, r)
 
-    print("CUBE")
-    print(pc.extreme(cube))
+    simplex = pc.Polytope(A, b)
+    vertices = pc.extreme(simplex)
 
-    A = np.array([[1, 0, 0]])
-    b = np.array([0.5])
-
-    unbounded = pc.Polytope(A, b)
-
-    print(cube.intersect(unbounded))
-
-    # A = np.array(
-    #     [
-    #         [-1, 0, 0, 0, 0, 0],  # x1 >= 0
-    #         [1, -1, 0, 0, 0, 0],  # x2 >= x1
-    #         [0, 1, -1, 0, 0, 0],  # x3 >= x2
-    #         [0, 0, 1, 0, 0, 0],  # 1 >= x3
-    #         [0, 0, 0, -1, 0, 0],  # x4 >= 0
-    #         [0, 0, 0, 1, -1, 0],  # x5 >= x4
-    #         [0, 0, 0, 0, 1, -1],  # x6 >= x5
-    #         [0, 0, 0, 0, 0, 1],  # 1 >= x6
-    #     ]
-    # )
-    # b = np.array([0, 0, 0, 1, 0, 0, 0, 1])
-
-    # simplex = pc.Polytope(A, b)
-    # print("SIMPLEX")
-    # vertices = pc.extreme(simplex)
-    # print(vertices)
-    # print(len(vertices))
+    return vertices.astype(int)
 
 
-get_simplex_vertices(1, 4)
+def get_inequalities(n: int, r: int):
+    """
+    Get the inequalities for the corner simplex in n dimensions.
+    """
+
+    A = np.zeros((n * (r + 1), n * r), dtype=int)
+    b = np.zeros(n * (r + 1), dtype=int)
+
+    for i in range(n):
+        for j in range(r):
+            A[i * (r + 1) + j, i * r + j] = -1
+            A[i * (r + 1) + j + 1, i * r + j] = 1
+
+    for i in range(n):
+        b[i * (r + 1) : (i + 1) * (r + 1)] = 0
+        b[i * (r + 1) + r] = 1
+
+    return A, b
+
+
+# print(get_inequalities(2, 3))
+vertices = get_simplex_vertices(2, 3)
+# Sort lexicographically
+vertices = vertices[np.lexsort(vertices.T)]
+print(vertices)

@@ -476,7 +476,21 @@ def get_planes_fixed_r2_simple(n: int, d: int):
     return planes
 
 
-def get_planes(n: int, r: int, d: int):
+def get_plane_intercept_bounds(v: np.ndarray):
+    # Reverse v in dim 1
+    v = v[:, ::-1]
+    # Cumsom along dim 1
+    cumsums = np.cumsum(v, axis=1)
+    # Add column of zeros
+    cumsums = np.hstack((np.zeros_like(cumsums[:, :1]), cumsums))
+    # Get the lower and upper bounds
+    lower_bound = cumsums.min(axis=1).sum()
+    upper_bound = cumsums.max(axis=1).sum()
+
+    return lower_bound + 1, upper_bound - 1
+
+
+def get_planes(n: int, r: int, d: int, use_epsilons=False):
     """
     Find all separating planes for:
         - |D| = n
@@ -489,39 +503,59 @@ def get_planes(n: int, r: int, d: int):
         List of all separating planes with n-1 coefficients and the possible constant
         terms at the end.
     """
-    print(f"n={n}, r={r}, d={d}")
+    # print(f"n={n}, r={r}, d={d}")
     planes = []
-    for r_prime in range(1, r):  # Remove the odd symmetry
-        print(f"r_prime={r_prime}")
+    descarted, total = 0, 0
+    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+        # print(f"r_prime={r_prime}")
         new_planes = []
+        new_candidates = []
         for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime):
-
-            n_eps = n_[:, 1:].flatten()
+            if use_epsilons:
+                n_ = n_[:, 1:]
 
             # Normal vector
-            v = r_prime - r * n_eps
+            v = r_prime - r * n_.flatten()
 
             # Constant terms
-            b = n_eps.sum()  # Number of ones in n_ or nº of negative coefficients
-            a = n * (r - 1) - b  # Number of zeros in n_ or nº of positive coefficients
+            # b = n_eps.sum()  # Number of ones in n_ or nº of negative coefficients
+            # a = n * n_.shape[1] - b  # Number of zeros in n_ or nº of positive coefficients
 
-            lower = b * (r_prime - r) + 1
-            upper = a * (r_prime) - 1
+            # lower = b * (r_prime - r) + 1
+            # upper = a * (r_prime) - 1
 
-            ks = [kp for kp in range(lower, upper + 1) if (kp + r_prime * d) % r == 0]
+            # ks = [kp for kp in range(lower, upper + 1) if (kp + r_prime * d) % r == 0]
 
-            print(v, ks)
+            # print(v, ks)
 
-            if len(ks) > 0:
-                new_planes.append((list(v), ks))
+            lower2, upper2 = get_plane_intercept_bounds(r_prime - r * n_)
+
+            # print("Bounds2:", lower2, upper2)
+
+            ks2 = [
+                kp for kp in range(lower2, upper2 + 1) if (kp + r_prime * d) % r == 0
+            ]
+
+            # print(v, ks2)
+
+            if len(ks2) > 0:
+                new_planes.append((v, ks2))
+            new_candidates.append((n_.flatten(), v, ks2))
 
         # Remove the even symmetry
         if r_prime * 2 == r:
             new_planes = new_planes[: len(new_planes) // 2]
+            new_candidates = new_candidates[: len(new_candidates) // 2]
+
+        # for plane in new_candidates:
+        #     print(plane[0], plane[1], plane[2])
+
+        total += len(new_candidates)
+        descarted += len(new_candidates) - len(new_planes)
 
         planes += new_planes
-
-    return planes
+    # print("Descarted:", descarted, "Total:", total, f"({100*descarted/total:.2f}%)")
+    return planes, descarted, total
 
 
 def count_planes(n: int, r: int, d: int):
@@ -781,11 +815,23 @@ def main():
 
 
 if __name__ == "__main__":
-    n, r, d = 2, 3, 0
-    for plane in get_planes(n, r, d):
+    # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
+    # print(bounds)
+
+    n, r, d = 1, 4, 0
+    planes, descarted, total = get_planes(n, r, d, use_epsilons=True)
+    for plane in planes:
         print(plane)
+        # pass
 
-    from chambers import min_bound_chambers
+    print(f"Descarted: {descarted}, Total: {total}, {100*descarted/total:.2f}%")
 
-    M = min_bound_chambers(n, r, d, 1000)[(n, r, d)]
-    print(M)
+    # for n in range(1, 5):
+    #     for r in range(2, 5 + (4 - n) * 3):
+    #         _, desc, total = get_planes(n, r, 0)
+    #         print(f"n={n}, r={r}, desc={desc}, total={total}")
+
+    # from chambers import min_bound_chambers
+
+    # M = min_bound_chambers(n, r, d, 1000)[(n, r, d)]
+    # print(M)
