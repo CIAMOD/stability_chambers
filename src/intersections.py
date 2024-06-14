@@ -2,7 +2,11 @@ from scipy.spatial import ConvexHull, HalfspaceIntersection
 import polytope as pc
 import numpy as np
 import itertools
-from src.m_function import get_planes
+
+try:
+    from m_function import get_planes
+except:
+    from src.m_function import get_planes
 
 
 def get_simplex_vertices(n: int, r: int):
@@ -45,24 +49,26 @@ def get_hyperplane_region(
 
     A, b = simplex_inequalities
     A = np.vstack((A, hyperplane[0]))
-    b = np.hstack((b, -hyperplane[1]))
+    b = np.hstack((b, hyperplane[1]))
 
     return pc.Polytope(A, b)
 
 
 def divide(
-    region: pc.Polytope, hyperplane: tuple[np.array, int]
+    region: pc.Polytope,
+    hyperplane: tuple[np.array, int],
+    simplex_inequalities: tuple[np.ndarray, np.array],
 ) -> tuple[pc.Polytope, pc.Polytope]:
     """
     Divide the region by the hyperplane.
     """
 
-    hyp_region = get_hyperplane_region(hyperplane, (region.A, region.b))
+    hyp_region = get_hyperplane_region(hyperplane, simplex_inequalities)
     intersection = pc.intersect(region, hyp_region)
     complement = region.diff(hyp_region)
 
-    intersection.volume
-    complement.volume
+    pc.volume(intersection, nsamples=10000)
+    pc.volume(complement, nsamples=10000)
     pc.extreme(intersection)
     pc.extreme(complement)
 
@@ -73,21 +79,25 @@ def divide(
 # print(verices)
 # print(len(verices))
 
-n = 1
-r = 2
+n = 2
+r = 4
 A, b = get_simplex_inequalities(n, r)
 
 p = pc.Polytope(A, b)
 
 print("Vertices:")
 print(pc.extreme(p))
+print("Simplex volume:")
+print(p.volume)
+print(pc.volume(p, nsamples=10000))
 
-hyp = (np.array([-2, 1]), 0)
+# hyp = (np.array([-2, 1]), 0)
+hyp = (np.array([-2, -2, 2, 2, 2, 2, -2, -2]), 0)
 
 region = get_hyperplane_region(hyp, (A, b))
 print(pc.extreme(region))
 
-intersection, complement = divide(p, hyp)
+intersection, complement = divide(p, hyp, (A, b))
 
 print("Intersection:")
 print("Vertices:")

@@ -1,11 +1,15 @@
 from time import perf_counter
 import numpy as np
 import matplotlib.pyplot as plt
-from number_of_admissible_n_analisys import calculate_S
 import itertools
 import math
 import os
 import sys
+
+try:
+    from number_of_admissible_n_analisys import calculate_S
+except:
+    from src.number_of_admissible_n_analisys import calculate_S
 
 
 def calculate_M(r: int, alpha: np.ndarray, d: int, n_hat: np.ndarray):
@@ -818,8 +822,8 @@ if __name__ == "__main__":
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
-    n, r, d = 1, 4, 0
-    planes, descarted, total = get_planes(n, r, d, use_epsilons=True)
+    n, r, d = 2, 4, 0
+    planes, descarted, total = get_planes(n, r, d, use_epsilons=False)
     for plane in planes:
         print(plane)
         # pass
