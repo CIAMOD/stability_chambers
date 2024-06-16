@@ -1,6 +1,7 @@
 import polytope as pc
 import numpy as np
 import cProfile
+from pypoman import compute_polytope_vertices
 
 try:
     from src.m_function import get_planes
@@ -144,9 +145,14 @@ def cut_polytope_by_hyperplane(
 
     hyp_region = get_hyperplane_region(hyperplane, simplex_inequalities)
     intersection = pc.intersect(polytope, hyp_region)
-    pc.extreme(intersection)
 
-    if intersection is None or intersection.vertices is None:
+    if intersection.A.shape[0] == 0:
+        return None, None, True
+
+    # pc.extreme(intersection)
+    vertices = compute_polytope_vertices(intersection.A, intersection.b)
+
+    if not vertices:
         return None, None, True
 
     # complement = polytope.diff(hyp_region)
@@ -154,19 +160,19 @@ def cut_polytope_by_hyperplane(
     hyp_region = get_hyperplane_region(hyperplane, simplex_inequalities)
     complement = pc.intersect(polytope, hyp_region)
 
-    # REDUNDANTIF CHECKING IF INT VERTICES ARE SAME AS PARENT OR NONE
-    # ------
-    pc.extreme(complement)
-    if complement is None or complement.vertices is None:
+    if complement.A.shape[0] == 0:
+        return None, None, True
+
+    # REDUNDANT  IF CHECKING IF INT VERTICES ARE SAME AS PARENT OR NONE
+    # -------
+    vertices = compute_polytope_vertices(complement.A, complement.b)
+    if not vertices:
         return None, None, True
     # -------
 
     # pc.volume(intersection, nsamples=1000000)
     # pc.volume(complement, nsamples=1000000)
     # complement._set_volume(max(0.0, polytope.volume - intersection.volume))
-
-    # if intersection.volume == 0 or complement.volume == 0:
-    #     return None, None, True
 
     return intersection, complement, False
 
@@ -207,14 +213,16 @@ def build_tree(
 
 
 def main():
-    n, r = 5, 2
+    n, r = 1, 7
     simplex_inequalities = get_simplex_inequalities(n, r - 1)
+    # print("Simplex inequalities:")
+    # print(simplex_inequalities)
     simplex = pc.Polytope(*simplex_inequalities)
 
     planes, _, _ = get_planes(n, r, 0, use_epsilons=True)
     candidate_hyperplanes = [(p[0], b) for p in planes for b in p[1]]
-    print("Candidate hyperplanes:")
-    print(candidate_hyperplanes)
+    # print("Candidate hyperplanes:")
+    # print(candidate_hyperplanes)
 
     root, n_chambers = build_tree(simplex, candidate_hyperplanes, simplex_inequalities)
 
@@ -225,6 +233,19 @@ def main():
     # while queue:
     #     node = queue.pop(0)
     #     print(node)
+    #     queue.extend(node.children)
+
+    # Find one leaf node
+    # queue = [root]
+    # while queue:
+    #     node = queue.pop(0)
+    #     if len(node.children) == 0:
+    #         print(node)
+    #         # Print all cut until root
+    #         while node.parent is not None:
+    #             print(node.cut)
+    #             node = node.parent
+    #         break
     #     queue.extend(node.children)
 
 

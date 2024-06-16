@@ -822,18 +822,20 @@ if __name__ == "__main__":
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
-    n, r, d = 2, 4, 0
-    planes, descarted, total = get_planes(n, r, d, use_epsilons=False)
-    for plane in planes:
-        print(plane)
-        # pass
+    # n, r, d = 1, 4, 0
+    # planes, descarted, total = get_planes(n, r, d, use_epsilons=False)
+    # print(len(planes))
+    # for plane in planes:
+    #     print(plane)
+    # pass
 
-    print(f"Descarted: {descarted}, Total: {total}, {100*descarted/total:.2f}%")
+    # print(f"Descarted: {descarted}, Total: {total}, {100*descarted/total:.2f}%")
 
-    # for n in range(1, 5):
-    #     for r in range(2, 5 + (4 - n) * 3):
-    #         _, desc, total = get_planes(n, r, 0)
-    #         print(f"n={n}, r={r}, desc={desc}, total={total}")
+    for n in range(8, 8 + 1):
+        for r in range(2, 3 + 1):
+            planes, desc, total = get_planes(n, r, 0)
+            print(f"<td>{sum(len(bs) for v,bs in planes)}</td>")
+            # print(f"n={n}, r={r}, desc={desc}, total={total}")
 
     # from chambers import min_bound_chambers
 
