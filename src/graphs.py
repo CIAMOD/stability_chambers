@@ -127,7 +127,7 @@ def get_graph_info(graph: nx.Graph, n: int, r: int, n_alphas: int) -> dict:
 
 def main():
     # Stats of the graph (number of nodes, edges, connected components, etc.)
-    n, r = 6, 2
+    n, r = 1, 3
     n_alphas = 5000000
 
     G, _ = create_isomorphism_graph(n, r, n_alphas)
@@ -142,20 +142,20 @@ def main():
         json.dump(info, f, indent=4)
 
 
-main()
-# from transformations import basic_transformation
+# main()
+from transformations import basic_transformation
 
-# alpha = np.array([[0, 0.1, 0.8, 0.91]])
-# d = 2
+alpha = np.array([[0, 0.1], [0, 0.3]])
+d = 0
 
-# dual = ((0,), 1, (0,))
-# print("Original alpha", alpha[0])
-# print("Original d", d)
-# print("M", calculate_M_vector(alpha[np.newaxis, :], d)[0])
-# new_alphas, new_d = basic_transformation(alpha[np.newaxis, :], d, *dual)
-# print("Dual alpha", new_alphas[0] - new_alphas[0][0][0])
-# print("Dual d", new_d)
-# print("Dual M", calculate_M_vector(new_alphas, new_d)[0])
+dual = ((0, 1), 1, (0, 0))
+print("Original alpha", alpha)
+print("Original d", d)
+print("M", calculate_M_vector(alpha[np.newaxis, :], d)[0])
+new_alphas, new_d = basic_transformation(alpha[np.newaxis, :], d, *dual)
+print("Dual alpha", new_alphas[0])
+print("Dual d", new_d)
+print("Dual M", calculate_M_vector(new_alphas, new_d)[0])
 
 # n, r = 1, 4
 # n_alphas = 10000
