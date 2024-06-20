@@ -1,19 +1,29 @@
+import numpy as np
 import cProfile
 import time
 import networkx as nx
 from matplotlib import pyplot as plt
-import numpy as np
 import tqdm
 import json
 
-from chambers import (
-    get_chamber_dicts_montecarlo,
-    get_efficient_N_chunk_size,
-    calculate_M_vector,
-    unhash_alpha_matrix,
-    unhash_M_vector,
-)
-from transformations import basic_transformation, generate_all_transformations
+try:
+    from src.utils import (
+        get_efficient_N_chunk_size,
+        calculate_M_vector,
+        unhash_alpha_matrix,
+        unhash_M_vector,
+    )
+    from src.montecarlo import get_chamber_dicts_montecarlo
+    from src.transformations import basic_transformation, generate_all_transformations
+except:
+    from utils import (
+        get_efficient_N_chunk_size,
+        calculate_M_vector,
+        unhash_alpha_matrix,
+        unhash_M_vector,
+    )
+    from montecarlo import get_chamber_dicts_montecarlo
+    from transformations import basic_transformation, generate_all_transformations
 
 
 def create_isomorphism_graph(n: int, r: int, n_alphas: int):
@@ -26,8 +36,9 @@ def create_isomorphism_graph(n: int, r: int, n_alphas: int):
     start_time = time.time()
     alpha_to_M, M_to_alpha = get_chamber_dicts_montecarlo(n, r, n_alphas)
 
+    assert len(alpha_to_M) % r == 0
     print(
-        f"Found {len(alpha_to_M)} unique chambers across all d in {time.time() - start_time:.2f} s",
+        f"Found {len(alpha_to_M)//r} unique chambers on each d in {time.time() - start_time:.2f} s",
     )
 
     start_time = time.time()
@@ -127,11 +138,10 @@ def get_graph_info(graph: nx.Graph, n: int, r: int, n_alphas: int) -> dict:
 
 def main():
     # Stats of the graph (number of nodes, edges, connected components, etc.)
-    n, r = 1, 3
-    n_alphas = 5000000
+    n, r = 2, 3
+    n_alphas = 10000
 
     G, _ = create_isomorphism_graph(n, r, n_alphas)
-
     print(G)
 
     info = get_graph_info(G, n, r, n_alphas)
@@ -142,38 +152,20 @@ def main():
         json.dump(info, f, indent=4)
 
 
-# main()
-from transformations import basic_transformation
+if __name__ == "__main__":
+    main()
+    # cProfile.run("main()", sort="cumtime")
 
-alpha = np.array([[0, 0.1], [0, 0.3]])
-d = 0
+    # from transformations import basic_transformation
 
-dual = ((0, 1), 1, (0, 0))
-print("Original alpha", alpha)
-print("Original d", d)
-print("M", calculate_M_vector(alpha[np.newaxis, :], d)[0])
-new_alphas, new_d = basic_transformation(alpha[np.newaxis, :], d, *dual)
-print("Dual alpha", new_alphas[0])
-print("Dual d", new_d)
-print("Dual M", calculate_M_vector(new_alphas, new_d)[0])
+    # alpha = np.array([[0.0, 0.0085, 0.1488]])
+    # d = 0
+    # t = ((0,), 1, (0,))
 
-# n, r = 1, 4
-# n_alphas = 10000
-# alpha_to_M, M_to_alpha = get_chamber_dicts_montecarlo(n, r, n_alphas)
-
-# for m_hash, d in M_to_alpha:
-#     if d != 0:
-#         continue
-#     alpha_hash = M_to_alpha[(m_hash, d)]
-#     alpha = unhash_alpha_matrix(alpha_hash, n, r)
-#     M = unhash_M_vector(m_hash)
-#     print(alpha, d, M)
-
-#     bt = ((0,), 1, (0,))  # Dualization
-#     new_alphas, new_d = basic_transformation(alpha[np.newaxis, :, :], d, *bt)
-#     new_M = calculate_M_vector(new_alphas, new_d)[0]
-
-#     print("After dualization")
-#     print(new_alphas[0] - new_alphas[0][0][0], new_d, new_M)
-
-#     print("-" * 10)
+    # print("Original alpha", alpha)
+    # print("Original d", d)
+    # print("M", calculate_M_vector(alpha[np.newaxis, :], d)[0])
+    # new_alphas, new_d = basic_transformation(alpha[np.newaxis, :], d, *t)
+    # print("Dual alpha", new_alphas[0] - new_alphas[0][:, 0].reshape(-1, 1))
+    # print("Dual d", new_d)
+    # print("Dual M", calculate_M_vector(new_alphas, new_d)[0])

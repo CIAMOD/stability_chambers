@@ -1,0 +1,490 @@
+import numpy as np
+import itertools
+import math
+
+INT_DTYPE = np.int16
+INT_BYTES = INT_DTYPE().itemsize
+
+FLOAT_DTYPE = np.float64
+FLOAT_BYTES = FLOAT_DTYPE().itemsize
+
+
+# montecarlo, utils
+def calculate_S(n, r, add_trivial_cases=False):
+    """
+    Calculates S(n,r) for a given n and r.
+    S(n, r) = sum_{r'=1}^r-1 nchoosek(r, r')^n
+    """
+
+    S = 0
+    r_choose_rp_pow_n = 1
+
+    for r_prime in range(1, r):
+        # Separate multiplication and division to avoid rounding errors
+        r_choose_rp_pow_n *= (r - r_prime + 1) ** n
+        r_choose_rp_pow_n /= r_prime**n
+        S += r_choose_rp_pow_n
+
+    # Add trivial cases r' = 0 and r' = r
+    if add_trivial_cases:
+        S += 2
+
+    return int(S)
+
+
+# utils
+def generate_random_alpha_matrices(n_alphas: int, n: int, r: int, make_epsilons=True):
+    """
+    Generate n_alphas random alpha matrices.
+
+    Parameters
+    ----------
+    n : int
+        Number of points
+    r : int
+        Rank of the matrix
+    n_alphas : int
+        Number of random alpha matrices to generate
+
+    Returns
+    -------
+    alphas : np.ndarray
+        Array of shape (n_alphas, n, r) containing the random alpha matrices.
+    """
+
+    # Random numbers between [0, 1)
+    alphas = np.random.uniform(size=(n_alphas, n, r))
+    if make_epsilons:
+        alphas[:, :, 0] = 0
+
+    # sort the alpha matrices
+    alphas = np.sort(alphas, axis=2)
+
+    return alphas
+
+
+# montecarlo, utils
+def generate_random_alpha_chunks(
+    n_alphas: int, n: int, r: int, chunk_size: int, make_epsilons: bool = True
+):
+    """
+    Generate n_alphas random alpha matrices in chunks to avoid memory overflow.
+
+    Parameters
+    ----------
+    n : int
+        Number of points
+    r : int
+        Rank of the matrix
+    n_alphas : int
+        Number of random alpha matrices to generate
+    n_chunks : int
+        Number of chunks to generate
+
+    Returns
+    -------
+    Iterator[np.ndarray]
+        Iterator of alpha matrices chunks of shape (chunk_size, n, r) containing the
+        random alpha matrices.
+    """
+
+    assert 0 < n_alphas
+    assert 0 < n and 1 < r
+    assert 0 < chunk_size <= n_alphas
+
+    n_chunks = math.ceil(n_alphas / chunk_size)
+
+    # Generate N-1 chunks
+    for _ in range(n_chunks - 1):
+        yield generate_random_alpha_matrices(chunk_size, n, r, make_epsilons)
+
+    # Last chunk
+    yield generate_random_alpha_matrices(
+        n_alphas - (n_chunks - 1) * chunk_size, n, r, make_epsilons
+    )
+
+
+# utils
+def generate_admissible_matrices_fixed_r_prime(
+    n: int, r: int, r_prime: int, remove_even_symetry: bool = False
+):
+    """
+    Generate all possible admissible matrices of shape (n, r) with a fixed
+    sum of the first row.
+
+    Parameters
+    ----------
+    n : int
+        Number of points
+    r : int
+        Rank of the matrix
+    r_prime : int
+        Sum of the first row of the admissible matrix
+
+    Returns
+    -------
+    N_rp : Iterator[np.ndarray]
+        All (r choose r')^n admissible matrices of shape (n, r) for a fixed
+        r'.
+    """
+
+    # Generate all r choose r' combinations
+    combs = itertools.combinations(range(r), r_prime)
+
+    # Generate all possible variations with repetitions of the combinations
+    variations = itertools.product(combs, repeat=n)
+
+    N = math.comb(r, r_prime) ** n
+
+    # Fill the admissible matrices
+    for i, variation in enumerate(variations):
+        if remove_even_symetry and r == 2 * r_prime and i >= N // 2:
+            return
+        # Generate the admissible matrix from the variation
+        n_ = np.zeros((n, r), dtype=int)
+        for i in range(n):
+            for j in variation[i]:
+                n_[i, j] = 1
+
+        # Yield the admissible matrix
+        yield n_
+
+
+# montecarlo
+def get_efficient_chunk_sizes(n, r, n_alphas):
+    """
+    Find the number of alpha and N chunks that maximaze the memory usage
+    and minimize the time.
+    Returns
+    -------
+    tuple:
+        alpha_chunk_size : int
+        N_chunk_size : int
+    """
+    # Maximum memory usage of a M_chunk (M vectors for a given chunk of alpha matrices)
+    MAX_MEM_USAGE_TOTAL_BYTES = 500_000_000
+
+    S = calculate_S(n, r)
+
+    if S == 0:
+        return 1, 1
+
+    # Check if single M vector exceeds the memory capacity
+    assert (
+        S * FLOAT_BYTES <= MAX_MEM_USAGE_TOTAL_BYTES
+    ), f"A single M vector exceeds the memory capacity: {(S * FLOAT_BYTES) // 1000000} > {MAX_MEM_USAGE_TOTAL_BYTES//1000000} MB"
+
+    MAX_MEM_USAGE_PER_CHUNK_BYTES = 100_000_000
+
+    # Fill a chunk with 100Mb resembling a square matrix as much as possible.
+    x = math.floor(math.sqrt(MAX_MEM_USAGE_PER_CHUNK_BYTES / FLOAT_BYTES))
+    if x > min(n_alphas, S):
+        x = min(n_alphas, S)
+
+        mem_usage_square_bytes = x**2 * FLOAT_BYTES
+        free_mem_usage_bytes = MAX_MEM_USAGE_PER_CHUNK_BYTES - mem_usage_square_bytes
+
+        if x == n_alphas:
+            alpha_chunk_size = x
+            extra_size = min(
+                S - x,
+                math.floor(free_mem_usage_bytes / (x * FLOAT_BYTES)),
+            )
+            N_chunk_size = x + extra_size
+            return alpha_chunk_size, N_chunk_size
+        else:
+            N_chunk_size = x
+            extra_size = min(
+                n_alphas - x,
+                math.floor(free_mem_usage_bytes / (N_chunk_size * FLOAT_BYTES)),
+            )
+            alpha_chunk_size = x + extra_size
+            return alpha_chunk_size, N_chunk_size
+    else:
+        return x, x
+
+
+# graphs
+def get_efficient_N_chunk_size(n, r, n_alphas):
+    """
+    Find the number of N chunks that maximaze the memory usage
+    and minimize the time.
+    Returns
+    -------
+    N_chunk_size : int
+    """
+    # Maximum memory usage of a M_chunk (M vectors for a given chunk of alpha matrices)
+    MAX_MEM_USAGE_TOTAL_BYTES = 500_000_000
+
+    S = calculate_S(n, r)
+
+    mem_usage = n_alphas * S * FLOAT_BYTES
+
+    if mem_usage <= MAX_MEM_USAGE_TOTAL_BYTES:
+        return S
+    else:
+        return math.floor(MAX_MEM_USAGE_TOTAL_BYTES / (n_alphas * FLOAT_BYTES))
+
+
+# montecarlo, utils
+def generate_admissible_matrices_fixed_r_prime_chunks(
+    n: int, r: int, r_prime: int, chunk_size: int
+):
+    """
+    Generate all possible admissible matrices of shape (n, r) with a fixed
+    sum of the first row.
+
+    Parameters
+    ----------
+    n : int
+        Number of points
+    r : int
+        Rank of the matrix
+    r_prime : int
+        Sum of the first row of the admissible matrix
+
+    Returns
+    -------
+    N_rp : Iterator[np.ndarray]
+        A chunk of admissible matrices of shape (S_rp_chunk, n, r) that do not
+        exceed the maximum memory usage in MB.
+    """
+    S_rp = math.comb(r, r_prime) ** n  # Number of admissible matrices with fixed r'
+
+    # Calculate the number of chunks
+    n_chunks = math.ceil(S_rp / chunk_size)
+
+    # Generate all r choose r' combinations
+    combs = itertools.combinations(range(r), r_prime)
+
+    # Generate all possible variations with repetitions of the combinations
+    variations = itertools.product(combs, repeat=n)
+
+    # FILL UP N-1 CHUNKS
+    N_chunk = np.zeros((chunk_size, n, r), dtype=INT_DTYPE)
+
+    # Fill the admissible matrices
+    n_count = 0
+    for _ in range((n_chunks - 1) * chunk_size):
+        # Get the next variation
+        variation = next(variations)
+
+        # Generate the admissible matrix from the variation
+        for i in range(n):
+            for j in variation[i]:
+                N_chunk[n_count, i, j] = 1
+
+        n_count += 1
+
+        # If the chunk is full, yield it and reset it
+        if n_count == chunk_size:
+            yield N_chunk
+            n_count = 0
+            N_chunk.fill(0)
+
+    # FILL UP THE LAST CHUNK
+    last_chunk_size = S_rp - (n_chunks - 1) * chunk_size
+    N_chunk = np.zeros((last_chunk_size, n, r), dtype=INT_DTYPE)
+    n_count = 0
+    for variation in variations:
+        # Generate the admissible matrix from the variation
+        for i in range(n):
+            for j in variation[i]:
+                N_chunk[n_count, i, j] = 1
+
+        n_count += 1
+
+    yield N_chunk
+
+
+# montecarlo, utils
+def calculate_M_fast_tensorized_decimal(
+    r: int, alphas: np.ndarray, d: int, N_chunk: np.ndarray, r_prime: int
+):
+    """
+    Calculate M(r, alpha, d, n_) faster by avoiding checks and unnecessary calculations.
+    Tensorized.
+
+    Parameters
+    ----------
+    r : int
+        Rank of the matrix
+    alphas : np.ndarray
+        Weight system tensor of shape (n_alphas, n, r)
+    d : int
+        Degree of the bundle
+    N_hats : np.ndarray
+        Admissible matrices tensor of shape (S_rp_chunk, n, r)
+    r_prime : int
+        Sum of any row of n_
+
+    Returns
+    -------
+    M : np.ndarray
+        Array of shape (n_alphas, S_rp_chunk) containing the M values for each
+        alpha matrix and admissible matrix.
+    """
+    alpha_sum = np.sum(alphas, axis=(1, 2)).reshape((alphas.shape[0], 1))
+    alpha_tdot_N = np.tensordot(alphas, N_chunk, axes=([1, 2], [1, 2]))
+
+    return (r_prime * (d + alpha_sum) - r * alpha_tdot_N) / r
+
+
+# graphs
+def calculate_M_vector(alphas: np.ndarray, d: int, max_N_chunk_size: int = None):
+    """
+    Calculate the M vector for the given alpha matrices.
+
+    Parameters
+    ----------
+    alpha : np.ndarray
+        Weight system tensor of shape (n_alphas, n, r)
+    d : int
+        Degree of the bundle
+
+    Returns
+    -------
+    M : np.ndarray
+        Array of shape (n_alphas, S) containing the M values for each alpha matrix and
+    """
+
+    max_N_chunk_size = max_N_chunk_size or 1000
+
+    # Add batch dimension to alpha
+    if len(alphas.shape) == 2:
+        alphas = np.expand_dims(alphas, axis=0)
+
+    n_alphas, n, r = alphas.shape
+
+    # Create empty M vector
+    S = calculate_S(n, r)
+    M = np.zeros((n_alphas, S), dtype=INT_DTYPE)
+
+    index = 0
+    for r_prime in range(1, r):
+        for N_chunk in generate_admissible_matrices_fixed_r_prime_chunks(
+            n, r, r_prime, max_N_chunk_size
+        ):
+            N_chunk_size = N_chunk.shape[0]
+            M[:, index : index + N_chunk_size] = np.floor(
+                calculate_M_fast_tensorized_decimal(
+                    r, alphas, d, N_chunk, r_prime
+                ).squeeze()
+            )
+            index += N_chunk_size
+    return M
+
+
+# graphs, montcarlo
+def unhash_M_vector(M_hash: bytes):
+    """
+    Calculate the M vector from its hash.
+
+    Parameters
+    ----------
+    M_hash : bytes
+        Hash of the M vector.
+
+    Returns
+    -------
+    M : np.ndarray
+        Array of shape (S, ) containing the M values for each alpha matrix and
+        admissible matrix.
+    """
+    return np.frombuffer(M_hash, dtype=INT_DTYPE).reshape(-1)
+
+
+# graphs
+def unhash_alpha_matrix(alpha_hash: bytes, n: int, r: int):
+    """
+    Calculate the alpha matrix from its hash.
+
+    Parameters
+    ----------
+    alpha_hash : bytes
+        Hash of the alpha matrix.
+
+    Returns
+    -------
+    alpha : np.ndarray
+        Array of shape (n, r) containing the alpha matrix.
+    """
+    return np.frombuffer(alpha_hash, dtype=FLOAT_DTYPE).reshape((n, r))
+
+
+# utils
+def get_plane_intercept_bounds(v: np.ndarray):
+    """
+    Bounds for intersecting with the simplex.
+    """
+    # Reverse v in dim 1
+    v = v[:, ::-1]
+    # Cumsom along dim 1
+    cumsums = np.cumsum(v, axis=1)
+    # Add column of zeros
+    cumsums = np.hstack((np.zeros_like(cumsums[:, :1]), cumsums))
+    # Get the lower and upper bounds
+    lower_bound = cumsums.min(axis=1).sum()
+    upper_bound = cumsums.max(axis=1).sum()
+
+    return lower_bound + 1, upper_bound - 1
+
+
+# tree
+def get_planes(n: int, r: int, d: int, use_epsilons=False):
+    """
+    Find all planes that intersect with the simplex.
+
+    Returns:
+    --------
+    planes : list
+        List of all directing vectors and its possible intercepts.
+    """
+    # print(f"n={n}, r={r}, d={d}")
+    planes = []
+    descarted, total = 0, 0
+    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+        # print(f"r_prime={r_prime}")
+        new_planes = []
+        new_candidates = []
+        for n_ in generate_admissible_matrices_fixed_r_prime(
+            n, r, r_prime, True  # Remove even symetry
+        ):
+            if use_epsilons:
+                n_ = n_[:, 1:]
+
+            # Normal vector
+            v = r_prime - r * n_.flatten()
+
+            lower2, upper2 = get_plane_intercept_bounds(r_prime - r * n_)
+
+            ks2 = [
+                kp for kp in range(lower2, upper2 + 1) if (kp + r_prime * d) % r == 0
+            ]
+
+            if len(ks2) > 0:
+                new_planes.append((v, ks2))
+            new_candidates.append((n_.flatten(), v, ks2))
+
+        # Remove the even symmetry
+        # if r_prime * 2 == r:
+        #     new_planes = new_planes[: len(new_planes) // 2]
+        #     new_candidates = new_candidates[: len(new_candidates) // 2]
+
+        total += len(new_candidates)
+        descarted += len(new_candidates) - len(new_planes)
+
+        planes += new_planes
+
+    return planes, descarted, total
+
+
+if __name__ == "__main__":
+    # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
+    # print(bounds)
+
+    n, r, d = 2, 4, 0
+    planes, descarted, total = get_planes(n, r, d, use_epsilons=False)
+    print(len(planes))
+    # for plane in planes:
+    #     print(plane)

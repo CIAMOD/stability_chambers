@@ -1,0 +1,20 @@
+{
+    "n": 1,
+    "r": 3,
+    "n_alphas": 10000,
+    "n_nodes": 6,
+    "n_edges": 36,
+    "n_connected_components": 1,
+    "connected_components": {
+        "0": {
+            "alpha": [
+                "[0.     0.0085 0.1488]"
+            ],
+            "d": 0,
+            "n_neighbors": 6,
+            "automorphisms": [
+                "((0,), 1, (0,))"
+            ]
+        }
+    }
+}

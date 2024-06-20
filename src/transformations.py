@@ -110,7 +110,7 @@ def basic_transformation(
     """
     alphas, d = pullback(alphas, d, sigma)
     alphas, d = hecke(alphas, d, H)
-    alphas, d = dualization(alphas, d) if s == 1 else (alphas, d)
+    alphas, d = dualization(alphas, d) if s == -1 else (alphas, d)
     return alphas, d
 
 
@@ -126,7 +126,7 @@ def generate_all_transformations(
     """
 
     for sigma in itertools.permutations(range(n)):
-        for s in [-1, 1]:
+        for s in [1, -1]:
             for H in itertools.product(range(r), repeat=n):
                 yield sigma, s, H
 
