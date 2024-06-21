@@ -442,11 +442,9 @@ def get_planes(n: int, r: int, d: int, use_epsilons=False):
     """
     # print(f"n={n}, r={r}, d={d}")
     planes = []
-    descarted, total = 0, 0
     for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
         # print(f"r_prime={r_prime}")
         new_planes = []
-        new_candidates = []
         for n_ in generate_admissible_matrices_fixed_r_prime(
             n, r, r_prime, True  # Remove even symetry
         ):
@@ -464,19 +462,10 @@ def get_planes(n: int, r: int, d: int, use_epsilons=False):
 
             if len(ks2) > 0:
                 new_planes.append((v, ks2))
-            new_candidates.append((n_.flatten(), v, ks2))
-
-        # Remove the even symmetry
-        # if r_prime * 2 == r:
-        #     new_planes = new_planes[: len(new_planes) // 2]
-        #     new_candidates = new_candidates[: len(new_candidates) // 2]
-
-        total += len(new_candidates)
-        descarted += len(new_candidates) - len(new_planes)
 
         planes += new_planes
 
-    return planes, descarted, total
+    return planes
 
 
 if __name__ == "__main__":
@@ -484,7 +473,7 @@ if __name__ == "__main__":
     # print(bounds)
 
     n, r, d = 2, 4, 0
-    planes, descarted, total = get_planes(n, r, d, use_epsilons=False)
+    planes = get_planes(n, r, d, use_epsilons=False)
     print(len(planes))
     # for plane in planes:
     #     print(plane)

@@ -1,26 +1,23 @@
 import numpy as np
-import cProfile
 from time import perf_counter
+import multiprocessing as mp
+from concurrent.futures import ProcessPoolExecutor
+from pypoman import compute_polytope_vertices
+import ctypes
 from scipy.spatial import ConvexHull
-from concurrent.futures import ThreadPoolExecutor, as_completed
-import threading
-from threading import Thread, Lock
-import polytope as pc
+import cProfile
 
 try:
     from src.utils import get_planes
 except:
     from utils import get_planes
 
-from pypoman import compute_polytope_vertices
-import numpy as np
-
 
 class Polytope:
     def __init__(self, A: np.ndarray, b: np.array):
         self.A = A
         self.b = b
-        self._vertices = None
+        self._vertices: list[np.array] = None
 
     @property
     def vertices(self):
@@ -50,58 +47,83 @@ class Polytope:
         V -= V[0]
         return np.linalg.matrix_rank(V) < self.A.shape[1]
 
+    def serialize(self):
+        return self.A.tolist(), self.b.tolist(), [v.tolist() for v in self.vertices]
+
+    @classmethod
+    def deserialize(cls, data):
+        A, b, vertices = data
+        p = cls(np.array(A), np.array(b))
+        p._vertices = [np.array(v) for v in vertices]
+        return p
+
     def __repr__(self):
         return f"Polytope(A={self.A}, b={self.b})"
 
-    # Make it possible to pickle the object
-    def __reduce__(self):
-        return (Polytope, (self.A, self.b))
-
 
 class TreeNode:
-    current_depth = 0
-
     def __init__(
         self,
         polytope: Polytope,
         candidate_hyperplanes: list,
         parent: "TreeNode" = None,
-        cut: tuple[np.array, int] = None,
         depth: int = 0,
     ):
         self.polytope = polytope
         self.candidate_hyperplanes = candidate_hyperplanes
         self.parent = parent
-        self.cut = cut
-        self.children = []
         self.depth = depth
 
-        if depth > TreeNode.current_depth:
-            TreeNode.current_depth = depth
-            # print(f"Current depth: {TreeNode.current_depth}")
+        self.children = []
+        self.cut_hyperplane = None
+        self._alpha: np.ndarray = None
 
     def add_child(
         self,
         child_polytope: Polytope,
         candidate_hyperplanes: list,
-        cut: tuple[np.array, int],
     ):
         # Create a new TreeNode for the child and add it to this node's children
         child_node = TreeNode(
             child_polytope,
             candidate_hyperplanes,
             parent=self,
-            cut=cut,
             depth=self.depth + 1,
         )
         self.children.append(child_node)
         return child_node
 
+    def set_cut(self, hyperplane: tuple[np.array, int]):
+        self.cut_hyperplane = hyperplane
+
+    def alpha_representative(self, n: int, r: int):
+        """
+        Compute the alpha-representative of the polytope.
+        """
+        if self._alpha is None:
+            centroid = np.mean(self.polytope.vertices, axis=0)
+            alpha_eps = centroid.reshape(n, r - 1)
+            alpha = np.hstack((np.zeros((n, 1)), alpha_eps))
+            self._alpha = alpha
+        return self._alpha
+
+    def classify(self, alpha: np.array):
+        """
+        Classify the given point recusively. Assume alpha is contained in the polytope.
+        """
+        if len(self.children) == 0:
+            return self
+
+        if alpha @ self.cut_hyperplane[0] <= self.cut_hyperplane[1]:
+            return self.children[0].classify(alpha)
+        else:
+            return self.children[1].classify(alpha)
+
     def __repr__(self):
-        # Basic representation for debugging purposes
         return (
-            f"""TreeNode(depth={self.depth},"""
-            f"""is_leaf={len(self.children) == 0}, cut={self.cut})"""
+            f"""TreeNode(depth={self.depth}, """
+            f"""is_leaf={len(self.children) == 0}, """
+            f"""cut={self.cut_hyperplane})"""
         )
 
 
@@ -208,12 +230,12 @@ def cut_polytope_by_hyperplane(
     return intersection, complement, False
 
 
-def get_best_split(polytope: Polytope, candidate_hyperplanes: list):
+def get_best_split(polytope: Polytope, candidate_hyperplanes: list) -> tuple:
     """
     Get the hyperplane that best splits the polytope, the two resulting polytopes and the remaining candidate hyperplanes.
     """
     b_score = float("-inf")
-    b_hyperplane = None
+    b_hyperplane: tuple[np.array, int] = None
     b_polys = None
     b_iH = None
     new_candidate_hyperplanes = []
@@ -277,26 +299,163 @@ def build_tree(
             n_chambers += 1  # Count leaf nodes
             continue
 
+        node.set_cut(hyperplane)
         for poly in polys:
-            child = node.add_child(poly, new_candidate_hyperplanes, hyperplane)
+            child = node.add_child(poly, new_candidate_hyperplanes)
             queue.append(child)
 
     return root, n_chambers
 
 
+def worker(a_queue: mp.JoinableQueue, u_queue: mp.JoinableQueue):
+    while True:
+        resource = a_queue.get()
+
+        node_id, s_polytope, s_candidate_hyperplanes = resource
+
+        # Deserialize polytope and candidate hyperplanes
+        poly = Polytope.deserialize(s_polytope)
+        cand_hyprs = [(np.array(h[0]), h[1]) for h in s_candidate_hyperplanes]
+
+        hyperplane, polys, new_cand_hyprs = get_best_split(poly, cand_hyprs)
+
+        if hyperplane is None:
+            u_queue.put((node_id, None, None, None))
+        else:
+            # Serialize hyperplane, polys and new_cand_hyprs
+            s_hyperplane = (hyperplane[0].tolist(), hyperplane[1])
+            s_polys = [p.serialize() for p in polys]
+            s_new_cand_hyprs = [(h[0].tolist(), h[1]) for h in new_cand_hyprs]
+
+            u_queue.put((node_id, s_hyperplane, s_polys, s_new_cand_hyprs))
+
+        a_queue.task_done()
+
+
+def build_tree_mp(
+    simplex: Polytope,
+    candidate_hyperplanes: list,
+) -> tuple[TreeNode, int]:
+    """
+    Build a tree of polytopes using a multiprocessing approach.
+    """
+
+    root = TreeNode(simplex, candidate_hyperplanes)
+
+    a_queue = mp.JoinableQueue()  # Queue for attached nodes
+    u_queue = mp.JoinableQueue()  # Queue for unattached nodes
+
+    # Start worker processes
+    start = perf_counter()
+    workers = []
+    for _ in range(8):
+        p = mp.Process(target=worker, args=(a_queue, u_queue))
+        p.start()
+        workers.append(p)
+    print(f"Instantiate process time: {perf_counter() - start:.2f} s")
+
+    # First task is the root node
+    a_queue.put(
+        (
+            id(root),
+            root.polytope.serialize(),
+            [(h[0].tolist(), h[1]) for h in root.candidate_hyperplanes],
+        )
+    )
+
+    n_chambers: int = 0
+    while (
+        not a_queue._unfinished_tasks._semlock._is_zero()
+        or not u_queue._unfinished_tasks._semlock._is_zero()
+    ):
+        resource = u_queue.get(block=True)
+        # print(f"Resource: {resource}")
+
+        node_id, s_hyperplane, s_polys, s_new_cand_hyprs = resource
+
+        if s_hyperplane is None:
+            n_chambers += 1
+            u_queue.task_done()
+            continue
+
+        node = ctypes.cast(node_id, ctypes.py_object).value
+
+        # Deserialize new candidate hyperplanes and hyperplane
+        hyperplane = (np.array(s_hyperplane[0]), s_hyperplane[1])
+        new_cand_hyprs = [(np.array(h[0]), h[1]) for h in s_new_cand_hyprs]
+
+        node.set_cut(hyperplane)
+
+        for s_poly in s_polys:
+            poly = Polytope.deserialize(s_poly)
+            child = node.add_child(poly, new_cand_hyprs)
+            a_queue.put(
+                (
+                    id(child),
+                    s_poly,
+                    s_new_cand_hyprs,
+                )
+            )
+
+        u_queue.task_done()
+
+        # print(f"Number of chambers: {n_chambers}")
+        # print(f"Size of attached queue: {a_queue.qsize()}")
+        # print(f"Size of unattached queue: {u_queue.qsize()}")
+
+    # Kill worker processes
+    for w in workers:
+        w.terminate()
+
+    # Traverse tree and count number of nodes and leaf nodes
+    start = perf_counter()
+    n_nodes = 0
+    n_leaves = 0
+    queue = [root]
+    while queue:
+        node = queue.pop(0)
+        # print(node)
+        n_nodes += 1
+        if len(node.children) == 0:
+            n_leaves += 1
+        queue.extend(node.children)
+
+    print(f"Number of nodes: {n_nodes}")
+    print(f"Number of leaf nodes: {n_leaves}")
+
+    print(f"Traverse tree time: {perf_counter() - start:.2f} s")
+
+    return root, n_chambers
+
+
+def compute_tree(n: int, r: int):
+    simplex_inequalities = get_simplex_inequalities(n, r - 1)
+    simplex = Polytope(*simplex_inequalities)
+    simplex.extreme()
+
+    planes = get_planes(n, r, 0, use_epsilons=True)
+    candidate_hyperplanes = [(p[0], b) for p in planes for b in p[1]]
+
+    root, _ = build_tree(simplex, candidate_hyperplanes)
+
+    return root
+
+
 def main():
-    n, r = 1, 7
+    n, r = 1, 8
     simplex_inequalities = get_simplex_inequalities(n, r - 1)
     simplex = Polytope(*simplex_inequalities)
     simplex.extreme()
     # simplex.volume = ConvexHull(simplex.vertices).volume
 
-    planes, _, _ = get_planes(n, r, 0, use_epsilons=True)
+    planes = get_planes(n, r, 0, use_epsilons=True)
     candidate_hyperplanes = [(p[0], b) for p in planes for b in p[1]]
 
-    root, n_chambers = build_tree(simplex, candidate_hyperplanes, max_depth=50)
+    root, n_chambers = build_tree_mp(simplex, candidate_hyperplanes)
 
     print(f"Number of chambers: {n_chambers}")
+
+    return root
 
 
 if __name__ == "__main__":
