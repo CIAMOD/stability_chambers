@@ -472,8 +472,13 @@ if __name__ == "__main__":
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
-    n, r, d = 2, 4, 0
-    planes = get_planes(n, r, d, use_epsilons=False)
+    n, r, d = 7, 5, 0
+    planes = get_planes(n, r, d, use_epsilons=True)
     print(len(planes))
     # for plane in planes:
     #     print(plane)
+
+    # for r in range(10, 14):
+    #     print(f"r={r}")
+    #     planes = get_planes(1, r, 0, use_epsilons=False)
+    #     print(len(planes))

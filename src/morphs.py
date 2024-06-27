@@ -1,7 +1,21 @@
+import tqdm
+import json
+from time import perf_counter
+import cProfile
+
+
 try:
     from src.tree import TreeNode, compute_tree
+    from src.transformations import (
+        generate_d0_invariant_transformations,
+        basic_transformation,
+    )
 except ImportError:
     from tree import TreeNode, compute_tree
+    from transformations import (
+        generate_d0_invariant_transformations,
+        basic_transformation,
+    )
 
 
 def get_chambers_nodes(root: TreeNode) -> list[TreeNode]:
@@ -19,10 +33,116 @@ def get_chambers_nodes(root: TreeNode) -> list[TreeNode]:
     return chamber_nodes
 
 
-if __name__ == "__main__":
-    n, r = 3, 2
-    root = compute_tree(n, r)
+def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) -> dict:
+    """
+    Get conected components, automorphisms and other information.
+    """
+    graph_info = {
+        "n": n,
+        "r": r,
+        "n_connected_components": 0,
+        "connected_components": [],
+    }
+
+    # Get connected components
+    visited: set[TreeNode] = set()
+    for node in tqdm.tqdm(chamber_nodes):
+        if node not in visited:
+            connected_component = {
+                "alpha_representative": [
+                    str(row) for row in node.alpha_representative(n, r).round(4)
+                ],
+                "n_neighbors": 0,
+                "n_automorphisms": 0,
+                "automorphisms": [],
+            }
+            alpha_rep = node.alpha_representative(n, r)[None, :, :]
+            neighbors: set[TreeNode] = set()
+            for bt in generate_d0_invariant_transformations(n, r):
+                new_alpha, new_d = basic_transformation(alpha_rep, 0, *bt)
+                new_alpha[0] -= new_alpha[0, :, 0][:, None]
+                assert new_d == 0
+                new_centroid = new_alpha[0, :, 1:].flatten()
+                new_node = root.classify(new_centroid)
+
+                if new_node != node and new_node not in neighbors:
+                    connected_component["n_neighbors"] += 1
+                    visited.add(new_node)
+                    neighbors.add(new_node)
+                elif new_node == node:
+                    connected_component["n_automorphisms"] += 1
+                    connected_component["automorphisms"].append(str(bt))
+
+            visited.add(node)
+            graph_info["connected_components"].append(connected_component)
+            graph_info["n_connected_components"] += 1
+
+    return graph_info
+
+
+def morph_info(n: int, r: int, use_mp: bool, num_workers: int) -> dict:
+    print("Calculating connected components for n =", n, "and r =", r)
+    start_time = perf_counter()
+
+    root = compute_tree(n, r, use_mp, num_workers)
     chamber_nodes = get_chambers_nodes(root)
-    for node in chamber_nodes:
-        print(node)
-        print(node.alpha_representative(n, r))
+
+    graph_info = get_morphs(root, chamber_nodes, n, r)
+
+    filename = f"morph_info_n{n}_r{r}.json"
+    with open("data/" + filename, "w") as f:
+        json.dump(graph_info, f, indent=4)
+
+    print(
+        f"Found {graph_info['n_connected_components']} connected components in {perf_counter() - start_time:.2f}"
+    )
+
+
+def main():
+    start = perf_counter()
+    n, r = 5, 2
+    print("Calculating connected components for n =", n, "and r =", r)
+    root = compute_tree(n, r)
+    start_time = perf_counter()
+    chamber_nodes = get_chambers_nodes(root)
+    print(f"Got chamber nodes in {perf_counter() - start_time:.2f} s")
+    start_time = perf_counter()
+    graph_info = get_morphs(root, chamber_nodes, n, r)
+    print(f"Explored morphisms in {perf_counter() - start_time:.2f} s")
+
+    filename = f"morph_info_n{n}_r{r}.json"
+    with open("data/" + filename, "w") as f:
+        json.dump(graph_info, f, indent=4)
+
+    print(f"Elapsed time: {perf_counter() - start:.2f} s")
+
+
+if __name__ == "__main__":
+    main()
+    # cProfile.run("main()", sort="cumulative")
+    # n, r = 6, 2
+    # root = compute_tree(n, r)
+    # chamber_nodes = get_chambers_nodes(root)
+    # # print([node.alpha_representative(n, r) for node in chamber_nodes])
+    # graph_info = get_morphs(root, chamber_nodes, n, r)
+    # print(
+    #     graph_info["n_connected_components"],
+    #     len(graph_info["connected_components"][0]["automorphisms"]),
+    #     len(graph_info["connected_components"][1]["automorphisms"]),
+    # )
+    # from pprint import pprint
+
+    # pprint(graph_info, sort_dicts=False)
+
+    # import numpy as np
+
+    # alpha = np.array([[0.0, 0.75], [0.0, 0.25], [0.0, 0.25]])
+    # bt = ((0, 1, 2), -1, (0, 1, 1))
+
+    # new_alpha, new_d = basic_transformation(alpha[np.newaxis, :], 0, *bt)
+    # new_alpha[0] -= new_alpha[0, :, 0][:, None]
+
+    # print(new_alpha, new_d)
+
+    # print(root.classify(alpha[:, 1:].flatten()))
+    # print(root.classify(new_alpha[0, :, 1:].flatten()))

@@ -1,0 +1,134 @@
+# Command line interface for executing functions with arguments
+
+import argparse
+import sys
+
+try:
+    from src.montecarlo import min_bound_chambers
+    from src.tree import compute_tree
+    from src.graphs import montecarlo_graph
+    from src.morphs import morph_info
+except:
+    from montecarlo import min_bound_chambers
+    from tree import compute_tree
+    from graphs import montecarlo_graph
+    from morphs import morph_info
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Command line interface for executing functions with arguments"
+    )
+    subparsers = parser.add_subparsers(dest="subparser_name")
+
+    # Subparser for min_bound_chambers
+    parser_min_bound_chambers = subparsers.add_parser(
+        "min_bound_chambers",
+        help="Compute the minimum number of chambers needed to bound a given number of particles",
+    )
+    parser_min_bound_chambers.add_argument(
+        "-n",
+        type=int,
+        help="Number of points",
+    )
+    parser_min_bound_chambers.add_argument(
+        "-r",
+        type=int,
+        help="Rank",
+    )
+    parser_min_bound_chambers.add_argument(
+        "-d",
+        type=int,
+        default=None,
+        help="Degree",
+    )
+    parser_min_bound_chambers.add_argument(
+        "-a",
+        "--n_alphas",
+        type=int,
+        help="Number of alphas",
+    )
+
+    # Subparser for compute_tree
+    parser_compute_tree = subparsers.add_parser(
+        "compute_tree",
+        help="Compute the tree of a given rank and degree",
+    )
+    parser_compute_tree.add_argument(
+        "-n",
+        type=int,
+        help="Number of points",
+    )
+    parser_compute_tree.add_argument(
+        "-r",
+        type=int,
+        help="Rank",
+    )
+    parser_compute_tree.add_argument(
+        "-w",
+        "--num_workers",
+        type=int,
+        help="Number of workers",
+    )
+
+    # Subparser for montecarlo_graph
+    parser_montecarlo_graph = subparsers.add_parser(
+        "montecarlo_graph",
+        help="Compute the graph of a given rank and degree",
+    )
+    parser_montecarlo_graph.add_argument(
+        "-n",
+        type=int,
+        help="Number of points",
+    )
+    parser_montecarlo_graph.add_argument(
+        "-r",
+        type=int,
+        help="Rank",
+    )
+    parser_montecarlo_graph.add_argument(
+        "-a",
+        "--n_alphas",
+        type=int,
+        help="Number of alphas",
+    )
+
+    # Subparser for morph_info
+    parser_compute_tree = subparsers.add_parser(
+        "morph_info",
+        help="Calculate connected components and automorphisms",
+    )
+    parser_compute_tree.add_argument(
+        "-n",
+        type=int,
+        help="Number of points",
+    )
+    parser_compute_tree.add_argument(
+        "-r",
+        type=int,
+        help="Rank",
+    )
+    parser_compute_tree.add_argument(
+        "-w",
+        "--num_workers",
+        type=int,
+        help="Number of workers",
+    )
+
+    args = parser.parse_args()
+
+    if args.subparser_name == "min_bound_chambers":
+        min_bound_chambers(args.n, args.r, args.d, args.n_alphas)
+    elif args.subparser_name == "compute_tree":
+        compute_tree(args.n, args.r, args.num_workers > 1, args.num_workers)
+    elif args.subparser_name == "montecarlo_graph":
+        montecarlo_graph(args.n, args.r, args.n_alphas)
+    elif args.subparser_name == "morph_info":
+        morph_info(args.n, args.r, args.num_workers > 1, args.num_workers)
+    else:
+        parser.print_help()
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

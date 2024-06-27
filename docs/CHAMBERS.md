@@ -107,6 +107,7 @@
 <th>r=6</th>
 <th>r=7</th>
 <th>r=8</th>
+<th>r=9</th>
 </tr>
 <tr>
 <th>n=1</th>
@@ -117,6 +118,7 @@
 <td>21</td>
 <td>65</td>
 <td>129</td>
+<td>241</td>
 </tr>
 <tr>
 <th>n=2</th>
@@ -296,7 +298,7 @@
 </tr>
 <tr>
 <th>n=6</th>
-<td>12/14 + 2 (15?)</td>
+<td>28</td>
 <td></td>
 <td></td>
 <td></td>
@@ -305,6 +307,3 @@
 </table>
 
 
-
-## 5. General plane equation
-$$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad k,k' \in \mathbb{Z}$$

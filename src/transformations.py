@@ -1,6 +1,7 @@
 import numpy as np
 import itertools
 from typing import Generator
+import numba as nb
 
 
 def pullback(alphas: np.ndarray, d: np.array, sigma: list[int] | tuple[int]):
@@ -121,7 +122,7 @@ def generate_all_transformations(
     Generator that yields all possible basic transformations.
     A basic transformation is a tuple of the form (sigma, s, H) where:
     - sigma is a list of integers representing a permutation of the alphas
-    - s is 1 if dualization is applied, -1 otherwise
+    - s is -1 if dualization is applied, 1 otherwise
     - H is a list of integers representing the Hecke operation for each alpha
     """
 
@@ -129,6 +130,63 @@ def generate_all_transformations(
         for s in [1, -1]:
             for H in itertools.product(range(r), repeat=n):
                 yield sigma, s, H
+
+
+def generate_d0_invariant_transformations(
+    n: int, r: int
+) -> Generator[tuple[int], int, tuple[int]]:
+    """
+    Generator that yields all possible basic transformations.
+    A basic transformation is a tuple of the form (sigma, s, H) where:
+    - sigma is a list of integers representing a permutation of the alphas
+    - s is -1 if dualization is applied, 1 otherwise
+    - H is a list of integers representing the Hecke operation for each alpha
+    """
+
+    for sigma in itertools.permutations(range(n)):
+        for s in [1, -1]:
+            for H in itertools.product(range(r), repeat=n):
+                if sum(H) % r != 0:
+                    continue
+                yield sigma, s, H
+
+
+@nb.njit
+def shift_rows(alpha: np.ndarray, H: list[int]):
+    """
+    Eficient hecke with a single alpha matrix.
+    """
+    alpha = alpha.copy()
+    for i, h in enumerate(H):
+        alpha[i] = np.roll(alpha[i], -h)
+    return alpha
+
+
+def pullback2(alpha: np.ndarray, sigma: list[int] | tuple[int]):
+    return alpha[sigma, :]
+
+
+def hecke2(alpha: np.ndarray, H: list[int] | tuple[int]):
+    alpha = shift_rows(alpha, H)
+    alpha = alpha - alpha[:, 0:1]
+    alpha[alpha < 0] += 1
+    return alpha
+
+
+def dualization2(alpha: np.ndarray):
+    return 1 - np.flip(alpha, axis=0)
+
+
+def basic_transformation2(
+    alpha: np.ndarray,
+    sigma: list[int] | tuple[int],
+    s: int,
+    H: list[int] | tuple[int],
+) -> np.ndarray:
+    alpha = pullback2(alpha, sigma)
+    alpha = hecke2(alpha, H)
+    alpha = dualization2(alpha) if s == -1 else alpha
+    return alpha
 
 
 if __name__ == "__main__":
@@ -155,3 +213,16 @@ if __name__ == "__main__":
     # print("All possible transformations")
     # for t in generate_all_transformations(2, 4):
     #     print(t)
+
+    # import timeit
+
+    # alpha = np.arange(16).reshape(4, 4)
+    # H = [1, 3, 2, 0]
+    # # alpha = alpha.copy()
+
+    # # print(shift_rows2(alpha, H))
+    # shift_rows2(alpha, H)
+    # # assert np.allclose(shift_rows(alpha, H), shift_rows2(alpha, H))
+
+    # t = timeit.timeit(lambda: shift_rows2(alpha, H), number=10000)
+    # print(t)

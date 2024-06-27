@@ -1,6 +1,6 @@
 import numpy as np
 import cProfile
-import time
+from time import perf_counter
 import networkx as nx
 from matplotlib import pyplot as plt
 import tqdm
@@ -11,7 +11,6 @@ try:
         get_efficient_N_chunk_size,
         calculate_M_vector,
         unhash_alpha_matrix,
-        unhash_M_vector,
     )
     from src.montecarlo import get_chamber_dicts_montecarlo
     from src.transformations import basic_transformation, generate_all_transformations
@@ -20,7 +19,6 @@ except:
         get_efficient_N_chunk_size,
         calculate_M_vector,
         unhash_alpha_matrix,
-        unhash_M_vector,
     )
     from montecarlo import get_chamber_dicts_montecarlo
     from transformations import basic_transformation, generate_all_transformations
@@ -31,17 +29,15 @@ def create_isomorphism_graph(n: int, r: int, n_alphas: int):
     Create the isomorphism graph for the given parameters.
     """
 
-    print("Creating isomorphism graph for n =", n, "r =", r, "n_alphas =", n_alphas)
-
-    start_time = time.time()
+    start_time = perf_counter()
     alpha_to_M, M_to_alpha = get_chamber_dicts_montecarlo(n, r, n_alphas)
 
     assert len(alpha_to_M) % r == 0
     print(
-        f"Found {len(alpha_to_M)//r} unique chambers on each d in {time.time() - start_time:.2f} s",
+        f"Found {len(alpha_to_M)//r} unique chambers on each d in {perf_counter() - start_time:.2f} s",
     )
 
-    start_time = time.time()
+    start_time = perf_counter()
     G = nx.MultiDiGraph()
 
     alphas: np.ndarray = np.array(
@@ -87,7 +83,7 @@ def create_isomorphism_graph(n: int, r: int, n_alphas: int):
                 # Add edge
                 G.add_edge((alpha_hash, d), (rep_alpha_hash, new_d), transformation=bt)
 
-    print(f"Created graph in {time.time() - start_time:.2f} s")
+    print(f"Created {G} in {perf_counter() - start_time:.2f} s")
 
     return G, alpha_to_M
 
@@ -131,15 +127,32 @@ def get_graph_info(graph: nx.Graph, n: int, r: int, n_alphas: int) -> dict:
             for edge in graph[representative][representative].values():
                 automorphisms.append(str(edge["transformation"]))
 
+        connected_components[i]["n_automorphisms"] = len(automorphisms)
+
     info["connected_components"] = connected_components
 
     return info
 
 
+def montecarlo_graph(n: int, r: int, n_alphas: int):
+    print(f"Creating isomorphism graph for n = {n}, r = {r} and n_alphas = {n_alphas}")
+    start_time = perf_counter()
+    G, _ = create_isomorphism_graph(n, r, n_alphas)
+
+    info = get_graph_info(G, n, r, n_alphas)
+
+    filename = f"graph_info_n{n}_r{r}_n_alphas{n_alphas}.json"
+
+    with open("data/" + filename, "w") as f:
+        json.dump(info, f, indent=4)
+
+    print(f"Elapsed time: {perf_counter() - start_time:.2f} s")
+
+
 def main():
     # Stats of the graph (number of nodes, edges, connected components, etc.)
-    n, r = 2, 3
-    n_alphas = 10000
+    n, r = 5, 2
+    n_alphas = 100000
 
     G, _ = create_isomorphism_graph(n, r, n_alphas)
     print(G)
@@ -152,15 +165,29 @@ def main():
         json.dump(info, f, indent=4)
 
 
+def count_automorphisms(alpha: np.ndarray, d: int):
+    M = calculate_M_vector(alpha[np.newaxis, :], d)[0]
+
+    n_automorphisms = 0
+    for bt in generate_all_transformations(alpha.shape[0], alpha.shape[1]):
+        new_alphas, new_d = basic_transformation(alpha[np.newaxis, :], d, *bt)
+        new_M = calculate_M_vector(new_alphas, new_d)[0]
+        if np.allclose(M, new_M) and d == new_d:
+            n_automorphisms += 1
+
+    return n_automorphisms
+
+
 if __name__ == "__main__":
     main()
     # cProfile.run("main()", sort="cumtime")
 
     # from transformations import basic_transformation
 
-    # alpha = np.array([[0.0, 0.0085, 0.1488]])
+    # alpha = np.array([[0.0, 0.5], [0.0, 0.5], [0.0, 0.5]])
+    # alpha = np.array([[0.0, 0.25], [0.0, 0.25], [0.0, 0.75]])
     # d = 0
-    # t = ((0,), 1, (0,))
+    # t = ((0, 2, 1), 1, (0, 0, 0))
 
     # print("Original alpha", alpha)
     # print("Original d", d)
@@ -169,3 +196,5 @@ if __name__ == "__main__":
     # print("Dual alpha", new_alphas[0] - new_alphas[0][:, 0].reshape(-1, 1))
     # print("Dual d", new_d)
     # print("Dual M", calculate_M_vector(new_alphas, new_d)[0])
+
+    # print(count_automorphisms(alpha, d))
