@@ -8,6 +8,7 @@ from tqdm import tqdm
 import os
 from pprint import pprint
 import cProfile
+import memory_profiler
 
 try:
     from src.utils import *
@@ -304,10 +305,8 @@ def get_chamber_dicts_montecarlo(n: int, r: int, n_alphas: int) -> tuple[dict, d
     return alpha_to_M, M_to_alpha
 
 
-if __name__ == "__main__":
-    # ------------------------
-    # MIN BOUND CHAMBERS TESTS
-    # ------------------------
+@memory_profiler.profile
+def main():
     n, r, d = 6, 2, None
     n_alphas = 1000000
     chambers_dict = min_bound_chambers(
@@ -319,7 +318,8 @@ if __name__ == "__main__":
     )
     # pprint(chambers_dict, width=143)
 
-    # cProfile.run(
-    #     "min_bound_chambers(n, r, n_alphas, ds=d, show_plots=False)",
-    #     sort="cumulative",
-    # )
+
+if __name__ == "__main__":
+    main()
+
+    # cProfile.run("main()", sort="cumulative")

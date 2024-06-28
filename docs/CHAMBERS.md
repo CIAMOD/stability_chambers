@@ -129,6 +129,7 @@
 <td>799</td>
 <td>3927</td>
 <td>15049</td>
+<td></td>
 </tr>
 <tr>
 <th>n=3</th>
@@ -139,6 +140,7 @@
 <td>21379</td>
 <td>186837</td>
 <td>1354856</td>
+<td></td>
 </tr>
 <tr>
 <th>n=4</th>
@@ -147,6 +149,9 @@
 <td>2540</td>
 <td>39875</td>
 <td>515229</td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <th>n=5</th>
@@ -154,6 +159,10 @@
 <td>729</td>
 <td>17840</td>
 <td>491875</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <th>n=6</th>
@@ -161,17 +170,32 @@
 <td>2673</td>
 <td>122384</td>
 <td>5871875</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <th>n=7</th>
 <td>192</td>
 <td>9477</td>
 <td>828416</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <th>n=8</th>
 <td>448</td>
 <td>32805</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 </table>
 
@@ -187,6 +211,7 @@
 <th>r=6</th>
 <th>r=7</th>
 <th>r=8</th>
+<th>r=9</th>
 </tr>
 <tr>
 <th>n=1</th>
@@ -197,6 +222,7 @@
 <td style="background-color:lightyellow">80</td>
 <td style="background-color:lightyellow">1296</td>
 <td title=">76703">76724</td>
+<td title=">5315121">>5315121</td>
 </tr>
 <tr>
 <th>n=2</th>
@@ -204,6 +230,9 @@
 <td style="background-color:lightyellow">12</td>
 <td style="background-color:lightyellow">640</td>
 <td title=">2745992">>2745992</td>
+<td></td>
+<td></td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -213,18 +242,27 @@
 <td title=">1984886">>1984886</td>
 <td></td>
 <td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <th>n=4</th>
 <td style="background-color:lightyellow">24</td>
 <td title=">4533710">>4533710</td>
-<td title=">>1000000">>>1000000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <th>n=5</th>
 <td style="background-color:lightyellow">409</td>
+<td></td>
+<td></td>
+<td></td>
 <td></td>
 <td></td>
 <td></td>
@@ -237,9 +275,19 @@
 <td></td>
 <td></td>
 <td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <th>n=7</th>
-<td title=">>1000000">>>1000000</td>
+<td title=">6087755">>6087755</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </table>
 
 ## 4. Number of connected components
@@ -247,12 +295,14 @@
 <table>
 <tr>
 <th></th>
-<th>r=2</th>
-<th>r=3</th>
-<th>r=4</th>
-<th>r=5</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
 <th>r=6</th>
 <th>r=7</th>
+<th>r=8</th>
+<th>r=9</th>
 </tr>
 <tr>
 <th>n=1</th>
@@ -262,12 +312,17 @@
 <td>7</td>
 <td>40</td>
 <td>648</td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <th>n=2</th>
 <td>1</td>
 <td>2</td>
 <td>44</td>
+<td></td>
+<td></td>
+<td></td>
 <td></td>
 <td></td>
 </tr>
@@ -279,10 +334,16 @@
 <td></td>
 <td></td>
 <td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <th>n=4</th>
 <td>3</td>
+<td></td>
+<td></td>
+<td></td>
 <td></td>
 <td></td>
 <td></td>
@@ -295,10 +356,16 @@
 <td></td>
 <td></td>
 <td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <th>n=6</th>
 <td>28</td>
+<td></td>
+<td></td>
+<td></td>
 <td></td>
 <td></td>
 <td></td>

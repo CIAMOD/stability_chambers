@@ -5,13 +5,13 @@ import cProfile
 
 
 try:
-    from src.tree import TreeNode, compute_tree
+    from src.tree import TreeNode, compute_tree, load_tree
     from src.transformations import (
         generate_d0_invariant_transformations,
         basic_transformation,
     )
 except ImportError:
-    from tree import TreeNode, compute_tree
+    from tree import TreeNode, compute_tree, load_tree
     from transformations import (
         generate_d0_invariant_transformations,
         basic_transformation,
@@ -94,27 +94,30 @@ def morph_info(n: int, r: int, use_mp: bool, num_workers: int) -> dict:
         json.dump(graph_info, f, indent=4)
 
     print(
-        f"Found {graph_info['n_connected_components']} connected components in {perf_counter() - start_time:.2f}"
+        f"Found {graph_info['n_connected_components']} connected components in {perf_counter() - start_time:.2f} s"
     )
 
 
 def main():
     start = perf_counter()
-    n, r = 5, 2
+    n, r = 6, 2
     print("Calculating connected components for n =", n, "and r =", r)
     root = compute_tree(n, r)
+    # root = load_tree("data/tree_n5_r2.json")
     start_time = perf_counter()
     chamber_nodes = get_chambers_nodes(root)
     print(f"Got chamber nodes in {perf_counter() - start_time:.2f} s")
     start_time = perf_counter()
     graph_info = get_morphs(root, chamber_nodes, n, r)
-    print(f"Explored morphisms in {perf_counter() - start_time:.2f} s")
+    print(f"Explored morhps in {perf_counter() - start_time:.2f} s")
 
     filename = f"morph_info_n{n}_r{r}.json"
     with open("data/" + filename, "w") as f:
         json.dump(graph_info, f, indent=4)
 
-    print(f"Elapsed time: {perf_counter() - start:.2f} s")
+    print(
+        f"Found {graph_info['n_connected_components']} connected components in {perf_counter() - start:.2f} s"
+    )
 
 
 if __name__ == "__main__":

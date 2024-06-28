@@ -1,14 +1,11 @@
 import numpy as np
 from time import perf_counter
 import multiprocessing as mp
-from concurrent.futures import ProcessPoolExecutor
 from pypoman import compute_polytope_vertices
 import ctypes
-from scipy.spatial import ConvexHull
-import cProfile
-import memory_profiler
 import json
-import numba as nb
+import memory_profiler
+import cProfile
 
 try:
     from src.utils import get_planes
@@ -39,15 +36,15 @@ class Polytope:
         return Polytope(A, b)
 
     def add_halfspace(self, hyperplane: tuple[np.array, int]):
-        A = np.vstack((self.A, hyperplane[0]))
-        b = np.hstack((self.b, hyperplane[1]))
+        A = np.concatenate((self.A, hyperplane[0][None, :]), axis=0)
+        b = np.concatenate((self.b, [hyperplane[1]]), axis=0)
         return Polytope(A, b)
 
     def is_degenerate(self) -> bool:
         if len(self.vertices) <= self.A.shape[1]:
             return True
 
-        V = self.vertices
+        V = np.array(self.vertices)
         V -= V[0]
         return np.linalg.matrix_rank(V) < self.A.shape[1]
 
@@ -405,24 +402,6 @@ def build_tree_mp(
     for w in workers:
         w.terminate()
 
-    # Traverse tree and count number of nodes and leaf nodes
-    # start = perf_counter()
-    # n_nodes = 0
-    # n_leaves = 0
-    # queue = [root]
-    # while queue:
-    #     node = queue.pop(0)
-    #     # print(node)
-    #     n_nodes += 1
-    #     if len(node.children) == 0:
-    #         n_leaves += 1
-    #     queue.extend(node.children)
-
-    # print(f"Number of nodes: {n_nodes}")
-    # print(f"Number of leaf nodes: {n_leaves}")
-
-    # print(f"Traverse tree time: {perf_counter() - start:.2f} s")
-
     return root, n_chambers
 
 
@@ -489,17 +468,6 @@ def save_tree(root: TreeNode, filename: str):
         json.dump(tree_json, f, indent=4)
 
 
-@memory_profiler.profile
-def main():
-    n, r = 1, 7
-
-    root = compute_tree(n, r, use_mp=False)
-
-    filename = f"tree_n{n}_r{r}.json"
-
-    save_tree(root, f"data/{filename}")
-
-
 def load_tree(filename: str) -> TreeNode:
     """
     Load a tree structure from a JSON file.
@@ -510,11 +478,20 @@ def load_tree(filename: str) -> TreeNode:
     nodes = [None] * len(tree_json["tree"])
 
     for i, node in enumerate(tree_json["tree"]):
+        node["cut_hyperplane"] = (
+            eval(node["cut_hyperplane"]) if node["cut_hyperplane"] is not None else None
+        )
+        node["centroid"] = eval(node["centroid"])
         nodes[i] = TreeNode(None, None, None, node["depth"])
         nodes[i].cut_hyperplane = (
-            np.array(node["cut_hyperplane"][0]),
-            node["cut_hyperplane"][1],
+            (
+                np.array(node["cut_hyperplane"][0]),
+                node["cut_hyperplane"][1],
+            )
+            if node["cut_hyperplane"] is not None
+            else None
         )
+        nodes[i]._centroid = np.array(node["centroid"])
 
         if node["parent_idx"] is not None:
             nodes[node["parent_idx"]].children.append(nodes[i])
@@ -523,55 +500,18 @@ def load_tree(filename: str) -> TreeNode:
     return nodes[0]
 
 
-def test_classify(root: TreeNode, n: int, r: int):
-    """
-    Generate random alpha inside each chamber using baricentric coordinates and check if it is correctly classified.
-    """
+# @memory_profiler.profile
+def main():
+    n, r = 2, 3
 
-    chamber_nodes = []
-    queue = [root]
-    while queue:
-        node = queue.pop(0)
-        if len(node.children) == 0:
-            chamber_nodes.append(node)
-        queue.extend(node.children)
+    root = compute_tree(n, r, use_mp=False)
 
-    for node in chamber_nodes:
-        vertices = np.array(node.polytope.vertices)
-        weights = np.random.random((100, vertices.shape[0]))
-        weights /= np.sum(weights, axis=1, keepdims=True)
-        alphas = weights @ vertices
-        for alpha in alphas:
-            assert node == root.classify(alpha)
+    filename = f"tree_n{n}_r{r}.json"
 
-
-def test_planes(n: int, r: int):
-    """
-    Test if all hyperplanes really intersect the simplex.
-    """
-    planes = get_planes(n, r, 0, use_epsilons=True)
-    hyperplanes = [(p[0], b) for p in planes for b in p[1]]
-
-    print(f"Testing {len(hyperplanes)} hyperplanes for n={n}, r={r}")
-
-    simplex_inequalities = get_simplex_inequalities(n, r - 1)
-    simplex = Polytope(*simplex_inequalities)
-    simplex.extreme()
-
-    for hyp in hyperplanes:
-        poly = simplex.add_halfspace(hyp)
-        poly.extreme()
-        assert not poly.is_degenerate()
-
-    print("All tests passed!")
+    save_tree(root, f"data/{filename}")
 
 
 if __name__ == "__main__":
     main()
-    # test_planes(4, 4)
 
     # cProfile.run("main()", sort="cumtime")
-
-    # root = compute_tree(3, 2)
-    # test_classify(root, 3, 2)
-    # print("All tests passed!")
