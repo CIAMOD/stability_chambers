@@ -229,7 +229,7 @@
 <td style="background-color:lightyellow">2</td>
 <td style="background-color:lightyellow">12</td>
 <td style="background-color:lightyellow">640</td>
-<td title=">2745992">>2745992</td>
+<td title=">4400033">>4400033</td>
 <td></td>
 <td></td>
 <td></td>
@@ -249,7 +249,7 @@
 <tr>
 <th>n=4</th>
 <td style="background-color:lightyellow">24</td>
-<td title=">4533710">>4533710</td>
+<td title=">4533710">4868610</td>
 <td></td>
 <td></td>
 <td></td>

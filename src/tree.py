@@ -494,7 +494,7 @@ def load_tree(filename: str) -> TreeNode:
         nodes[i]._centroid = np.array(node["centroid"])
 
         if node["parent_idx"] is not None:
-            nodes[node["parent_idx"]].children.append(nodes[i])
+            nodes[node["parent_idx"]].children.insert(0, nodes[i])
             nodes[i].parent = nodes[node["parent_idx"]]
 
     return nodes[0]
@@ -511,7 +511,45 @@ def main():
     save_tree(root, f"data/{filename}")
 
 
+def test_load_tree(n: int, r: int):
+    root = compute_tree(n, r, use_mp=False)
+    filename = f"data/test_tree_n{n}_r{r}.json"
+    save_tree(root, filename)
+    root2 = load_tree(filename)
+
+    # Traverse the tree and compare the cut hyperplanes
+    queue = [(root, root2)]
+    while queue:
+        node1, node2 = queue.pop()
+        if node1.cut_hyperplane is None or node2.cut_hyperplane is None:
+            assert (
+                node1.cut_hyperplane is None and node2.cut_hyperplane is None
+            ), f"Nodes differ in nodes {node1} and {node2}"
+            continue
+        assert np.allclose(
+            node1.cut_hyperplane[0], node2.cut_hyperplane[0]
+        ), f"Cut hyperplanes differ in nodes {node1} and {node2}"
+        queue.extend(zip(node1.children, node2.children))
+
+    # Print tree 1 in preorder
+    # print("Tree 1")
+    # queue = [root]
+    # while queue:
+    #     node = queue.pop()
+    #     print(node)
+    #     queue.extend(node.children)
+    # print()
+    # Print tree 2 in preorder
+    # print("Tree 2")
+    # queue = [root2]
+    # while queue:
+    #     node = queue.pop()
+    #     print(node)
+    #     queue.extend(reversed(node.children))
+
+
 if __name__ == "__main__":
     main()
+    # test_load_tree(2, 3)
 
     # cProfile.run("main()", sort="cumtime")
