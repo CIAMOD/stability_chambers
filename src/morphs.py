@@ -94,7 +94,7 @@ def morph_info(n: int, r: int, use_mp: bool, num_workers: int) -> dict:
 
     graph_info = get_morphs(root, chamber_nodes, n, r)
 
-    filename = f"morph_info_n{n}_r{r}_2.json"
+    filename = f"morph_info_n{n}_r{r}.json"
     with open("data/" + filename, "w") as f:
         json.dump(graph_info, f, indent=4)
 

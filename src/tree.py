@@ -422,6 +422,10 @@ def compute_tree(n: int, r: int, use_mp: bool = False, num_workers: int = 8):
         print("Using single process")
         root, n_chambers = build_tree(simplex, candidate_hyperplanes)
 
+    start_save = perf_counter()
+    save_tree(root, f"data/tree_n{n}_r{r}.json")
+    print(f"Saved tree in {perf_counter() - start_save:.2f} s")
+
     print(f"Found {n_chambers} chambers in {perf_counter() - start:.2f} s")
 
     return root
@@ -549,7 +553,7 @@ def test_load_tree(n: int, r: int):
 
 
 if __name__ == "__main__":
-    main()
-    # test_load_tree(2, 3)
+    # main()
+    test_load_tree(5, 2)
 
     # cProfile.run("main()", sort="cumtime")

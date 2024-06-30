@@ -8,11 +8,13 @@ try:
     from src.tree import compute_tree
     from src.graphs import montecarlo_graph
     from src.morphs import morph_info
+    from src.utils import count_planes
 except:
     from montecarlo import min_bound_chambers
     from tree import compute_tree
     from graphs import montecarlo_graph
     from morphs import morph_info
+    from utils import count_planes
 
 
 def main():
@@ -115,6 +117,22 @@ def main():
         help="Number of workers",
     )
 
+    # Subparser for count_planes
+    parser_count_planes = subparsers.add_parser(
+        "count_planes",
+        help="Count the number of intersecting planes",
+    )
+    parser_count_planes.add_argument(
+        "-n",
+        type=int,
+        help="Number of points",
+    )
+    parser_count_planes.add_argument(
+        "-r",
+        type=int,
+        help="Rank",
+    )
+
     args = parser.parse_args()
 
     if args.subparser_name == "min_bound_chambers":
@@ -125,6 +143,8 @@ def main():
         montecarlo_graph(args.n, args.r, args.n_alphas)
     elif args.subparser_name == "morph_info":
         morph_info(args.n, args.r, args.num_workers > 1, args.num_workers)
+    elif args.subparser_name == "count_planes":
+        count_planes(args.n, args.r, verbose=True)
     else:
         parser.print_help()
         sys.exit(1)

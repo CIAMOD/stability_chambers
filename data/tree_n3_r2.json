@@ -1,0 +1,62 @@
+{
+    "n_leaves": 5,
+    "n_nodes": 9,
+    "max_depth": 4,
+    "avg_depth": 2.22,
+    "tree": [
+        {
+            "depth": 0,
+            "cut_hyperplane": "([1, -1, -1], 0)",
+            "parent_idx": null,
+            "centroid": "[0.5, 0.5, 0.5]"
+        },
+        {
+            "depth": 1,
+            "cut_hyperplane": null,
+            "parent_idx": 0,
+            "centroid": "[0.75, 0.25, 0.25]"
+        },
+        {
+            "depth": 1,
+            "cut_hyperplane": "([1, 1, -1], 0)",
+            "parent_idx": 0,
+            "centroid": "[0.42857142857142855, 0.5714285714285714, 0.5714285714285714]"
+        },
+        {
+            "depth": 2,
+            "cut_hyperplane": "([1, 1, 1], 2)",
+            "parent_idx": 2,
+            "centroid": "[0.5, 0.6666666666666666, 0.5]"
+        },
+        {
+            "depth": 3,
+            "cut_hyperplane": null,
+            "parent_idx": 3,
+            "centroid": "[0.75, 0.75, 0.75]"
+        },
+        {
+            "depth": 3,
+            "cut_hyperplane": "([1, -1, 1], 0)",
+            "parent_idx": 3,
+            "centroid": "[0.4, 0.6, 0.4]"
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": null,
+            "parent_idx": 5,
+            "centroid": "[0.5, 0.5, 0.5]"
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": null,
+            "parent_idx": 5,
+            "centroid": "[0.25, 0.75, 0.25]"
+        },
+        {
+            "depth": 2,
+            "cut_hyperplane": null,
+            "parent_idx": 2,
+            "centroid": "[0.25, 0.25, 0.75]"
+        }
+    ]
+}

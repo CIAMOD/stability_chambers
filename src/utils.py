@@ -1,3 +1,4 @@
+from time import perf_counter
 import numpy as np
 import itertools
 import math
@@ -468,17 +469,50 @@ def get_planes(n: int, r: int, d: int, use_epsilons=False):
     return planes
 
 
+# utils
+def count_planes(n: int, r: int, verbose=False):
+    """
+    Count all planes that intersect with the simplex.
+
+    Returns:
+    --------
+    planes : list
+        List of all directing vectors and its possible intercepts.
+    """
+    if verbose:
+        print(f"Counting planes for n={n}, r={r}")
+
+    start = perf_counter()
+
+    n_planes = 0
+    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+        for n_ in generate_admissible_matrices_fixed_r_prime(
+            n, r, r_prime, True  # Remove even symetry
+        ):
+            n_ = n_[:, 1:]
+            lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+            first_k = r * (int)(lower / r) if lower <= 0 else r * (lower // r + 1)
+            n_planes += 0 if first_k > upper else (upper - first_k) // r + 1
+
+    if verbose:
+        print(f"Founds {n_planes} planes in {perf_counter() - start:.2f} seconds")
+
+    return n_planes
+
+
 if __name__ == "__main__":
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
-    n, r, d = 7, 5, 0
-    planes = get_planes(n, r, d, use_epsilons=True)
-    print(len(planes))
+    # n, r, d = 7, 5, 0
+    # planes = get_planes(n, r, d, use_epsilons=True)
+    # print(len(planes))
     # for plane in planes:
     #     print(plane)
 
-    # for r in range(10, 14):
-    #     print(f"r={r}")
-    #     planes = get_planes(1, r, 0, use_epsilons=False)
-    #     print(len(planes))
+    n = 1
+    for r in range(2, 14):
+        n_planes = count_planes(n, r, verbose=False)
+        low_bound = n_planes + 1
+        upper_bound = (n_planes**2 + 3 * n_planes + 2) / 2
+        print(f"n={n}, r={r}, n_planes={n_planes}")

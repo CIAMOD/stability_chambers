@@ -118,7 +118,7 @@
 <td>21</td>
 <td>65</td>
 <td>129</td>
-<td>241</td>
+<td>307</td>
 </tr>
 <tr>
 <th>n=2</th>
@@ -129,7 +129,7 @@
 <td>799</td>
 <td>3927</td>
 <td>15049</td>
-<td></td>
+<td>65403</td>
 </tr>
 <tr>
 <th>n=3</th>
@@ -149,7 +149,7 @@
 <td>2540</td>
 <td>39875</td>
 <td>515229</td>
-<td></td>
+<td>8200787</td>
 <td></td>
 <td></td>
 </tr>
@@ -160,7 +160,7 @@
 <td>17840</td>
 <td>491875</td>
 <td></td>
-<td></td>
+<td>345458281</td>
 <td></td>
 <td></td>
 </tr>
@@ -180,7 +180,7 @@
 <td>192</td>
 <td>9477</td>
 <td>828416</td>
-<td></td>
+<td>68421875</td>
 <td></td>
 <td></td>
 <td></td>
@@ -191,7 +191,7 @@
 <td>448</td>
 <td>32805</td>
 <td></td>
-<td></td>
+<td>782421875</td>
 <td></td>
 <td></td>
 <td></td>
@@ -229,7 +229,7 @@
 <td style="background-color:lightyellow">2</td>
 <td style="background-color:lightyellow">12</td>
 <td style="background-color:lightyellow">640</td>
-<td title=">4400033">>4400033</td>
+<td title=">4400033">4748330</td>
 <td></td>
 <td></td>
 <td></td>
@@ -320,7 +320,7 @@
 <td>1</td>
 <td>2</td>
 <td>44</td>
-<td></td>
+<td>237818</td>
 <td></td>
 <td></td>
 <td></td>
@@ -341,7 +341,7 @@
 <tr>
 <th>n=4</th>
 <td>3</td>
-<td></td>
+<td>4782</td>
 <td></td>
 <td></td>
 <td></td>
@@ -363,6 +363,16 @@
 <tr>
 <th>n=6</th>
 <td>28</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<th>n=7</th>
+<td></td>
 <td></td>
 <td></td>
 <td></td>
