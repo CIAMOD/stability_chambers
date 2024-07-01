@@ -94,9 +94,11 @@ def morph_info(n: int, r: int, use_mp: bool, num_workers: int) -> dict:
 
     graph_info = get_morphs(root, chamber_nodes, n, r)
 
+    start_save = perf_counter()
     filename = f"morph_info_n{n}_r{r}.json"
     with open("data/" + filename, "w") as f:
         json.dump(graph_info, f, indent=4)
+    print(f"Saved morph info in {perf_counter() - start_save:.2f} s")
 
     print(
         f"Found {graph_info['n_connected_components']} connected components in {perf_counter() - start_time:.2f} s"
