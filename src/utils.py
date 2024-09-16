@@ -484,6 +484,7 @@ def count_planes(n: int, r: int, verbose=False):
 
     start = perf_counter()
 
+    U_k, L_k = [0] * r, [0] * r
     n_planes = 0
     for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
         for n_ in generate_admissible_matrices_fixed_r_prime(
@@ -493,9 +494,13 @@ def count_planes(n: int, r: int, verbose=False):
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
             first_k = r * (int)(lower / r) if lower <= 0 else r * (lower // r + 1)
             n_planes += 0 if first_k > upper else (upper - first_k) // r + 1
+            L_k[lower % r] += 1
+            U_k[upper % r] += 1
 
     if verbose:
-        print(f"Founds {n_planes} planes in {perf_counter() - start:.2f} seconds")
+        print(f"Found {n_planes} planes in {perf_counter() - start:.2f} seconds")
+        print(f"L_k:", L_k)
+        print(f"U_k:", U_k)
 
     return n_planes
 
@@ -511,8 +516,8 @@ if __name__ == "__main__":
     #     print(plane)
 
     n = 1
-    for r in range(2, 14):
-        n_planes = count_planes(n, r, verbose=False)
-        low_bound = n_planes + 1
-        upper_bound = (n_planes**2 + 3 * n_planes + 2) / 2
-        print(f"n={n}, r={r}, n_planes={n_planes}")
+    for r in range(2, 17):
+        n_planes = count_planes(n, r, verbose=True)
+        # print(f"n={n}, r={r}, n_planes={n_planes}")
+
+    n_planes = count_planes(n, 25, verbose=True)

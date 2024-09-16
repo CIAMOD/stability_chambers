@@ -554,6 +554,11 @@ def test_load_tree(n: int, r: int):
 
 if __name__ == "__main__":
     # main()
-    test_load_tree(5, 2)
+    # test_load_tree(5, 2)
 
     # cProfile.run("main()", sort="cumtime")
+
+    nrs = [(2, 7), (2, 4), (2, 3), (2, 2), (2, 2), (2, 2)]
+    for n, rs in enumerate(nrs, start=1):
+        for r in range(rs[0], rs[1] + 1):
+            compute_tree(n, r, use_mp=False)
