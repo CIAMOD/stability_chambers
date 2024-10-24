@@ -1,7 +1,10 @@
+import os
 from time import perf_counter
 import numpy as np
 import itertools
 import math
+
+import pandas as pd
 
 INT_DTYPE = np.int16
 INT_BYTES = INT_DTYPE().itemsize
@@ -416,7 +419,20 @@ def unhash_alpha_matrix(alpha_hash: bytes, n: int, r: int):
 # utils
 def get_plane_intercept_bounds(v: np.ndarray):
     """
-    Bounds for intersecting with the simplex.
+    Bounds for intersecting with the simplex. Closed interval [l(n_), u(n_)].
+    For each row, get the interval of possible intercepts with the simplex, then add them all up.
+
+    0<e_1<e_2<...<e_r<1
+
+    the plane coefficients are either r' (positive) or r' - r (negative)
+
+    thus, the minimum value they will reach will happen when negative coefficients are at the end.
+    There can be a few positive if there are more negatives after that. Thats why we do a cum sum from the end,
+    and then we get the minimum value. Same for the maximum value. We add a column of zeros since the minimum value
+    can be 0 and tha maximum is also 0 at least.
+
+    This gets the tightest bounds for one row. Then we add all the rows up to get the bounds for the whole plane.
+
     """
     # Reverse v in dim 1
     v = v[:, ::-1]
@@ -499,25 +515,185 @@ def count_planes(n: int, r: int, verbose=False):
 
     if verbose:
         print(f"Found {n_planes} planes in {perf_counter() - start:.2f} seconds")
-        print(f"L_k:", L_k)
-        print(f"U_k:", U_k)
+        print(f"L_k:", L_k, "(Sum:", sum(L_k), ")")
+        print(f"U_k:", U_k, "(Sum:", sum(U_k), ")")
+        print(f"Total number of n_:", calculate_S(n, r))
 
     return n_planes
+
+
+# utils
+def check_shifted_list(list1, list2):
+    if len(list1) != len(list2):
+        return -1
+    for i in range(len(list1)):
+        if list1 == list2:
+            return i
+        list2 = list2[1:] + [list2[0]]
+    return -1
+
+
+def count_bounds_mod_r_n1(max_r: int, verbose=False):
+    """
+    Count all planes that intersect with the simplex.
+
+    Returns:
+    --------
+    planes : list
+        List of all directing vectors and its possible intercepts.
+    """
+    n = 1
+    last_r = 1
+    # Check if file exists
+    if f"bounds_mod_r_n1.csv" in os.listdir("data"):
+        data = pd.read_csv(
+            f"data/bounds_mod_r_n1.csv", quotechar='"', skipinitialspace=True
+        )
+        if data["r"].max() >= max_r:
+            print("Data already computed!")
+            return
+        else:
+            last_r = data["r"].max()
+    else:
+        # Create a new file in data folder
+        with open(f"data/bounds_mod_r_n1.csv", "w") as file:
+            file.write("r, L_k, U_k, S/r, S\n")
+
+    for r in range(last_r + 1, max_r + 1):
+        if verbose:
+            print(f"Counting bounds for n={n}, r={r}")
+
+        U_k, L_k = [0] * r, [0] * r
+        for r_prime in range(1, r):
+            for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
+                n_ = n_[:, 1:]
+                lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+                L_k[lower % r] += 1
+                U_k[upper % r] += 1
+
+        S = calculate_S(n, r)
+
+        with open(f"data/bounds_mod_r_n1.csv", "a") as file:
+            file.write(f"""{r}, "{L_k}", "{U_k}", {S//r}, {S}\n""")
+
+        if verbose:
+            print(f"L_k:", L_k)
+            print(f"U_k:", U_k)
+            print(f"S/r:", S // r)
+            print(f"S:", S)
+
+
+def count_bounds_mod_r_n1_rp(max_r: int, verbose=False):
+    """ """
+    n = 1
+    last_r = 1
+    # Check if file exists
+    if f"bounds_mod_r_n1_rp.txt" in os.listdir("data"):
+        lines = open(f"data/bounds_mod_r_n1_rp.txt", "r").readlines()
+        last_line = lines.pop()
+        while "r=" not in last_line:
+            last_line = lines.pop()
+        last_r = int(last_line.split(",")[0].split("=")[1])
+        last_rp = int(last_line.split(",")[1].split("=")[1])
+        assert last_rp == last_r - 1, "Last r' is not last r - 1! File is corrupted!"
+        if last_r >= max_r:
+            print("Data already computed!")
+            return
+    else:
+        # Create a new empty file in data folder
+        with open(f"data/bounds_mod_r_n1_rp.txt", "w") as file:
+            file.write("Bounds for n=1\n")
+
+    U_r_rp_k, L_r_rp_k = {}, {}
+    for r in range(last_r + 1, max_r + 1):
+        if verbose:
+            print(f"Counting bounds for n={n}, r={r}")
+
+        U_r_rp_k[r], L_r_rp_k[r] = {}, {}
+        for r_prime in range(1, r):
+            U_r_rp_k[r][r_prime], L_r_rp_k[r][r_prime] = [0] * r, [0] * r
+            for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
+                n_ = n_[:, 1:]
+                lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+                lower, upper = lower - 1, upper + 1  # Open interval
+                L_r_rp_k[r][r_prime][lower % r] += 1
+                U_r_rp_k[r][r_prime][upper % r] += 1
+
+            # Assert my calculations
+            for k in range(r):
+                gcd_r_rp = math.gcd(r_prime, r)
+                r_choose_rp = math.comb(r, r_prime)
+                if gcd_r_rp == 1:
+                    assert L_r_rp_k[r][r_prime][k] == r_choose_rp / r
+                    assert U_r_rp_k[r][r_prime][k] == r_choose_rp / r
+                else:
+                    assert L_r_rp_k[r][r_prime][k] == (
+                        r_choose_rp / r * gcd_r_rp if k % gcd_r_rp == 0 else 0
+                    )
+                    assert U_r_rp_k[r][r_prime][k] == (
+                        r_choose_rp / r * gcd_r_rp if k % gcd_r_rp == 0 else 0
+                    )
+
+        with open(f"data/bounds_mod_r_n1_rp.txt", "a") as file:
+            for r_prime in range(1, r):
+                file.write(f"r={r}, r_prime={r_prime}\n")
+                file.write(f"L_k: {L_r_rp_k[r][r_prime]}\n")
+                file.write(f"U_k: {U_r_rp_k[r][r_prime]}\n")
+                file.write(
+                    f"Shifts: {check_shifted_list(L_r_rp_k[r][r_prime], U_r_rp_k[r][r_prime])}\n"
+                )
+
+        if verbose:
+            for r_prime in range(1, r):
+                print(f"r={r}, r_prime={r_prime}")
+                print(f"L_k:", L_r_rp_k[r][r_prime])
+                print(f"U_k:", U_r_rp_k[r][r_prime])
+                print(
+                    f"Shifts: {check_shifted_list(L_r_rp_k[r][r_prime], U_r_rp_k[r][r_prime])}"
+                )
+
+
+def count_ranges_n1(max_r: int, verbose=False):
+    """ """
+    n = 1
+
+    for r in range(2, max_r + 1):
+        if verbose:
+            print(f"Counting ranges for n={n}, r={r}")
+
+        R_rp = [0] * (r - 1)
+        for r_prime in range(1, r):
+            R = 0
+            for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
+                n_ = n_[:, 1:]
+                lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+                lower, upper = lower - 1, upper + 1  # Open interval
+                R += upper - lower
+            gcd_r_rp = math.gcd(r_prime, r)
+            # r_choose_rp = math.comb(r + r_prime - 1, r_prime)
+            r_choose_rp = math.comb(r + r_prime - 1, r_prime)
+            r_choose_gcd = math.comb(r, gcd_r_rp)
+            gcd_r_R = math.gcd(R, r)
+            R_rp[r_prime - 1] = R / r
+
+        with open(f"data/bounds_mod_r_n1.csv", "a") as file:
+            file.write(f"r={r}, R_rp={R_rp}\n")
+
+        if verbose:
+            print(f"R_rp={R_rp}")
 
 
 if __name__ == "__main__":
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
-    # n, r, d = 7, 5, 0
+    # n, r, d = 3, 3, 0
     # planes = get_planes(n, r, d, use_epsilons=True)
     # print(len(planes))
     # for plane in planes:
     #     print(plane)
 
-    n = 1
-    for r in range(2, 17):
-        n_planes = count_planes(n, r, verbose=True)
-        # print(f"n={n}, r={r}, n_planes={n_planes}")
+    # count_bounds_mod_r_n1_rp(25, verbose=True)
+    count_ranges_n1(25, verbose=True)
 
-    n_planes = count_planes(n, 25, verbose=True)
+    # n_planes = count_planes(n, 25, verbose=True)

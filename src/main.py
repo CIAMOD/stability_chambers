@@ -8,13 +8,13 @@ try:
     from src.tree import compute_tree
     from src.graphs import montecarlo_graph
     from src.morphs import morph_info
-    from src.utils import count_planes
+    from src.utils import count_planes, count_bounds_mod_r_n1
 except:
     from montecarlo import min_bound_chambers
     from tree import compute_tree
     from graphs import montecarlo_graph
     from morphs import morph_info
-    from utils import count_planes
+    from utils import count_planes, count_bounds_mod_r_n1
 
 
 def main():
@@ -133,6 +133,17 @@ def main():
         help="Rank",
     )
 
+    # Subparser for count_bounds_mod_r_n1
+    parser_count_bounds_mod_r_n1 = subparsers.add_parser(
+        "count_bounds",
+        help="Count the number of bounds modulo r-1",
+    )
+    parser_count_bounds_mod_r_n1.add_argument(
+        "-r",
+        type=int,
+        help="Max rank",
+    )
+
     args = parser.parse_args()
 
     if args.subparser_name == "min_bound_chambers":
@@ -145,6 +156,8 @@ def main():
         morph_info(args.n, args.r, args.num_workers > 1, args.num_workers)
     elif args.subparser_name == "count_planes":
         count_planes(args.n, args.r, verbose=True)
+    elif args.subparser_name == "count_bounds":
+        count_bounds_mod_r_n1(args.r, verbose=True)
     else:
         parser.print_help()
         sys.exit(1)
