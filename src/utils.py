@@ -36,6 +36,43 @@ def calculate_S(n, r, add_trivial_cases=False):
     return int(S)
 
 
+# dataset
+def get_r_prime(n: int, r: int, k: int):
+    """
+    Get the r' of the kth admissible matrix of shape (n, r).
+    """
+    S = 0
+    r_choose_rp_pow_n = 1
+
+    for r_prime in range(1, r):
+        r_choose_rp_pow_n *= (r - r_prime + 1) ** n
+        r_choose_rp_pow_n /= r_prime**n
+        S += r_choose_rp_pow_n
+        if S > k:
+            return r_prime
+
+    return -1
+
+
+# dataset
+def check_valid_alpha(alpha: np.ndarray):
+    """
+    Check if the alpha matrix is valid.
+    """
+    if len(alpha.shape) != 2:
+        return False
+
+    # All alphas must be sorted
+    if not np.all(np.diff(alpha, axis=1) > 0):
+        return False
+
+    # All alphas must be contained in [a, a+1)
+    if not np.all(np.diff(alpha, axis=1) < 1):
+        return False
+
+    return True
+
+
 # utils
 def generate_random_alpha_matrices(n_alphas: int, n: int, r: int, make_epsilons=True):
     """
@@ -128,8 +165,7 @@ def generate_admissible_matrices_fixed_r_prime(
     Returns
     -------
     N_rp : Iterator[np.ndarray]
-        All (r choose r')^n admissible matrices of shape (n, r) for a fixed
-        r'.
+        All (r choose r')^n admissible matrices of shape (n, r) for a fixed r'.
     """
 
     # Generate all r choose r' combinations
@@ -341,7 +377,7 @@ def calculate_M_vector(alphas: np.ndarray, d: int, max_N_chunk_size: int = None)
 
     Parameters
     ----------
-    alpha : np.ndarray
+    alphas : np.ndarray
         Weight system tensor of shape (n_alphas, n, r)
     d : int
         Degree of the bundle
@@ -687,13 +723,13 @@ if __name__ == "__main__":
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
-    # n, r, d = 3, 3, 0
-    # planes = get_planes(n, r, d, use_epsilons=True)
-    # print(len(planes))
-    # for plane in planes:
-    #     print(plane)
+    n, r, d = 2, 2, 0
+    planes = get_planes(n, r, d, use_epsilons=True)
+    print(len(planes))
+    for plane in planes:
+        print(plane)
 
     # count_bounds_mod_r_n1_rp(25, verbose=True)
-    count_ranges_n1(25, verbose=True)
+    # count_ranges_n1(25, verbose=True)
 
     # n_planes = count_planes(n, 25, verbose=True)
