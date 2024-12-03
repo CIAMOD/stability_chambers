@@ -1,4 +1,6 @@
+import json
 import math
+import os
 import matplotlib.pyplot as plt
 from utils import (
     get_plane_intercept_bounds,
@@ -19,7 +21,9 @@ def is_valid_admissible_matrix(n_: np.ndarray, r: int, r_prime: int, d: int) -> 
     return len(ks) > 0
 
 
-def get_M_hat_vector(r: int, alpha: np.ndarray, d: int) -> list:
+def get_M_hat_vector(
+    r: int, alpha: np.ndarray, d: int, keep_redundant: bool = True
+) -> list:
     """
     Generate the M vector for a given alpha matrix and degree d.
 
@@ -42,7 +46,7 @@ def get_M_hat_vector(r: int, alpha: np.ndarray, d: int) -> list:
     M = []
     for r_prime in range(r // 2 + 1):
         for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, True):
-            if not is_valid_admissible_matrix(n_, r, r_prime, d):
+            if not keep_redundant and not is_valid_admissible_matrix(n_, r, r_prime, d):
                 continue
             num = r_prime * d + r_prime * np.sum(alpha) - r * np.sum(n_ * alpha)
             M.append(int(math.floor(num / r)))
@@ -74,10 +78,11 @@ def bomb_chambers(n: int, r: int, d: int, n_alphas: int, make_epsilons=True):
     """
     # Generate the random alpha matrices
     alphas = generate_random_alpha_matrices(n_alphas, n, r, make_epsilons)
+
     # Calculate the hashes of the M vectors
     M_hashes = []
     for alpha in alphas:
-        M = get_M_hat_vector(r, alpha, d)
+        M = get_M_hat_vector(r, alpha, d, keep_redundant=True)
         M_hashes.append(str(M))
 
     # Create the dictionary
@@ -121,8 +126,8 @@ def plot_bombed_chambers_n2_r2(n_alphas=1000):
             ax.scatter(
                 epsilons[:, 0], epsilons[:, 1], label=r"$\hat{M}$" + f"={M_hash}"
             )
-            ax.set_xlabel(r"$\epsilon_1$")
-            ax.set_ylabel(r"$\epsilon_2$")
+            ax.set_xlabel(r"$\epsilon_1=\alpha_{12}-\alpha_{11}$")
+            ax.set_ylabel(r"$\epsilon_2=\alpha_{22}-\alpha_{21}$")
 
         ax.set_title(f"{len(bomb_chamber_dict)} chambers with d={d}")
         ax.legend(loc="upper left")
@@ -133,16 +138,17 @@ def plot_bombed_chambers_n2_r2(n_alphas=1000):
     return fig, axes
 
 
-def plot_bombed_chamberplot_bombed_chambers_n1_r3s_n2_r2(n_alphas=1000):
+def plot_bombed_chambers_n1_r3(n_alphas=1000):
     """
     Plot all points in each chamber with a different color.
     """
     n, r = 1, 3
 
     fig, axes = plt.subplots(1, r, figsize=(12, 4))
+    fig.subplots_adjust(wspace=0.2)  # Increase separation between subplots
 
     # Figure title are the parameters
-    fig.suptitle(f"Chambers for n={n}, r={r}")
+    # fig.suptitle(f"Chambers for n={n}, r={r}")
 
     # For every degree d
     for d in range(r):
@@ -161,16 +167,23 @@ def plot_bombed_chamberplot_bombed_chambers_n1_r3s_n2_r2(n_alphas=1000):
 
             # Plot the chamber
             ax.scatter(
-                epsilons[:, 0], epsilons[:, 1], label=r"$\hat{M}$" + f"={M_hash}"
+                epsilons[:, 0],
+                epsilons[:, 1],
+                label=r"$\overline{M}$" + f"={M_hash}",
+                # Change \overline to \hat if M is not reduced
             )
-            ax.set_xlabel(r"$\epsilon_1$")
-            ax.set_ylabel(r"$\epsilon_2$")
+            ax.set_xlabel(r"$\epsilon_1=\alpha_{12}-\alpha_{11}$", labelpad=1)
+            ax.set_ylabel(r"$\epsilon_2=\alpha_{22}-\alpha_{21}$", labelpad=2)
 
         ax.set_title(f"{len(bomb_chamber_dict)} chambers with d={d}")
-        ax.legend(loc="upper left")
+        ax.legend(loc="lower right")
         ax.set_aspect("equal")
 
-    fig.savefig(f"./images/chambers_n1_r3.png", bbox_inches="tight")
+    fig.savefig(
+        f"./images/chambers_n1_r3_transparent.svg",
+        bbox_inches="tight",
+        transparent=True,
+    )
 
     return fig, axes
 
@@ -277,8 +290,42 @@ def plot_bombed_chambers_n1_r4(n_alphas=1000):
     return fig
 
 
+def isomorphisms_per_automorphisims():
+    """
+    Create a table where x axis is a certain number of (n, r) pairs
+    and y axis is the number of automorphisms and values are the number of isomorphisms.
+    """
+
+    # nr_pairs = [(1, 2), (2, 2), (3, 2), (1, 3), (2, 3), (3, 3)]
+
+    # Read data/morph_info_n{n}_r{r}.json
+    # for n, r in nr_pairs:
+    #     filename = f"data/morph_info_n{n}_r{r}.json"
+
+    # Iterate all files with morph info
+    for filename in os.listdir("data"):
+        if not filename.startswith("morph_info"):
+            continue
+        n, r = int(filename[12]), int(filename[15])
+        isomorphisms = {}
+        with open(f"data/{filename}", "r") as f:
+            graph_info = json.load(f)
+            for cc in graph_info["connected_components"]:
+                if cc["n_automorphisms"] not in isomorphisms:
+                    isomorphisms[cc["n_automorphisms"]] = 0
+                isomorphisms[cc["n_automorphisms"]] += 1
+
+        print(f"n={n}, r={r}")
+        # print(isomorphisms) print dict with keys sorted
+        print(
+            "{" + ", ".join(f"{k}: {v}" for k, v in sorted(isomorphisms.items())) + "}"
+        )
+
+
 if __name__ == "__main__":
-    plot_bombed_chambers_n2_r2()
-    plot_bombed_chambers_n3_r2()
-    plot_bombed_chamberplot_bombed_chambers_n1_r3s_n2_r2()
-    plot_bombed_chambers_n1_r4()
+    # plot_bombed_chambers_n2_r2()
+    # plot_bombed_chambers_n3_r2()
+    # plot_bombed_chambers_n1_r3(n_alphas=2000)
+    # plot_bombed_chambers_n1_r4()
+
+    isomorphisms_per_automorphisims()

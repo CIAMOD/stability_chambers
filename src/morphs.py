@@ -8,13 +8,13 @@ import cProfile
 try:
     from src.tree import TreeNode, compute_tree, load_tree
     from src.transformations import (
-        generate_d0_invariant_transformations,
+        generate_all_d0_transformations,
         basic_transformation,
     )
 except ImportError:
     from tree import TreeNode, compute_tree, load_tree
     from transformations import (
-        generate_d0_invariant_transformations,
+        generate_all_d0_transformations,
         basic_transformation,
     )
 
@@ -36,7 +36,7 @@ def get_chambers_nodes(root: TreeNode) -> list[TreeNode]:
 
 def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) -> dict:
     """
-    Get conected components, automorphisms and other information.
+    Get conected components (isomorphisims), automorphisms and other information.
     """
     graph_info = {
         "n": n,
@@ -59,7 +59,7 @@ def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) ->
             }
             alpha_rep = node.alpha_representative(n, r)[None, :, :]
             neighbors: set[TreeNode] = set()
-            for bt in generate_d0_invariant_transformations(n, r):
+            for bt in generate_all_d0_transformations(n, r):
                 new_alpha, new_d = basic_transformation(alpha_rep, 0, *bt)
                 new_alpha[0] -= new_alpha[0, :, 0][:, None]
                 assert new_d == 0

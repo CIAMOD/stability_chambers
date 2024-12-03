@@ -687,13 +687,15 @@ if __name__ == "__main__":
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
-    # n, r, d = 3, 3, 0
+    # n, r, d = 1, 4, 0
     # planes = get_planes(n, r, d, use_epsilons=True)
     # print(len(planes))
     # for plane in planes:
     #     print(plane)
 
+    count_planes(1, 11, verbose=True)
+
     # count_bounds_mod_r_n1_rp(25, verbose=True)
-    count_ranges_n1(25, verbose=True)
+    # count_ranges_n1(25, verbose=True)
 
     # n_planes = count_planes(n, 25, verbose=True)

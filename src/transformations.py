@@ -132,11 +132,13 @@ def generate_all_transformations(
                 yield sigma, s, H
 
 
-def generate_d0_invariant_transformations(
+def generate_all_d0_transformations(
     n: int, r: int
 ) -> Generator[tuple[int], int, tuple[int]]:
     """
-    Generator that yields all possible basic transformations.
+    Generator that yields all possible basic transformations that can lead to an automorphism.
+    they must not change degree -> Hecke is restricted to sum(H) % r == 0
+
     A basic transformation is a tuple of the form (sigma, s, H) where:
     - sigma is a list of integers representing a permutation of the alphas
     - s is -1 if dualization is applied, 1 otherwise
