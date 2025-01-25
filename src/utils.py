@@ -502,22 +502,41 @@ def count_planes(n: int, r: int, verbose=False):
 
     U_k, L_k = [0] * r, [0] * r
     n_planes = 0
+    tsl, tsu = 0, 0
+    u_dict = {}
     for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+        print(f"r_prime={r_prime}")
+        sl = 0
+        su = 0
         for n_ in generate_admissible_matrices_fixed_r_prime(
-            n, r, r_prime, True  # Remove even symetry
+            n, r, r_prime, False  # Remove even symetry
         ):
             n_ = n_[:, 1:]
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-            first_k = r * (int)(lower / r) if lower <= 0 else r * (lower // r + 1)
-            n_planes += 0 if first_k > upper else (upper - first_k) // r + 1
+            # print(f"lower = {lower-1}\tupper = {upper+1}\ts = {upper-lower}")
+            u_dict[upper + 1] = u_dict.get(upper + 1, 0) + 1
+            # first_k = r * (int)(lower / r) if lower <= 0 else r * (lower // r + 1)
+            first_k = r * ((lower - 1) // r + 1)  # First multiple of r >= lower
+            # n_planes += 0 if first_k > upper else (upper - first_k) // r + 1
+            n_planes += max(0, (upper - first_k) // r + 1)  # multiples of r in interval
             L_k[lower % r] += 1
             U_k[upper % r] += 1
+            sl += lower - 1
+            su += upper + 1
+        tsl += sl
+        tsu += su
+        # print(f"sl = {sl}\tsu = {su}\tss = {su-sl}")
+    print(f"U_dict: {sorted(u_dict.items())}")
 
-    if verbose:
-        print(f"Found {n_planes} planes in {perf_counter() - start:.2f} seconds")
-        print(f"L_k:", L_k, "(Sum:", sum(L_k), ")")
-        print(f"U_k:", U_k, "(Sum:", sum(U_k), ")")
-        print(f"Total number of n_:", calculate_S(n, r))
+    print(f"tsl = {tsl}\ttsu = {tsu}\tts = {tsu-tsl}")
+
+    # Latex: \sum_{n_} max(0, \frac{upper - r * ceil(\frac{lower}{r})}{r} + 1)
+
+    # if verbose:
+    # print(f"Found {n_planes} planes in {perf_counter() - start:.2f} seconds")
+    # print(f"L_k:", L_k, "(Sum:", sum(L_k), ")")
+    # print(f"U_k:", U_k, "(Sum:", sum(U_k), ")")
+    # print(f"Total number of n_:", calculate_S(n, r))
 
     return n_planes
 
@@ -671,10 +690,12 @@ def count_ranges_n1(max_r: int, verbose=False):
                 R += upper - lower
             gcd_r_rp = math.gcd(r_prime, r)
             # r_choose_rp = math.comb(r + r_prime - 1, r_prime)
-            r_choose_rp = math.comb(r + r_prime - 1, r_prime)
+            r_choose_rp = math.comb(r, r_prime)
             r_choose_gcd = math.comb(r, gcd_r_rp)
             gcd_r_R = math.gcd(R, r)
-            R_rp[r_prime - 1] = R / r
+            # R_rp[r_prime - 1] = R / r_choose_rp * (r - 1) * (r - 2)
+            # R_rp[r_prime - 1] = R / (r * (r - 1))
+            R_rp[r_prime - 1] = R / (r * (r - r_prime))
 
         with open(f"data/bounds_mod_r_n1.csv", "a") as file:
             file.write(f"r={r}, R_rp={R_rp}\n")
@@ -693,9 +714,10 @@ if __name__ == "__main__":
     # for plane in planes:
     #     print(plane)
 
-    count_planes(1, 11, verbose=True)
+    for r in range(2, 12):
+        print(count_planes(n=1, r=r, verbose=True))
 
     # count_bounds_mod_r_n1_rp(25, verbose=True)
-    # count_ranges_n1(25, verbose=True)
+    # count_ranges_n1(10, verbose=True)
 
     # n_planes = count_planes(n, 25, verbose=True)
