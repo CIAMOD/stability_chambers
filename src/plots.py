@@ -4,7 +4,7 @@ import os
 import matplotlib.pyplot as plt
 from utils import (
     get_plane_intercept_bounds,
-    generate_random_alpha_matrices,
+    get_random_alpha_matrices,
     generate_admissible_matrices_fixed_r_prime,
 )
 import numpy as np
@@ -77,7 +77,7 @@ def bomb_chambers(n: int, r: int, d: int, n_alphas: int, make_epsilons=True):
         belonging to each hash as values.
     """
     # Generate the random alpha matrices
-    alphas = generate_random_alpha_matrices(n_alphas, n, r, make_epsilons)
+    alphas = get_random_alpha_matrices(n_alphas, n, r, make_epsilons)
 
     # Calculate the hashes of the M vectors
     M_hashes = []

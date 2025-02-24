@@ -1,7 +1,6 @@
 import numpy as np
 import itertools
 from typing import Generator
-import numba as nb
 
 
 def pullback(alphas: np.ndarray, d: np.array, sigma: list[int] | tuple[int]):
@@ -153,42 +152,25 @@ def generate_all_d0_transformations(
                 yield sigma, s, H
 
 
-@nb.njit
-def shift_rows(alpha: np.ndarray, H: list[int]):
+def get_transformation_type_id(t: tuple[int]) -> str:
     """
-    Eficient hecke with a single alpha matrix.
+    Get the type of the transformation:
+    - 0: Identity
+    - 1: Pullback
+    - 2: Hecke
+    - 3: Pullback + Hecke
+    - 4: Dualization
+    - 5: Pullback + Dualization
+    - 6: Hecke + Dualization
+    - 7: Pullback + Hecke + Dualization
     """
-    alpha = alpha.copy()
-    for i, h in enumerate(H):
-        alpha[i] = np.roll(alpha[i], -h)
-    return alpha
+    sigma, s, H = t
 
+    pullback_ = 1 if any(h != i for i, h in enumerate(sigma)) else 0
+    hecke_ = 2 if any(h != 0 for h in H) else 0
+    dualization_ = 4 if s == -1 else 0
 
-def pullback2(alpha: np.ndarray, sigma: list[int] | tuple[int]):
-    return alpha[sigma, :]
-
-
-def hecke2(alpha: np.ndarray, H: list[int] | tuple[int]):
-    alpha = shift_rows(alpha, H)
-    alpha = alpha - alpha[:, 0:1]
-    alpha[alpha < 0] += 1
-    return alpha
-
-
-def dualization2(alpha: np.ndarray):
-    return 1 - np.flip(alpha, axis=0)
-
-
-def basic_transformation2(
-    alpha: np.ndarray,
-    sigma: list[int] | tuple[int],
-    s: int,
-    H: list[int] | tuple[int],
-) -> np.ndarray:
-    alpha = pullback2(alpha, sigma)
-    alpha = hecke2(alpha, H)
-    alpha = dualization2(alpha) if s == -1 else alpha
-    return alpha
+    return pullback_ + hecke_ + dualization_
 
 
 if __name__ == "__main__":

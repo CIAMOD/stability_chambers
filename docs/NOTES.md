@@ -91,3 +91,36 @@ $$\sum_{x} \sum_{i=1}^{r-1} (r' - r n_{xi}) \epsilon_{xi} = kr - r'd = k' \quad 
 
 - los vértices de cada componente deberían tener el mismo número de automorfismos.
 - todos los vertices tienen el mismo numero de automorphisms (y conocociendo los de uno podemos sacar los de todos)
+
+
+### 5. Intercept Upper Bound Formula
+
+#### $r'=1$
+$$S_u = r'\binom{r}{r' + 1}$$
+
+#### $r'=2$
+$$S_u = r' \cdot \binom{r}{r' + 1} + \sum_{s = \left\lfloor \frac{r - r'}{r'} \right\rfloor + 1}^{r - r'} (r - r' - s + 1) \cdot \left(s r' - (r - r')\right)$$
+
+#### $r'=3$
+$$S_u = r' \cdot \binom{r}{r' + 1} + \\
+\sum_{s_1 = \left\lfloor \frac{r - r'}{r'} \right\rfloor + 1}^{r - r'} \sum_{s_2 = \left\lfloor \frac{r - r'}{r'} \right\rfloor + 1}^{r - r' - s_1} (r - r' - s_1 - s_2 + 1) \cdot \left((s_1 + s_2) r' - 2(r - r')\right) + \\$$
+$$\sum_{s_1 = \left\lfloor \frac{r - r'}{r'} \right\rfloor + 1}^{r - r'} \sum_{s_2 = 0}^{\min\left(r - r' - s_1, \left\lfloor \frac{r - r'}{r'} \right\rfloor\right)} (r - r' - s_1 - s_2 + 1) \cdot \left(s_1 r' - (r - r')\right)+$$
+$$\sum_{s_1 = 0}^{\left\lfloor \frac{r - r'}{r'} \right\rfloor} \sum_{s_2 = \left\lfloor \frac{2r - (2 + s_1)r'}{r'} \right\rfloor + 1}^{r - r' - s_1} (r - r' - s_1 - s_2 + 1) \cdot \left((s_1 + s_2) r' - 2(r - r')\right)$$
+
+### 6. Intercept Upper Bound Polynomials
+
+#### $r'=1$
+$$S_u = \frac{r}{2}(r-1)$$
+
+#### $r'=2$
+$$S_u=\begin{cases}
+\frac{r}{8}(3r^2-8r+4) & \text{if } r=2i \\
+\frac{r}{8}(3r^2-8r+5) & \text{if } r=2i+1
+\end{cases}$$
+
+#### $r'=3$
+$$S_u=\begin{cases}
+\frac{r}{108}(17r^3-90r^2+135r-54) & \text{if } r=3i \\
+\frac{r}{108}(17r^3-90r^2+147r-74) & \text{if } r=3i+1 \\
+\frac{r}{108}(17r^3-90r^2+147r-70) & \text{if } r=3i+2
+\end{cases}$$

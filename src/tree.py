@@ -26,6 +26,9 @@ class Polytope:
         return self._vertices
 
     def extreme(self):
+        """
+        Computes the vertices of the polytope.
+        """
         self._vertices = compute_polytope_vertices(self.A, self.b)
 
     def intersect(self, other: "Polytope"):
@@ -124,6 +127,11 @@ class TreeNode:
     def classify(self, alpha: np.array):
         """
         Classify the given point recusively. Assume alpha is contained in the polytope.
+
+        Parameters
+        ----------
+        alpha : np.array
+            The point to classify (flattened alpha matrix).
         """
         if len(self.children) == 0:
             return self
@@ -238,6 +246,39 @@ def cut_polytope_by_hyperplane(
     return intersection, complement, False
 
 
+def cut_polytope_by_hyperplane_fast(
+    polytope: Polytope, hyperplane: tuple[np.array, int]
+) -> tuple[Polytope, Polytope]:
+    """
+    Divide the region by the hyperplane. Return the two child polygons and whether the intersection is empty.
+    """
+    intersection = polytope.add_halfspace(hyperplane)
+    intersection.extreme()
+
+    c_hyperplane = (-hyperplane[0], -hyperplane[1])
+    complement = polytope.add_halfspace(c_hyperplane)
+    complement.extreme()
+
+    return intersection, complement
+
+
+def hyperplane_intersects_polytope(
+    polytope: Polytope, hyperplane: tuple[np.array, int]
+) -> bool:
+    """
+    Check if the hyperplane intersects the polytope.
+    """
+    # Evaluate all vertices of the polytope
+    vertices = np.array(polytope.vertices)
+    v = hyperplane[0]
+    b = hyperplane[1]
+
+    # Check if any vertex is on the opposite side of the hyperplane
+    values = vertices @ v
+    tolerance = 1e-10
+    return np.any(values < b - tolerance) and np.any(values > b + tolerance)
+
+
 def get_best_split(polytope: Polytope, candidate_hyperplanes: list) -> tuple:
     """
     Get the hyperplane that best splits the polytope, the two resulting polytopes and the remaining candidate hyperplanes.
@@ -250,6 +291,10 @@ def get_best_split(polytope: Polytope, candidate_hyperplanes: list) -> tuple:
 
     for iH, hyp in enumerate(candidate_hyperplanes):
         poly1, poly2, is_empty = cut_polytope_by_hyperplane(polytope, hyp)
+
+        assert (not is_empty) == hyperplane_intersects_polytope(
+            polytope, hyp
+        ), f"Is empty={is_empty}, intersects={hyperplane_intersects_polytope(polytope, hyp)}, vertices={polytope.vertices}, hyp={hyp}"
 
         # Split the poly using the intersection line
         if not is_empty:
@@ -277,6 +322,34 @@ def get_best_split(polytope: Polytope, candidate_hyperplanes: list) -> tuple:
     return b_hyperplane, b_polys, new_candidate_hyperplanes
 
 
+def get_best_split_fast(polytope: Polytope, candidate_hyperplanes: list) -> tuple:
+    """
+    Get the hyperplane that best splits the polytope, the two resulting polytopes and the remaining candidate hyperplanes.
+    """
+    new_candidate_hyperplanes = []
+
+    for iH, hyp in enumerate(candidate_hyperplanes):
+        if hyperplane_intersects_polytope(polytope, hyp):
+            new_candidate_hyperplanes.append(iH)
+
+    if len(new_candidate_hyperplanes) == 0:
+        return None, None, None
+
+    # Pick a random hyperplane
+    b_iH = np.random.choice(new_candidate_hyperplanes)
+    b_hyperplane = candidate_hyperplanes[b_iH]
+    b_polys = cut_polytope_by_hyperplane_fast(polytope, b_hyperplane)
+
+    # Remove best hyperplane from the list of candidate hyperplanes
+    new_candidate_hyperplanes.remove(b_iH)
+
+    new_candidate_hyperplanes = [
+        candidate_hyperplanes[i] for i in new_candidate_hyperplanes
+    ]
+
+    return b_hyperplane, b_polys, new_candidate_hyperplanes
+
+
 def build_tree(simplex: Polytope, candidate_hyperplanes: list) -> tuple[TreeNode, int]:
     """
     Build a tree of polytopes by recursively splitting a polytope using hyperplanes.
@@ -289,7 +362,7 @@ def build_tree(simplex: Polytope, candidate_hyperplanes: list) -> tuple[TreeNode
     while queue:
         node = queue.pop()
 
-        hyperplane, polys, new_candidate_hyperplanes = get_best_split(
+        hyperplane, polys, new_candidate_hyperplanes = get_best_split_fast(
             node.polytope, node.candidate_hyperplanes
         )
 
@@ -506,13 +579,8 @@ def load_tree(filename: str) -> TreeNode:
 
 # @memory_profiler.profile
 def main():
-    n, r = 2, 3
-
-    root = compute_tree(n, r, use_mp=False)
-
-    filename = f"tree_n{n}_r{r}.json"
-
-    save_tree(root, f"data/{filename}")
+    n, r = 1, 8
+    _ = compute_tree(n, r, use_mp=False)
 
 
 def test_load_tree(n: int, r: int):
@@ -535,30 +603,27 @@ def test_load_tree(n: int, r: int):
         ), f"Cut hyperplanes differ in nodes {node1} and {node2}"
         queue.extend(zip(node1.children, node2.children))
 
-    # Print tree 1 in preorder
-    # print("Tree 1")
-    # queue = [root]
-    # while queue:
-    #     node = queue.pop()
-    #     print(node)
-    #     queue.extend(node.children)
-    # print()
-    # Print tree 2 in preorder
-    # print("Tree 2")
-    # queue = [root2]
-    # while queue:
-    #     node = queue.pop()
-    #     print(node)
-    #     queue.extend(reversed(node.children))
+    # Try classifying a point
+    alpha = np.random.rand(n * (r - 1))
+    alpha.sort()
+
+    node = root.classify(alpha)
+    print(f"Classified alpha={alpha} in node {node}")
+
+    # Try alpha outside the hypercube
+    alpha = 1 + np.random.rand(n * (r - 1))
+
+    node = root.classify(alpha)
+    print(f"Classified alpha={alpha} in node {node}")
 
 
 if __name__ == "__main__":
-    # main()
-    # test_load_tree(5, 2)
+    main()
+    # test_load_tree(3, 2)
 
     # cProfile.run("main()", sort="cumtime")
 
-    nrs = [(2, 7), (2, 4), (2, 3), (2, 2), (2, 2), (2, 2)]
-    for n, rs in enumerate(nrs, start=1):
-        for r in range(rs[0], rs[1] + 1):
-            compute_tree(n, r, use_mp=False)
+    # nrs = [(2, 7), (2, 4), (2, 3), (2, 2), (2, 2), (2, 2)]
+    # for n, rs in enumerate(nrs, start=1):
+    #     for r in range(rs[0], rs[1] + 1):
+    #         compute_tree(n, r, use_mp=False)
