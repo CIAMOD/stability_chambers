@@ -1,0 +1,3 @@
+memory:
+  max_usage_bytes: 500000000  # 500 MB
+  max_usage_per_chunk_bytes: 100000000
