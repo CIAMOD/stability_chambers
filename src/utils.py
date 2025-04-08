@@ -434,14 +434,12 @@ def get_plane_intercept_bounds(v: np.ndarray):
     This gets the tightest bounds for one row. Then we add all the rows up to get the bounds for the whole plane.
 
     """
-    # print("v:", v)
     # Reverse v in dim 1
     v = v[:, ::-1]
     # Cumsom along dim 1
     cumsums = np.cumsum(v, axis=1)
     # Add column of zeros
     cumsums = np.hstack((np.zeros_like(cumsums[:, :1]), cumsums))
-    # print("cum:", cumsums)
     # Get the lower and upper bounds
     lower_bound = cumsums.min(axis=1).sum()
     upper_bound = cumsums.max(axis=1).sum()
@@ -507,53 +505,71 @@ def count_planes(n: int, r: int, verbose=False):
     n_planes = 0
     tsl, tsu = 0, 0
     u_dict = {}
-    # for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
-    eses = {}
-    for r_prime in range(3, 4):
+    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+        # for r_prime in range(3, 4):
         print(f"r_prime={r_prime}")
         sl = 0
         su = 0
+        U_rp_k, L_rp_k = [0] * r, [0] * r
+        U_rp_k_dict = [dict() for _ in range(r)]
+        n_planes_rp = 0
         for n_ in generate_admissible_matrices_fixed_r_prime(
             n, r, r_prime, False  # Remove even symetry
         ):
-            s = np.diff(np.where(n_[0, :] == 1)[0]) - 1
-            base = r_prime * (r - np.where(n_[0, :] == 1)[0][-1] - 1)
+            orig_n_ = n_
             n_ = n_[:, 1:]
-            # Distance between ones in the row n_[0, :]
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-            # print(f"lower = {lower-1}\tupper = {upper+1}\ts = {upper-lower}")
+            # if verbose:
+            #     print(r_prime - r * n_)
+            #     print(f"lower = {lower-1}\tupper = {upper+1}\ts = {upper-lower}")
             u_dict[upper + 1] = u_dict.get(upper + 1, 0) + 1
-            # first_k = r * (int)(lower / r) if lower <= 0 else r * (lower // r + 1)
             first_k = r * ((lower - 1) // r + 1)  # First multiple of r >= lower
-            # n_planes += 0 if first_k > upper else (upper - first_k) // r + 1
             n_planes += max(0, (upper - first_k) // r + 1)  # multiples of r in interval
-            L_k[lower % r] += 1
-            U_k[upper % r] += 1
+            L_k[(lower - 1) % r] += 1
+            U_k[(upper - 1) % r] += 1
             sl += lower - 1
             su += upper + 1
+            L_rp_k[(lower - 1) % r] += 1
+            U_rp_k[(upper + 1) % r] += 1
+            n_planes_rp += max(0, (upper - first_k) // r + 1)
+            # U_rp_k_dict[(upper + 1) % r][(upper + 1)] = (
+            #     U_rp_k_dict[(upper + 1) % r].get((upper + 1), 0) + 1
+            # )
+            U_rp_k_dict[(upper + 1) % r][upper + 1] = U_rp_k_dict[(upper + 1) % r].get(
+                upper + 1, []
+            ) + [list(r_prime - r * orig_n_[0])]
 
-            # Sum from last 1 in n_
-            if upper + 1 > base:
-                # print(s[-1], s[0], upper + 1 - base)
-                eses[(s[-1], s[0])] = eses.get((s[-1], s[0]), 0) + upper + 1 - base
+        if verbose:
+            # print(f"U_rp={r_prime}_k:", U_rp_k, "(Sum:", sum(U_rp_k), ")")
+            # print(f"U_rp={r_prime}_k:", U_rp_k_dict)
+            # for k in range(r):
+            #     print(f"  k={k}")
+            #     for key, value in sorted(U_rp_k_dict[k].items()):
+            #         print(f"      {key}: ")
+            #         for v in value:
+            #             print(f"          {v}")
 
-        print("sl = ", sl, "\tsu = ", su, "\tss = ", su - sl)
+            U_rp_k = {k: sum(U_rp_k_dict[k].values(), []) for k in range(r)}
+            for k in range(r):
+                print(f"  k={k}")
+                for v in U_rp_k[k]:
+                    print(f"      {v}")
+
+        # assert all(
+        #     L_rp_k[i] == U_rp_k[i] for i in range(r)
+        # ), f"Lower and upper bounds are not equal! {L_rp_k} != {U_rp_k} for r_prime={r_prime}"
+
+        # print("sl = ", sl, "\tsu = ", su, "\tss = ", su - sl)
+        # print(f"{r=}, {su=}")
         tsl += sl
         tsu += su
         # print(f"sl = {sl}\tsu = {su}\tss = {su-sl}")
-        s = 0
-        for s1 in range(0, (r - 3) + 1):
-            for s2 in range(0, (r - 3) - s1 + 1):
-                if (s1, s2) in eses:
-                    print(f"({s1}, {s2}): {eses[(s1, s2)]}")
-                    s += eses[(s1, s2)]
 
-        print("s", s)
-        print("base", su - s)
-
+        print(f"Number of planes: {n_planes_rp}")
     # print(f"U_dict: {sorted(u_dict.items())}")
 
     # print(f"tsl = {tsl}\ttsu = {tsu}\tts = {tsu-tsl}")
+    # print(f"Total number of planes: {n_planes}")
 
     # Latex: \sum_{n_} max(0, \frac{upper - r * ceil(\frac{lower}{r})}{r} + 1)
 
@@ -564,6 +580,20 @@ def count_planes(n: int, r: int, verbose=False):
     # print(f"Total number of n_:", calculate_S(n, r))
 
     return n_planes
+
+
+def S_r_rp(r: int, rp: int):
+    """
+    For each n_, get the intercept bounds and sum them up. Return the difference
+    between sum l_n_ and sum u_n_.
+    """
+
+    S = 0
+    for n_ in generate_admissible_matrices_fixed_r_prime(1, r, rp, False):
+        lower, upper = get_plane_intercept_bounds(rp - r * n_)
+        S += upper - lower + 2
+
+    return S
 
 
 # utils
@@ -697,25 +727,37 @@ def count_bounds_mod_r_n1_rp(max_r: int, verbose=False):
                 )
 
 
+def print_pyramid(data):
+    for entry in data:
+        # Convert numbers to strings
+        row = [str(num) for num in entry]
+
+        # Create centered row
+        print(" ".join(row).center(80))
+
+
 def count_ranges_n1(max_r: int, verbose=False):
     """ """
     n = 1
+    data = []
 
     for r in range(2, max_r + 1):
+        # for r in range(20, 30):
         if verbose:
             print(f"Counting ranges for n={n}, r={r}")
 
         R_rp = [0] * (r - 1)
+        L_k, U_k = [0] * r, [0] * r
         for r_prime in range(1, r):
             R = 0
-            SU = 0
             for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
                 n_ = n_[:, 1:]
                 lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
                 lower, upper = lower - 1, upper + 1  # Open interval
                 R += upper - lower
-                SU += upper
-            gcd_r_rp = math.gcd(r_prime, r)
+                L_k[lower % r] += 1
+                U_k[upper % r] += 1
+            gcd_r_rp = math.gcd(r, r_prime)
             # r_choose_rp = math.comb(r + r_prime - 1, r_prime)
             r_choose_rp = math.comb(r, r_prime)
             r_choose_gcd = math.comb(r, gcd_r_rp)
@@ -724,13 +766,20 @@ def count_ranges_n1(max_r: int, verbose=False):
             # R_rp[r_prime - 1] = R / (r * (r - 1))
             # R_rp[r_prime - 1] = R / (r * (r - r_prime))
             # R_rp[r_prime - 1] = R // 2 - r_prime * math.comb(r, r_prime + 1)
-            R_rp[r_prime - 1] = SU
+            # R_rp[r_prime - 1] = R - math.comb(r, r_prime) * gcd_r_rp
+            R_rp[r_prime - 1] = R // 2
 
         with open(f"data/bounds_mod_r_n1.csv", "a") as file:
             file.write(f"r={r}, R_rp={R_rp}\n")
 
         if verbose:
-            print(f"R_rp={R_rp}")
+            # R_rp2 = [r_rp_ * math.gcd(r, 2) // r for r_rp_ in R_rp]
+            # print(f"R_rp={R_rp2}, gcd={math.gcd(*R_rp)}")
+            # data.append(R_rp2)
+            print(f"R_rp={R_rp}, gcd={math.gcd(*R_rp)}")
+            # print(f"L_k:", L_k)
+            # print(f"U_k:", U_k)
+    print_pyramid(data)
 
 
 if __name__ == "__main__":
@@ -743,10 +792,15 @@ if __name__ == "__main__":
     # for plane in planes:
     #     print(plane)
 
-    # for r in range(2, 12):
-    #     print(count_planes(n=1, r=r, verbose=True))
+    # for r in range(2, 20):
+    #     print("r", r)
+    #     count_planes(n=3, r=r, verbose=False)
 
     # count_bounds_mod_r_n1_rp(25, verbose=True)
-    count_ranges_n1(12, verbose=True)
+    count_ranges_n1(20, verbose=True)
 
-    # n_planes = count_planes(1, 10, verbose=True)
+    # for r in range(4, 33):
+    #     count_planes(1, r, verbose=False)
+
+    # n_planes = count_planes(1, 6, verbose=True)
+    # print(n_planes)

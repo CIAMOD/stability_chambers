@@ -124,3 +124,24 @@ $$S_u=\begin{cases}
 \frac{r}{108}(17r^3-90r^2+147r-74) & \text{if } r=3i+1 \\
 \frac{r}{108}(17r^3-90r^2+147r-70) & \text{if } r=3i+2
 \end{cases}$$
+
+#### $r'=4$
+$$S_u=\begin{cases}
+\frac{r}{1536}(71r^4-632r^3+1888r^2-2176r+768) & \text{if } r=4i \\
+\frac{r}{1536}(71r^4-632r^3+1966r^2-2512r+1107) & \text{if } r=4i+1 \\
+\frac{r}{1536}(71r^4-632r^3+1960r^2-2464r+1008) & \text{if } r=4i+2 \\
+\frac{r}{1536}(71r^4-632r^3+1966r^2-2464r+1011) & \text{if } r=4i+3
+\end{cases}$$
+
+### General Equation for # of Intersecting Planes
+$$
+W_{n,r,r'} = \frac{{\binom{r}{r'}^{(n-1)}}}{r} \left( n \cdot S(r,r') - \binom{r}{r'} \cdot \gcd(r,r') \right)
+$$
+
+### Equation for $S_{r,r'}$
+
+#### $r'=\frac{r}{2}$
+
+$$
+\sum_{k=0}^{r-r'-1} \sum_{l=0}^{r'-1} 2^{r-(k+l)-2} \binom{k+l}{k}
+$$

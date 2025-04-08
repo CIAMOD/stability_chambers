@@ -268,13 +268,13 @@ def hyperplane_intersects_polytope(
     """
     Check if the hyperplane intersects the polytope.
     """
+    v, b = hyperplane
+
     # Evaluate all vertices of the polytope
     vertices = np.array(polytope.vertices)
-    v = hyperplane[0]
-    b = hyperplane[1]
+    values = vertices @ v
 
     # Check if any vertex is on the opposite side of the hyperplane
-    values = vertices @ v
     tolerance = 1e-10
     return np.any(values < b - tolerance) and np.any(values > b + tolerance)
 
