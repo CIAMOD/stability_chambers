@@ -1,7 +1,9 @@
 import numpy as np
 from time import perf_counter
 import multiprocessing as mp
-from pypoman import compute_polytope_vertices
+from pypoman import (
+    compute_polytope_vertices,
+)  # pypoman->cdd->double description method (https://link.springer.com/chapter/10.1007/3-540-61576-8_77)
 import ctypes
 import json
 import memory_profiler
@@ -30,13 +32,6 @@ class Polytope:
         Computes the vertices of the polytope.
         """
         self._vertices = compute_polytope_vertices(self.A, self.b)
-
-    def intersect(self, other: "Polytope"):
-        otherA = other.A
-        otherb = other.b
-        A = np.vstack((self.A, otherA))
-        b = np.hstack((self.b, otherb))
-        return Polytope(A, b)
 
     def add_halfspace(self, hyperplane: tuple[np.array, int]):
         A = np.concatenate((self.A, hyperplane[0][None, :]), axis=0)
@@ -579,7 +574,7 @@ def load_tree(filename: str) -> TreeNode:
 
 # @memory_profiler.profile
 def main():
-    n, r = 1, 8
+    n, r = 1, 7
     _ = compute_tree(n, r, use_mp=False)
 
 

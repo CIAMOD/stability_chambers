@@ -444,7 +444,7 @@ def get_plane_intercept_bounds(v: np.ndarray):
     lower_bound = cumsums.min(axis=1).sum()
     upper_bound = cumsums.max(axis=1).sum()
 
-    return lower_bound + 1, upper_bound - 1
+    return lower_bound, upper_bound
 
 
 # tree
@@ -475,7 +475,7 @@ def get_planes(n: int, r: int, d: int, use_epsilons=False):
             lower2, upper2 = get_plane_intercept_bounds(r_prime - r * n_)
 
             ks2 = [
-                kp for kp in range(lower2, upper2 + 1) if (kp + r_prime * d) % r == 0
+                kp for kp in range(lower2 + 1, upper2) if (kp + r_prime * d) % r == 0
             ]
 
             if len(ks2) > 0:
@@ -507,7 +507,7 @@ def count_planes(n: int, r: int, verbose=False):
     u_dict = {}
     for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
         # for r_prime in range(3, 4):
-        print(f"r_prime={r_prime}")
+        # print(f"r_prime={r_prime}")
         sl = 0
         su = 0
         U_rp_k, L_rp_k = [0] * r, [0] * r
@@ -519,9 +519,9 @@ def count_planes(n: int, r: int, verbose=False):
             orig_n_ = n_
             n_ = n_[:, 1:]
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-            # if verbose:
-            #     print(r_prime - r * n_)
-            #     print(f"lower = {lower-1}\tupper = {upper+1}\ts = {upper-lower}")
+            if verbose:
+                print(r_prime - r * n_)
+                print(f"lower = {lower-1}\tupper = {upper+1}\ts = {upper-lower}")
             u_dict[upper + 1] = u_dict.get(upper + 1, 0) + 1
             first_k = r * ((lower - 1) // r + 1)  # First multiple of r >= lower
             n_planes += max(0, (upper - first_k) // r + 1)  # multiples of r in interval
@@ -550,10 +550,10 @@ def count_planes(n: int, r: int, verbose=False):
             #             print(f"          {v}")
 
             U_rp_k = {k: sum(U_rp_k_dict[k].values(), []) for k in range(r)}
-            for k in range(r):
-                print(f"  k={k}")
-                for v in U_rp_k[k]:
-                    print(f"      {v}")
+            # for k in range(r):
+            #     print(f"  k={k}")
+            #     for v in U_rp_k[k]:
+            #         print(f"      {v}")
 
         # assert all(
         #     L_rp_k[i] == U_rp_k[i] for i in range(r)
@@ -565,7 +565,7 @@ def count_planes(n: int, r: int, verbose=False):
         tsu += su
         # print(f"sl = {sl}\tsu = {su}\tss = {su-sl}")
 
-        print(f"Number of planes: {n_planes_rp}")
+        # print(f"Number of planes: {n_planes_rp}")
     # print(f"U_dict: {sorted(u_dict.items())}")
 
     # print(f"tsl = {tsl}\ttsu = {tsu}\tts = {tsu-tsl}")
@@ -578,6 +578,45 @@ def count_planes(n: int, r: int, verbose=False):
     # print(f"L_k:", L_k, "(Sum:", sum(L_k), ")")
     # print(f"U_k:", U_k, "(Sum:", sum(U_k), ")")
     # print(f"Total number of n_:", calculate_S(n, r))
+
+    return n_planes
+
+
+def count_planes_efficient(n: int, r: int, verbose=False):
+    """
+    Count all planes that intersect with the simplex.
+
+    Returns:
+    --------
+    planes : list
+        List of all directing vectors and its possible intercepts.
+    """
+    if verbose:
+        print(f"Counting planes for n={n}, r={r}")
+
+    n_planes = 0
+    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+        if verbose:
+            print(f"r_prime={r_prime}")
+        n_planes_rp = 0
+        diffs = {}
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, True):
+            n_ = n_[:, 1:]
+            lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+            print(f"lower = {lower+1}\tupper = {upper-1}\ts = {upper-lower-2}")
+            diffs[upper - lower - 2] = diffs.get(upper - lower - 2, 0) + 1
+            mr2 = math.floor((upper - 1) / r) - math.ceil((lower + 1) / r) + 1
+            print(mr2, math.floor((upper - 1) / r), math.ceil((lower + 1) / r))
+            n_planes_rp += mr2
+            # assert mr1 == mr2, f"mr1 = {mr1}, mr2 = {mr2}"
+
+        print(f"Diffs: {diffs}")
+        print(f"Number of planes: {n_planes_rp}")
+
+        n_planes += n_planes_rp
+
+    if verbose:
+        print(f"Total number of planes: {n_planes}")
 
     return n_planes
 
@@ -797,10 +836,10 @@ if __name__ == "__main__":
     #     count_planes(n=3, r=r, verbose=False)
 
     # count_bounds_mod_r_n1_rp(25, verbose=True)
-    count_ranges_n1(20, verbose=True)
+    # count_ranges_n1(20, verbose=True)
 
-    # for r in range(4, 33):
-    #     count_planes(1, r, verbose=False)
+    for n in range(1, 5):
+        print(f"n={n}: {[count_planes_efficient(n, r,True) for r in range(2, 5)]}")
 
-    # n_planes = count_planes(1, 6, verbose=True)
+    # n_planes = count_planes_efficient(1, 2, verbose=True)
     # print(n_planes)
