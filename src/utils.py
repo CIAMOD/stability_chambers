@@ -417,27 +417,16 @@ def unhash_alpha_matrix(alpha_hash: bytes, n: int, r: int):
 
 
 # utils
-def get_plane_intercept_bounds(v: np.ndarray):
+def get_plane_intercept_bounds(w: np.ndarray):
     """
-    Bounds for intersecting with the simplex. Closed interval [l(n_), u(n_)].
-    For each row, get the interval of possible intercepts with the simplex, then add them all up.
-
-    0<e_1<e_2<...<e_r<1
-
-    the plane coefficients are either r' (positive) or r' - r (negative)
-
-    thus, the minimum value they will reach will happen when negative coefficients are at the end.
-    There can be a few positive if there are more negatives after that. Thats why we do a cum sum from the end,
-    and then we get the minimum value. Same for the maximum value. We add a column of zeros since the minimum value
-    can be 0 and tha maximum is also 0 at least.
-
-    This gets the tightest bounds for one row. Then we add all the rows up to get the bounds for the whole plane.
-
+    Bounds for intersecting with the simplex. Closed interval (l(n_), u(n_))
+    For every vertex of the simplex ([0,0,...,1,1...,1])
+    w_\bar{n_}=r'-r*n_, where \bar{n_} \in \Omega_{n,r,r'}
     """
     # Reverse v in dim 1
-    v = v[:, ::-1]
+    w = w[:, ::-1]
     # Cumsom along dim 1
-    cumsums = np.cumsum(v, axis=1)
+    cumsums = np.cumsum(w, axis=1)
     # Add column of zeros
     cumsums = np.hstack((np.zeros_like(cumsums[:, :1]), cumsums))
     # Get the lower and upper bounds
@@ -448,15 +437,17 @@ def get_plane_intercept_bounds(v: np.ndarray):
 
 
 # tree
-def get_planes(n: int, r: int, d: int, use_epsilons=False):
+def get_planes(
+    n: int, r: int, d: int, use_epsilons=False
+) -> list[tuple[np.ndarray, list[int]]]:
     """
     Find all planes that intersect with the simplex.
     a_11*e_11 + a_12*e_12 + ... + a_nr*e_nr = intercept
 
     Returns:
     --------
-    planes : list
-        List of all directing vectors and its possible intercepts.
+    tuple : (v, ks2)
+        List of tuples[np.ndarray, list[int]] where v is the normal vector and ks2 is the
     """
     # print(f"n={n}, r={r}, d={d}")
     planes = []
@@ -471,12 +462,8 @@ def get_planes(n: int, r: int, d: int, use_epsilons=False):
 
             # Normal vector
             v = r_prime - r * n_.flatten()
-
-            lower2, upper2 = get_plane_intercept_bounds(r_prime - r * n_)
-
-            ks2 = [
-                kp for kp in range(lower2 + 1, upper2) if (kp + r_prime * d) % r == 0
-            ]
+            lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+            ks2 = [kp for kp in range(lower + 1, upper) if (kp + r_prime * d) % r == 0]
 
             if len(ks2) > 0:
                 new_planes.append((v, ks2))
@@ -595,23 +582,28 @@ def count_planes_efficient(n: int, r: int, verbose=False):
         print(f"Counting planes for n={n}, r={r}")
 
     n_planes = 0
-    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+    for r_prime in range(1, r):  # Remove the odd symmetry
         if verbose:
             print(f"r_prime={r_prime}")
         n_planes_rp = 0
         diffs = {}
-        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, True):
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
+            # print(n_)
             n_ = n_[:, 1:]
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-            print(f"lower = {lower+1}\tupper = {upper-1}\ts = {upper-lower-2}")
-            diffs[upper - lower - 2] = diffs.get(upper - lower - 2, 0) + 1
+            # print(f"lower = {lower}\tupper = {upper}\ts = {upper-lower}")
+            assert upper - lower <= r_prime * (r - r_prime)
+            # print(f"lower = {lower+1}\tupper = {upper-1}\ts = {upper-lower-2}")
+            diffs[upper - lower] = diffs.get(upper - lower, 0) + 1
             mr2 = math.floor((upper - 1) / r) - math.ceil((lower + 1) / r) + 1
-            print(mr2, math.floor((upper - 1) / r), math.ceil((lower + 1) / r))
+            # print(mr2, math.floor((upper - 1) / r), math.ceil((lower + 1) / r))
             n_planes_rp += mr2
             # assert mr1 == mr2, f"mr1 = {mr1}, mr2 = {mr2}"
 
-        print(f"Diffs: {diffs}")
-        print(f"Number of planes: {n_planes_rp}")
+        # print(f"Diffs: {diffs}")
+        # print(f"Number of planes: {n_planes_rp}")
+
+        print(f"Min s: {min(diffs.keys())}, Max s: {max(diffs.keys())}")
 
         n_planes += n_planes_rp
 
@@ -838,8 +830,8 @@ if __name__ == "__main__":
     # count_bounds_mod_r_n1_rp(25, verbose=True)
     # count_ranges_n1(20, verbose=True)
 
-    for n in range(1, 5):
-        print(f"n={n}: {[count_planes_efficient(n, r,True) for r in range(2, 5)]}")
+    for n in range(1, 2):
+        print(f"n={n}: {[count_planes_efficient(n, r,True) for r in range(2, 10)]}")
 
     # n_planes = count_planes_efficient(1, 2, verbose=True)
     # print(n_planes)

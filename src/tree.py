@@ -572,10 +572,123 @@ def load_tree(filename: str) -> TreeNode:
     return nodes[0]
 
 
+def compute_polytope_chambers(n: int, r: int):
+    """
+    Compute the number of chambers in the polytope using a trivial algorithm.
+    """
+    print(f"Computing chambers for n={n}, r={r}")
+    start = perf_counter()
+    simplex_inequalities = get_simplex_inequalities(n, r - 1)
+    simplex = Polytope(*simplex_inequalities)
+    simplex.extreme()
+
+    planes = get_planes(n, r, 0, use_epsilons=True)
+    candidate_hyperplanes = [(p[0], b) for p in planes for b in p[1]]
+
+    print(f"Found {len(candidate_hyperplanes)} candidate hyperplanes")
+
+    print(f"Computing chambers...")
+    chambers = [simplex]
+    for hyperplane in candidate_hyperplanes:
+        new_chambers = []
+        for chamber in chambers:
+            if not hyperplane_intersects_polytope(chamber, hyperplane):
+                new_chambers.append(chamber)
+                continue
+            poly1, poly2 = cut_polytope_by_hyperplane_fast(chamber, hyperplane)
+
+            new_chambers.append(poly1)
+            new_chambers.append(poly2)
+
+        chambers = new_chambers
+
+    print(f"Found {len(chambers)} chambers in {perf_counter() - start:.2f} s")
+    return chambers
+
+
+def classify_polytope(hyperplane: tuple[np.array, int], polytope: Polytope) -> int:
+    """
+    Return 0 if the polytope intersects the hyperplane, 1 if it is on one side and -1 if it is on the other side.
+    """
+    vertices = np.array(polytope.vertices)
+    values = vertices @ hyperplane[0]
+
+    # Check if any vertex is on the opposite side of the hyperplane
+    tolerance = 1e-10
+    min_value = np.min(values)
+    max_value = np.max(values)
+
+    if min_value + tolerance > hyperplane[1]:
+        return 1
+    elif max_value - tolerance < hyperplane[1]:
+        return -1
+    else:
+        return 0
+
+
+def split_chambers_by_hyperplane_family(
+    chambers: list[Polytope], w: np.array, bs: list[int]
+) -> list[Polytope]:
+    """
+    Split the chambers by the hyperplane family.
+    """
+    if len(chambers) == 0 or len(bs) == 0:
+        return chambers
+
+    new_chambers = []
+    chambers_low = []
+    chambers_high = []
+
+    b = bs[len(bs) // 2]
+    for chamber in chambers:
+        classification = classify_polytope((w, b), chamber)
+        if classification == 0:
+            poly1, poly2 = cut_polytope_by_hyperplane_fast(chamber, (w, b))
+            new_chambers.append(poly1)
+            new_chambers.append(poly2)
+        elif classification == -1:
+            chambers_low.append(chamber)
+        elif classification == 1:
+            chambers_high.append(chamber)
+
+    return (
+        new_chambers
+        + split_chambers_by_hyperplane_family(chambers_low, w, bs[: len(bs) // 2])
+        + split_chambers_by_hyperplane_family(chambers_high, w, bs[len(bs) // 2 + 1 :])
+    )
+
+
+def compute_polytope_chambers_efficient(n: int, r: int):
+    """
+    Compute the number of chambers in the polytope using a trivial algorithm.
+    """
+    print(f"Computing chambers for n={n}, r={r}")
+    start = perf_counter()
+    simplex_inequalities = get_simplex_inequalities(n, r - 1)
+    simplex = Polytope(*simplex_inequalities)
+    simplex.extreme()
+
+    planes = get_planes(n, r, 0, use_epsilons=True)
+
+    print(f"Found {sum(len(bs) for _,bs in planes)} candidate hyperplanes")
+
+    # print(f"Min number of intercepts: {min(len(bs) for _,bs in planes)}")
+    # print(f"Max number of intercepts: {max(len(bs) for _,bs in planes)}")
+    # input("Press enter to continue...")
+    print(f"Computing chambers...")
+    chambers = [simplex]
+    for w, bs in planes:
+        chambers = split_chambers_by_hyperplane_family(chambers, w, bs)
+    print(f"Found {len(chambers)} chambers in {perf_counter() - start:.2f} s")
+    return chambers
+
+
 # @memory_profiler.profile
 def main():
     n, r = 1, 7
-    _ = compute_tree(n, r, use_mp=False)
+    # _ = compute_tree(n, r, use_mp=False)
+    # _ = compute_polytope_chambers(n, r)
+    _ = compute_polytope_chambers_efficient(n, r)
 
 
 def test_load_tree(n: int, r: int):
