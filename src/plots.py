@@ -206,9 +206,10 @@ def plot_bombed_chambers_n3_r2(n_alphas=1000):
 
         ax = plt.subplot(1, r, d + 1, projection="3d")
         # Limit the axis
-        ax.set_xlim([0, 1])
-        ax.set_ylim([0, 1])
-        ax.set_zlim([0, 1])
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.set_zlim(0, 1)
+        print(type(ax))
 
         # For every chamber
         for M_hash, alphas in bomb_chamber_dict.items():
@@ -328,4 +329,6 @@ if __name__ == "__main__":
     # plot_bombed_chambers_n1_r3(n_alphas=2000)
     # plot_bombed_chambers_n1_r4()
 
-    isomorphisms_per_automorphisims()
+    # isomorphisms_per_automorphisims()
+    # plot_bombed_chambers_n1_r4()
+    plot_bombed_chambers_n3_r2()

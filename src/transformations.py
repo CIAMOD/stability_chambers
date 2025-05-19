@@ -152,7 +152,7 @@ def generate_all_d0_transformations(
                 yield sigma, s, H
 
 
-def get_transformation_type_id(t: tuple[int]) -> str:
+def get_transformation_type_id(t: tuple) -> str:
     """
     Get the type of the transformation:
     - 0: Identity

@@ -16,10 +16,10 @@ except:
 
 
 class Polytope:
-    def __init__(self, A: np.ndarray, b: np.array):
+    def __init__(self, A: np.ndarray, b: np.ndarray):
         self.A = A
         self.b = b
-        self._vertices: list[np.array] = None
+        self._vertices: list[np.ndarray] | None = None
 
     @property
     def vertices(self):
