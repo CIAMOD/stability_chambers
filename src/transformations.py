@@ -131,8 +131,8 @@ def generate_all_transformations(
                 yield sigma, s, H
 
 
-def generate_all_d0_transformations(
-    n: int, r: int
+def generate_d_invariant_transformations(
+    n: int, r: int, d: int
 ) -> Generator[tuple[int], int, tuple[int]]:
     """
     Generator that yields all possible basic transformations that can lead to an automorphism.
@@ -143,11 +143,10 @@ def generate_all_d0_transformations(
     - s is -1 if dualization is applied, 1 otherwise
     - H is a list of integers representing the Hecke operation for each alpha
     """
-
     for sigma in itertools.permutations(range(n)):
-        for s in [1, -1]:
+        for s in [1, -1] if -d % r == d else [1]:
             for H in itertools.product(range(r), repeat=n):
-                if sum(H) % r != 0:
+                if (d - sum(H)) % r != d:
                     continue
                 yield sigma, s, H
 

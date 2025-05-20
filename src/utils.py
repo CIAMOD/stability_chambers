@@ -1,10 +1,7 @@
-import os
-from time import perf_counter
 import numpy as np
 import itertools
 import math
 
-import pandas as pd
 
 INT_DTYPE = np.int16
 INT_BYTES = INT_DTYPE().itemsize
@@ -36,7 +33,7 @@ def calculate_S(n, r, add_trivial_cases=False):
     return int(S)
 
 
-# utils
+# montecarlo, plots
 def get_random_alpha_matrices(n_alphas: int, n: int, r: int, make_epsilons=True):
     """
     Generate n_alphas random alpha matrices.
@@ -67,48 +64,7 @@ def get_random_alpha_matrices(n_alphas: int, n: int, r: int, make_epsilons=True)
     return alphas
 
 
-# montecarlo, utils
-def generate_random_alpha_chunks(
-    n_alphas: int, n: int, r: int, chunk_size: int, make_epsilons: bool = True
-):
-    """
-    Generate n_alphas random alpha matrices in chunks to avoid memory overflow.
-
-    Parameters
-    ----------
-    n : int
-        Number of points
-    r : int
-        Rank of the matrix
-    n_alphas : int
-        Number of random alpha matrices to generate
-    n_chunks : int
-        Number of chunks to generate
-
-    Returns
-    -------
-    Iterator[np.ndarray]
-        Iterator of alpha matrices chunks of shape (chunk_size, n, r) containing the
-        random alpha matrices.
-    """
-
-    assert 0 < n_alphas
-    assert 0 < n and 1 < r
-    assert 0 < chunk_size <= n_alphas
-
-    n_chunks = math.ceil(n_alphas / chunk_size)
-
-    # Generate N-1 chunks
-    for _ in range(n_chunks - 1):
-        yield get_random_alpha_matrices(chunk_size, n, r, make_epsilons)
-
-    # Last chunk
-    yield get_random_alpha_matrices(
-        n_alphas - (n_chunks - 1) * chunk_size, n, r, make_epsilons
-    )
-
-
-# utils
+# utils, plots
 def generate_admissible_matrices_fixed_r_prime(
     n: int, r: int, r_prime: int, remove_even_symetry: bool = False
 ):
@@ -152,60 +108,6 @@ def generate_admissible_matrices_fixed_r_prime(
 
         # Yield the admissible matrix
         yield n_
-
-
-# montecarlo
-def get_efficient_chunk_sizes(n, r, n_alphas):
-    """
-    Find the number of alpha and N chunks that maximaze the memory usage
-    and minimize the time.
-    Returns
-    -------
-    tuple:
-        alpha_chunk_size : int
-        N_chunk_size : int
-    """
-    # Maximum memory usage of a M_chunk (M vectors for a given chunk of alpha matrices)
-    MAX_MEM_USAGE_TOTAL_BYTES = 500_000_000
-
-    S = calculate_S(n, r)
-
-    if S == 0:
-        return 1, 1
-
-    # Check if single M vector exceeds the memory capacity
-    assert (
-        S * FLOAT_BYTES <= MAX_MEM_USAGE_TOTAL_BYTES
-    ), f"A single M vector exceeds the memory capacity: {(S * FLOAT_BYTES) // 1000000} > {MAX_MEM_USAGE_TOTAL_BYTES//1000000} MB"
-
-    MAX_MEM_USAGE_PER_CHUNK_BYTES = 100_000_000
-
-    # Fill a chunk with 100Mb resembling a square matrix as much as possible.
-    x = math.floor(math.sqrt(MAX_MEM_USAGE_PER_CHUNK_BYTES / FLOAT_BYTES))
-    if x > min(n_alphas, S):
-        x = min(n_alphas, S)
-
-        mem_usage_square_bytes = x**2 * FLOAT_BYTES
-        free_mem_usage_bytes = MAX_MEM_USAGE_PER_CHUNK_BYTES - mem_usage_square_bytes
-
-        if x == n_alphas:
-            alpha_chunk_size = x
-            extra_size = min(
-                S - x,
-                math.floor(free_mem_usage_bytes / (x * FLOAT_BYTES)),
-            )
-            N_chunk_size = x + extra_size
-            return alpha_chunk_size, N_chunk_size
-        else:
-            N_chunk_size = x
-            extra_size = min(
-                n_alphas - x,
-                math.floor(free_mem_usage_bytes / (N_chunk_size * FLOAT_BYTES)),
-            )
-            alpha_chunk_size = x + extra_size
-            return alpha_chunk_size, N_chunk_size
-    else:
-        return x, x
 
 
 # graphs
@@ -379,25 +281,6 @@ def calculate_M_vector(alphas: np.ndarray, d: int, max_N_chunk_size: int = None)
     return M
 
 
-# graphs, montcarlo
-def unhash_M_vector(M_hash: bytes):
-    """
-    Calculate the M vector from its hash.
-
-    Parameters
-    ----------
-    M_hash : bytes
-        Hash of the M vector.
-
-    Returns
-    -------
-    M : np.ndarray
-        Array of shape (S, ) containing the M values for each alpha matrix and
-        admissible matrix.
-    """
-    return np.frombuffer(M_hash, dtype=INT_DTYPE).reshape(-1)
-
-
 # graphs
 def unhash_alpha_matrix(alpha_hash: bytes, n: int, r: int):
     """
@@ -417,51 +300,42 @@ def unhash_alpha_matrix(alpha_hash: bytes, n: int, r: int):
 
 
 # utils
-def get_plane_intercept_bounds(v: np.ndarray):
+def get_plane_intercept_bounds(w: np.ndarray) -> tuple[int, int]:
     """
-    Bounds for intersecting with the simplex. Closed interval [l(n_), u(n_)].
-    For each row, get the interval of possible intercepts with the simplex, then add them all up.
+    Calculate the lower and upper bounds of the intercept of a plane, so that
+    the plane intersects with the simplex.
 
-    0<e_1<e_2<...<e_r<1
+    Parameters
+    ----------
+    w : np.ndarray
+        Normal vector of the plane. Shape (n, r)
 
-    the plane coefficients are either r' (positive) or r' - r (negative)
-
-    thus, the minimum value they will reach will happen when negative coefficients are at the end.
-    There can be a few positive if there are more negatives after that. Thats why we do a cum sum from the end,
-    and then we get the minimum value. Same for the maximum value. We add a column of zeros since the minimum value
-    can be 0 and tha maximum is also 0 at least.
-
-    This gets the tightest bounds for one row. Then we add all the rows up to get the bounds for the whole plane.
-
+    Returns
+    -------
+    tuple[int, int]
+        Lower and upper bounds of the intercept.
     """
-    # Reverse v in dim 1
-    v = v[:, ::-1]
-    # Cumsom along dim 1
-    cumsums = np.cumsum(v, axis=1)
-    # Add column of zeros
-    cumsums = np.hstack((np.zeros_like(cumsums[:, :1]), cumsums))
+    w = w[:, ::-1]
+    cumsums = np.cumsum(w, axis=1)
     # Get the lower and upper bounds
-    lower_bound = cumsums.min(axis=1).sum()
-    upper_bound = cumsums.max(axis=1).sum()
+    lower_bound = cumsums.min(axis=1, initial=0).sum()
+    upper_bound = cumsums.max(axis=1, initial=0).sum()
 
     return lower_bound, upper_bound
 
 
 # tree
-def get_planes(n: int, r: int, d: int, use_epsilons=False):
+def get_planes(n: int, r: int, d: int, use_epsilons=False) -> list[tuple]:
     """
     Find all planes that intersect with the simplex.
-    a_11*e_11 + a_12*e_12 + ... + a_nr*e_nr = intercept
 
     Returns:
     --------
-    planes : list
-        List of all directing vectors and its possible intercepts.
+    planes : list[tuple]
+        List of all normal vectors and its possible intercepts.
     """
-    # print(f"n={n}, r={r}, d={d}")
     planes = []
     for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
-        # print(f"r_prime={r_prime}")
         new_planes = []
         for n_ in generate_admissible_matrices_fixed_r_prime(
             n, r, r_prime, True  # Remove even symetry
@@ -471,120 +345,20 @@ def get_planes(n: int, r: int, d: int, use_epsilons=False):
 
             # Normal vector
             v = r_prime - r * n_.flatten()
+            lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+            ks = [kp for kp in range(lower + 1, upper) if (kp + r_prime * d) % r == 0]
 
-            lower2, upper2 = get_plane_intercept_bounds(r_prime - r * n_)
-
-            ks2 = [
-                kp for kp in range(lower2 + 1, upper2) if (kp + r_prime * d) % r == 0
-            ]
-
-            if len(ks2) > 0:
-                new_planes.append((v, ks2))
+            if len(ks) > 0:
+                new_planes.append((v, ks))
 
         planes += new_planes
 
     return planes
 
 
-# utils
 def count_planes(n: int, r: int, verbose=False):
     """
-    Count all planes that intersect with the simplex.
-
-    Returns:
-    --------
-    planes : list
-        List of all directing vectors and its possible intercepts.
-    """
-    if verbose:
-        print(f"Counting planes for n={n}, r={r}")
-
-    start = perf_counter()
-
-    U_k, L_k = [0] * r, [0] * r
-    n_planes = 0
-    tsl, tsu = 0, 0
-    u_dict = {}
-    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
-        # for r_prime in range(3, 4):
-        # print(f"r_prime={r_prime}")
-        sl = 0
-        su = 0
-        U_rp_k, L_rp_k = [0] * r, [0] * r
-        U_rp_k_dict = [dict() for _ in range(r)]
-        n_planes_rp = 0
-        for n_ in generate_admissible_matrices_fixed_r_prime(
-            n, r, r_prime, False  # Remove even symetry
-        ):
-            orig_n_ = n_
-            n_ = n_[:, 1:]
-            lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-            if verbose:
-                print(r_prime - r * n_)
-                print(f"lower = {lower-1}\tupper = {upper+1}\ts = {upper-lower}")
-            u_dict[upper + 1] = u_dict.get(upper + 1, 0) + 1
-            first_k = r * ((lower - 1) // r + 1)  # First multiple of r >= lower
-            n_planes += max(0, (upper - first_k) // r + 1)  # multiples of r in interval
-            L_k[(lower - 1) % r] += 1
-            U_k[(upper - 1) % r] += 1
-            sl += lower - 1
-            su += upper + 1
-            L_rp_k[(lower - 1) % r] += 1
-            U_rp_k[(upper + 1) % r] += 1
-            n_planes_rp += max(0, (upper - first_k) // r + 1)
-            # U_rp_k_dict[(upper + 1) % r][(upper + 1)] = (
-            #     U_rp_k_dict[(upper + 1) % r].get((upper + 1), 0) + 1
-            # )
-            U_rp_k_dict[(upper + 1) % r][upper + 1] = U_rp_k_dict[(upper + 1) % r].get(
-                upper + 1, []
-            ) + [list(r_prime - r * orig_n_[0])]
-
-        if verbose:
-            # print(f"U_rp={r_prime}_k:", U_rp_k, "(Sum:", sum(U_rp_k), ")")
-            # print(f"U_rp={r_prime}_k:", U_rp_k_dict)
-            # for k in range(r):
-            #     print(f"  k={k}")
-            #     for key, value in sorted(U_rp_k_dict[k].items()):
-            #         print(f"      {key}: ")
-            #         for v in value:
-            #             print(f"          {v}")
-
-            U_rp_k = {k: sum(U_rp_k_dict[k].values(), []) for k in range(r)}
-            # for k in range(r):
-            #     print(f"  k={k}")
-            #     for v in U_rp_k[k]:
-            #         print(f"      {v}")
-
-        # assert all(
-        #     L_rp_k[i] == U_rp_k[i] for i in range(r)
-        # ), f"Lower and upper bounds are not equal! {L_rp_k} != {U_rp_k} for r_prime={r_prime}"
-
-        # print("sl = ", sl, "\tsu = ", su, "\tss = ", su - sl)
-        # print(f"{r=}, {su=}")
-        tsl += sl
-        tsu += su
-        # print(f"sl = {sl}\tsu = {su}\tss = {su-sl}")
-
-        # print(f"Number of planes: {n_planes_rp}")
-    # print(f"U_dict: {sorted(u_dict.items())}")
-
-    # print(f"tsl = {tsl}\ttsu = {tsu}\tts = {tsu-tsl}")
-    # print(f"Total number of planes: {n_planes}")
-
-    # Latex: \sum_{n_} max(0, \frac{upper - r * ceil(\frac{lower}{r})}{r} + 1)
-
-    # if verbose:
-    # print(f"Found {n_planes} planes in {perf_counter() - start:.2f} seconds")
-    # print(f"L_k:", L_k, "(Sum:", sum(L_k), ")")
-    # print(f"U_k:", U_k, "(Sum:", sum(U_k), ")")
-    # print(f"Total number of n_:", calculate_S(n, r))
-
-    return n_planes
-
-
-def count_planes_efficient(n: int, r: int, verbose=False):
-    """
-    Count all planes that intersect with the simplex.
+    Count the number of different planes that intersect with the simplex.
 
     Returns:
     --------
@@ -599,18 +373,48 @@ def count_planes_efficient(n: int, r: int, verbose=False):
         if verbose:
             print(f"r_prime={r_prime}")
         n_planes_rp = 0
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, True):
+            n_ = n_[:, 1:]
+            lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+            mr = math.floor((upper - 1) / r) - math.ceil((lower + 1) / r) + 1
+            n_planes_rp += mr
+
+        if verbose:
+            print(f"Number of planes: {n_planes_rp}")
+
+        n_planes += n_planes_rp
+
+    if verbose:
+        print(f"Total number of planes: {n_planes}")
+
+    return n_planes
+
+
+def explore_intercept_bounds(n: int, r: int, verbose=False):
+    """
+    Count all planes that intersect with the simplex.
+
+    Returns:
+    --------
+    planes : list
+        List of all directing vectors and its possible intercepts.
+    """
+    print(f"Exploring intercept bounds for n={n}, r={r}")
+
+    n_planes = 0
+    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+        print(f"r_prime={r_prime}")
+        n_planes_rp = 0
         diffs = {}
         for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, True):
             n_ = n_[:, 1:]
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-            print(f"lower = {lower+1}\tupper = {upper-1}\ts = {upper-lower-2}")
-            diffs[upper - lower - 2] = diffs.get(upper - lower - 2, 0) + 1
-            mr2 = math.floor((upper - 1) / r) - math.ceil((lower + 1) / r) + 1
-            print(mr2, math.floor((upper - 1) / r), math.ceil((lower + 1) / r))
-            n_planes_rp += mr2
-            # assert mr1 == mr2, f"mr1 = {mr1}, mr2 = {mr2}"
+            print(f"lower = {lower}\tupper = {upper}\tdiff = {upper-lower}")
+            diffs[upper - lower] = diffs.get(upper - lower, 0) + 1
+            mr = math.floor((upper - 1) / r) - math.ceil((lower + 1) / r) + 1
+            n_planes_rp += mr
 
-        print(f"Diffs: {diffs}")
+        print(f"Diffs: {diffs}, min_diff = {min(diffs)}, max_diff = {max(diffs)}")
         print(f"Number of planes: {n_planes_rp}")
 
         n_planes += n_planes_rp
@@ -619,6 +423,43 @@ def count_planes_efficient(n: int, r: int, verbose=False):
         print(f"Total number of planes: {n_planes}")
 
     return n_planes
+
+
+def explore_intercept_bounds_mod_r_n1_rp(max_r: int, verbose=False):
+    """ """
+    n = 1
+
+    U_r_rp_k, L_r_rp_k = {}, {}
+    for r in range(2, max_r + 1):
+        if verbose:
+            print(f"Counting bounds for n={n}, r={r}")
+
+        U_r_rp_k[r], L_r_rp_k[r] = {}, {}
+        for r_prime in range(1, r):
+            U_r_rp_k[r][r_prime], L_r_rp_k[r][r_prime] = [0] * r, [0] * r
+            for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
+                n_ = n_[:, 1:]
+                lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+                lower, upper = lower, upper  # Open interval
+                L_r_rp_k[r][r_prime][lower % r] += 1
+                U_r_rp_k[r][r_prime][upper % r] += 1
+
+            # Assert my calculations
+            gcd_r_rp = math.gcd(r_prime, r)
+            r_choose_rp = math.comb(r, r_prime)
+            for k in range(r):
+                assert L_r_rp_k[r][r_prime][k] == (
+                    r_choose_rp / r * gcd_r_rp if k % gcd_r_rp == 0 else 0
+                )
+                assert U_r_rp_k[r][r_prime][k] == (
+                    r_choose_rp / r * gcd_r_rp if k % gcd_r_rp == 0 else 0
+                )
+
+        if verbose:
+            for r_prime in range(1, r):
+                print(f"r={r}, r_prime={r_prime}")
+                print(f"L_k:", L_r_rp_k[r][r_prime])
+                print(f"U_k:", U_r_rp_k[r][r_prime])
 
 
 def S_r_rp(r: int, rp: int):
@@ -630,195 +471,9 @@ def S_r_rp(r: int, rp: int):
     S = 0
     for n_ in generate_admissible_matrices_fixed_r_prime(1, r, rp, False):
         lower, upper = get_plane_intercept_bounds(rp - r * n_)
-        S += upper - lower + 2
+        S += upper - lower
 
     return S
-
-
-# utils
-def check_shifted_list(list1, list2):
-    if len(list1) != len(list2):
-        return -1
-    for i in range(len(list1)):
-        if list1 == list2:
-            return i
-        list2 = list2[1:] + [list2[0]]
-    return -1
-
-
-def count_bounds_mod_r_n1(max_r: int, verbose=False):
-    """
-    Count all planes that intersect with the simplex.
-
-    Returns:
-    --------
-    planes : list
-        List of all directing vectors and its possible intercepts.
-    """
-    n = 1
-    last_r = 1
-    # Check if file exists
-    if f"bounds_mod_r_n1.csv" in os.listdir("data"):
-        data = pd.read_csv(
-            f"data/bounds_mod_r_n1.csv", quotechar='"', skipinitialspace=True
-        )
-        if data["r"].max() >= max_r:
-            print("Data already computed!")
-            return
-        else:
-            last_r = data["r"].max()
-    else:
-        # Create a new file in data folder
-        with open(f"data/bounds_mod_r_n1.csv", "w") as file:
-            file.write("r, L_k, U_k, S/r, S\n")
-
-    for r in range(last_r + 1, max_r + 1):
-        if verbose:
-            print(f"Counting bounds for n={n}, r={r}")
-
-        U_k, L_k = [0] * r, [0] * r
-        for r_prime in range(1, r):
-            for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
-                n_ = n_[:, 1:]
-                lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-                L_k[lower % r] += 1
-                U_k[upper % r] += 1
-
-        S = calculate_S(n, r)
-
-        with open(f"data/bounds_mod_r_n1.csv", "a") as file:
-            file.write(f"""{r}, "{L_k}", "{U_k}", {S//r}, {S}\n""")
-
-        if verbose:
-            print(f"L_k:", L_k)
-            print(f"U_k:", U_k)
-            print(f"S/r:", S // r)
-            print(f"S:", S)
-
-
-def count_bounds_mod_r_n1_rp(max_r: int, verbose=False):
-    """ """
-    n = 1
-    last_r = 1
-    # Check if file exists
-    if f"bounds_mod_r_n1_rp.txt" in os.listdir("data"):
-        lines = open(f"data/bounds_mod_r_n1_rp.txt", "r").readlines()
-        last_line = lines.pop()
-        while "r=" not in last_line:
-            last_line = lines.pop()
-        last_r = int(last_line.split(",")[0].split("=")[1])
-        last_rp = int(last_line.split(",")[1].split("=")[1])
-        assert last_rp == last_r - 1, "Last r' is not last r - 1! File is corrupted!"
-        if last_r >= max_r:
-            print("Data already computed!")
-            return
-    else:
-        # Create a new empty file in data folder
-        with open(f"data/bounds_mod_r_n1_rp.txt", "w") as file:
-            file.write("Bounds for n=1\n")
-
-    U_r_rp_k, L_r_rp_k = {}, {}
-    for r in range(last_r + 1, max_r + 1):
-        if verbose:
-            print(f"Counting bounds for n={n}, r={r}")
-
-        U_r_rp_k[r], L_r_rp_k[r] = {}, {}
-        for r_prime in range(1, r):
-            U_r_rp_k[r][r_prime], L_r_rp_k[r][r_prime] = [0] * r, [0] * r
-            for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
-                n_ = n_[:, 1:]
-                lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-                lower, upper = lower - 1, upper + 1  # Open interval
-                L_r_rp_k[r][r_prime][lower % r] += 1
-                U_r_rp_k[r][r_prime][upper % r] += 1
-
-            # Assert my calculations
-            for k in range(r):
-                gcd_r_rp = math.gcd(r_prime, r)
-                r_choose_rp = math.comb(r, r_prime)
-                if gcd_r_rp == 1:
-                    assert L_r_rp_k[r][r_prime][k] == r_choose_rp / r
-                    assert U_r_rp_k[r][r_prime][k] == r_choose_rp / r
-                else:
-                    assert L_r_rp_k[r][r_prime][k] == (
-                        r_choose_rp / r * gcd_r_rp if k % gcd_r_rp == 0 else 0
-                    )
-                    assert U_r_rp_k[r][r_prime][k] == (
-                        r_choose_rp / r * gcd_r_rp if k % gcd_r_rp == 0 else 0
-                    )
-
-        with open(f"data/bounds_mod_r_n1_rp.txt", "a") as file:
-            for r_prime in range(1, r):
-                file.write(f"r={r}, r_prime={r_prime}\n")
-                file.write(f"L_k: {L_r_rp_k[r][r_prime]}\n")
-                file.write(f"U_k: {U_r_rp_k[r][r_prime]}\n")
-                file.write(
-                    f"Shifts: {check_shifted_list(L_r_rp_k[r][r_prime], U_r_rp_k[r][r_prime])}\n"
-                )
-
-        if verbose:
-            for r_prime in range(1, r):
-                print(f"r={r}, r_prime={r_prime}")
-                print(f"L_k:", L_r_rp_k[r][r_prime])
-                print(f"U_k:", U_r_rp_k[r][r_prime])
-                print(
-                    f"Shifts: {check_shifted_list(L_r_rp_k[r][r_prime], U_r_rp_k[r][r_prime])}"
-                )
-
-
-def print_pyramid(data):
-    for entry in data:
-        # Convert numbers to strings
-        row = [str(num) for num in entry]
-
-        # Create centered row
-        print(" ".join(row).center(80))
-
-
-def count_ranges_n1(max_r: int, verbose=False):
-    """ """
-    n = 1
-    data = []
-
-    for r in range(2, max_r + 1):
-        # for r in range(20, 30):
-        if verbose:
-            print(f"Counting ranges for n={n}, r={r}")
-
-        R_rp = [0] * (r - 1)
-        L_k, U_k = [0] * r, [0] * r
-        for r_prime in range(1, r):
-            R = 0
-            for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
-                n_ = n_[:, 1:]
-                lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-                lower, upper = lower - 1, upper + 1  # Open interval
-                R += upper - lower
-                L_k[lower % r] += 1
-                U_k[upper % r] += 1
-            gcd_r_rp = math.gcd(r, r_prime)
-            # r_choose_rp = math.comb(r + r_prime - 1, r_prime)
-            r_choose_rp = math.comb(r, r_prime)
-            r_choose_gcd = math.comb(r, gcd_r_rp)
-            gcd_r_R = math.gcd(R, r)
-            # R_rp[r_prime - 1] = R / r_choose_rp * (r - 1) * (r - 2)
-            # R_rp[r_prime - 1] = R / (r * (r - 1))
-            # R_rp[r_prime - 1] = R / (r * (r - r_prime))
-            # R_rp[r_prime - 1] = R // 2 - r_prime * math.comb(r, r_prime + 1)
-            # R_rp[r_prime - 1] = R - math.comb(r, r_prime) * gcd_r_rp
-            R_rp[r_prime - 1] = R // 2
-
-        with open(f"data/bounds_mod_r_n1.csv", "a") as file:
-            file.write(f"r={r}, R_rp={R_rp}\n")
-
-        if verbose:
-            # R_rp2 = [r_rp_ * math.gcd(r, 2) // r for r_rp_ in R_rp]
-            # print(f"R_rp={R_rp2}, gcd={math.gcd(*R_rp)}")
-            # data.append(R_rp2)
-            print(f"R_rp={R_rp}, gcd={math.gcd(*R_rp)}")
-            # print(f"L_k:", L_k)
-            # print(f"U_k:", U_k)
-    print_pyramid(data)
 
 
 if __name__ == "__main__":
@@ -839,7 +494,10 @@ if __name__ == "__main__":
     # count_ranges_n1(20, verbose=True)
 
     for n in range(1, 5):
-        print(f"n={n}: {[count_planes_efficient(n, r,True) for r in range(2, 5)]}")
+        print(f"n={n}: {[count_planes(n, r, True) for r in range(2, 5)]}")
 
     # n_planes = count_planes_efficient(1, 2, verbose=True)
     # print(n_planes)
+
+    # count_bounds_mod_r_n1_rp(10, verbose=True)
+    # explore_bounds(1, 5, verbose=True)

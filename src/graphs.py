@@ -1,11 +1,9 @@
 import numpy as np
-import cProfile
 from time import perf_counter
 import networkx as nx
-from matplotlib import pyplot as plt
 import tqdm
 import json
-
+import os
 
 try:
     from src.utils import (
@@ -24,8 +22,10 @@ except:
     from montecarlo import get_chamber_dicts_montecarlo
     from transformations import basic_transformation, generate_all_transformations
 
+OUT_FOLDER = "data/graphs/"
 
-def create_isomorphism_graph(n: int, r: int, n_alphas: int):
+
+def create_isomorphism_graph(n: int, r: int, n_alphas: int, verbose: bool = True):
     """
     Create the isomorphism graph for the given parameters.
     """
@@ -33,10 +33,11 @@ def create_isomorphism_graph(n: int, r: int, n_alphas: int):
     start_time = perf_counter()
     alpha_to_M, M_to_alpha = get_chamber_dicts_montecarlo(n, r, n_alphas)
 
-    assert len(alpha_to_M) % r == 0
-    print(
-        f"Found {len(alpha_to_M)//r} unique chambers on each d in {perf_counter() - start_time:.2f} s",
-    )
+    assert len(alpha_to_M) % r == 0, "Each d should have the same number of alphas"
+    if verbose:
+        print(
+            f"Found {len(alpha_to_M)//r} unique chambers on each d in {perf_counter() - start_time:.2f} s",
+        )
 
     start_time = perf_counter()
     G = nx.MultiDiGraph()
@@ -73,10 +74,9 @@ def create_isomorphism_graph(n: int, r: int, n_alphas: int):
 
                 # Get representative
                 if (new_M_hash, new_d) not in M_to_alpha:
-                    print("WARNING: Found new M vector")
-                    print(new_M)
-                    print(new_d)
-                    print(alphas_d[i])
+                    print(
+                        "WARNING: Found new M vector! Repeat simulation with more alphas."
+                    )
                     M_to_alpha[(new_M_hash, new_d)] = new_alpha_hash
 
                 rep_alpha_hash = M_to_alpha[(new_M_hash, new_d)]
@@ -84,12 +84,15 @@ def create_isomorphism_graph(n: int, r: int, n_alphas: int):
                 # Add edge
                 G.add_edge((alpha_hash, d), (rep_alpha_hash, new_d), transformation=bt)
 
-    print(f"Created {G} in {perf_counter() - start_time:.2f} s")
+    if verbose:
+        print(f"Created {G} in {perf_counter() - start_time:.2f} s")
 
     return G, alpha_to_M
 
 
-def get_graph_info(graph: nx.Graph, n: int, r: int, n_alphas: int) -> dict:
+def get_graph_info(
+    graph: nx.Graph, n: int, r: int, n_alphas: int, verbose: bool = True
+):
     """
     1. Number of connected components
     2. List of automorphisms of one member of each connected component
@@ -105,11 +108,11 @@ def get_graph_info(graph: nx.Graph, n: int, r: int, n_alphas: int) -> dict:
         "n_edges": graph.number_of_edges(),
     }
 
-    print(
-        "Number of connected components:", nx.number_weakly_connected_components(graph)
-    )
-
     info["n_connected_components"] = nx.number_weakly_connected_components(graph)
+    if verbose:
+        print(
+            f"Number of connected components: {info['n_connected_components']}",
+        )
 
     connected_components = {}
     for i, component in enumerate(nx.weakly_connected_components(graph)):
@@ -117,7 +120,7 @@ def get_graph_info(graph: nx.Graph, n: int, r: int, n_alphas: int) -> dict:
 
         connected_components[i] = {}
 
-        connected_components[i]["alpha"] = [
+        connected_components[i]["alpha_representative"] = [
             str(row) for row in unhash_alpha_matrix(representative[0], n, r).round(4)
         ]
         connected_components[i]["d"] = representative[1]
@@ -135,48 +138,47 @@ def get_graph_info(graph: nx.Graph, n: int, r: int, n_alphas: int) -> dict:
     return info
 
 
-def montecarlo_graph(n: int, r: int, n_alphas: int):
-    print(f"Creating isomorphism graph for n = {n}, r = {r} and n_alphas = {n_alphas}")
+def montecarlo_graph(n: int, r: int, n_alphas: int, verbose: bool = True):
+    """
+    Create the isomorphism graph for the given parameters and save it to a JSON file.
+    """
+    if verbose:
+        print(
+            f"Creating isomorphism graph for n = {n}, r = {r} and n_alphas = {n_alphas}"
+        )
     start_time = perf_counter()
-    G, _ = create_isomorphism_graph(n, r, n_alphas)
+    G, _ = create_isomorphism_graph(n, r, n_alphas, verbose=verbose)
 
     info = get_graph_info(G, n, r, n_alphas)
 
+    save_graph(info, n, r, n_alphas)
+
+    if verbose:
+        print(f"Elapsed time: {perf_counter() - start_time:.2f} s")
+
+
+def save_graph(info: dict, n: int, r: int, n_alphas: int):
+    """
+    Save the graph information to a JSON file.
+    """
+    if not os.path.exists(OUT_FOLDER):
+        os.makedirs(OUT_FOLDER)
     filename = f"graph_info_n{n}_r{r}_n_alphas{n_alphas}.json"
-
-    with open("data/" + filename, "w") as f:
+    out_path = os.path.join(OUT_FOLDER, filename)
+    with open(out_path, "w") as f:
         json.dump(info, f, indent=4)
-
-    print(f"Elapsed time: {perf_counter() - start_time:.2f} s")
 
 
 def main():
     # Stats of the graph (number of nodes, edges, connected components, etc.)
-    n, r = 5, 2
+    n, r = 4, 2
     n_alphas = 100000
 
-    G, _ = create_isomorphism_graph(n, r, n_alphas)
-    print(G)
+    G, _ = create_isomorphism_graph(n, r, n_alphas, verbose=True)
 
-    info = get_graph_info(G, n, r, n_alphas)
-
-    filename = f"graph_info_n{n}_r{r}_n_alphas{n_alphas}.json"
-
-    with open("data/" + filename, "w") as f:
-        json.dump(info, f, indent=4)
-
-
-def count_automorphisms(alpha: np.ndarray, d: int):
-    M = calculate_M_vector(alpha[np.newaxis, :], d)[0]
-
-    n_automorphisms = 0
-    for bt in generate_all_transformations(alpha.shape[0], alpha.shape[1]):
-        new_alphas, new_d = basic_transformation(alpha[np.newaxis, :], d, *bt)
-        new_M = calculate_M_vector(new_alphas, new_d)[0]
-        if np.allclose(M, new_M) and d == new_d:
-            n_automorphisms += 1
-
-    return n_automorphisms
+    # Save the graph
+    info = get_graph_info(G, n, r, n_alphas, verbose=True)
+    save_graph(info, n, r, n_alphas)
 
 
 if __name__ == "__main__":

@@ -2,28 +2,43 @@ import os
 import tqdm
 import json
 from time import perf_counter
-import cProfile
 
 
 try:
-    from src.tree import TreeNode, compute_tree, load_tree
+    from src.tree import (
+        TreeNode,
+        compute_tree,
+        load_tree,
+        OUT_FOLDER as TREE_OUT_FOLDER,
+    )
     from src.transformations import (
-        generate_all_d0_transformations,
+        generate_d_invariant_transformations,
         basic_transformation,
     )
 except ImportError:
-    from tree import TreeNode, compute_tree, load_tree
+    from tree import TreeNode, compute_tree, load_tree, OUT_FOLDER as TREE_OUT_FOLDER
     from transformations import (
-        generate_all_d0_transformations,
+        generate_d_invariant_transformations,
         basic_transformation,
     )
 
+OUT_FOLDER = "data/morphs/"
 
-def get_chambers_nodes(root: TreeNode) -> list[TreeNode]:
+
+def get_chamber_nodes(root: TreeNode) -> list[TreeNode]:
     """
-    Traverse the tree and get all chambers and its representative alpha.
+    Traverse the tree and get all chambers (leaf nodes).
+
+    Parameters
+    ----------
+    root : TreeNode
+        The root of the tree.
+
+    Returns
+    -------
+    list[TreeNode]
+        A list of all leaf nodes in the tree.
     """
-    # Traverse tree and count number of nodes and leaf nodes
     chamber_nodes = []
     queue = [root]
     while queue:
@@ -36,7 +51,23 @@ def get_chambers_nodes(root: TreeNode) -> list[TreeNode]:
 
 def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) -> dict:
     """
-    Get conected components (isomorphisims), automorphisms and other information.
+    Get isomorphisim classes (connected components) and all their automorphisms.
+
+    Parameters
+    ----------
+    root : TreeNode
+        The root of the tree.
+    chamber_nodes : list[TreeNode]
+        A list of all leaf nodes in the tree.
+    n : int
+        The number of vertices in the graph.
+    r : int
+        The number of colors in the graph.
+
+    Returns
+    -------
+    dict
+        A dictionary containing all the connected components and their automorphisms.
     """
     graph_info = {
         "n": n,
@@ -59,10 +90,9 @@ def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) ->
             }
             alpha_rep = node.alpha_representative(n, r)[None, :, :]
             neighbors: set[TreeNode] = set()
-            for bt in generate_all_d0_transformations(n, r):
-                new_alpha, new_d = basic_transformation(alpha_rep, 0, *bt)
+            for bt in generate_d_invariant_transformations(n, r, 0):
+                new_alpha, _ = basic_transformation(alpha_rep, 0, *bt)
                 new_alpha[0] -= new_alpha[0, :, 0][:, None]
-                assert new_d == 0
                 new_centroid = new_alpha[0, :, 1:].flatten()
                 new_node = root.classify(new_centroid)
 
@@ -81,28 +111,42 @@ def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) ->
     return graph_info
 
 
-def morph_info(n: int, r: int, use_mp: bool, num_workers: int) -> dict:
-    print("Calculating connected components for n =", n, "and r =", r)
+def morph_info(n: int, r: int, verbose: bool = True) -> dict:
+    """
+    Get isomorphisim classes (connected components) and all their automorphisms.
+    """
+    if verbose:
+        print("Calculating connected components for n =", n, "and r =", r)
     start_time = perf_counter()
 
-    if os.path.exists(f"data/tree_n{n}_r{r}.json"):
-        print("Using precomputed tree!")
-        root = load_tree(f"data/tree_n{n}_r{r}.json")
+    tree_path = os.path.join(TREE_OUT_FOLDER, f"tree_n{n}_r{r}.json")
+    if os.path.exists(tree_path):
+        if verbose:
+            print("Loading precomputed tree!")
+        root = load_tree(tree_path)
     else:
-        root = compute_tree(n, r, use_mp, num_workers)
-    chamber_nodes = get_chambers_nodes(root)
+        root = compute_tree(n, r, verbose=verbose)
 
+    chamber_nodes = get_chamber_nodes(root)
     graph_info = get_morphs(root, chamber_nodes, n, r)
+
+    if verbose:
+        print(
+            f"Found {graph_info['n_connected_components']} connected components in {perf_counter() - start_time:.2f} s"
+        )
+        print("Saving morph info...")
 
     start_save = perf_counter()
     filename = f"morph_info_n{n}_r{r}.json"
-    with open("data/" + filename, "w") as f:
-        json.dump(graph_info, f, indent=4)
-    print(f"Saved morph info in {perf_counter() - start_save:.2f} s")
+    if not os.path.exists(OUT_FOLDER):
+        os.makedirs(OUT_FOLDER)
 
-    print(
-        f"Found {graph_info['n_connected_components']} connected components in {perf_counter() - start_time:.2f} s"
-    )
+    out_path = os.path.join(OUT_FOLDER, filename)
+    with open(out_path, "w") as f:
+        json.dump(graph_info, f, indent=4)
+
+    if verbose:
+        print(f"Saved morph info in {perf_counter() - start_save:.2f} s")
 
 
 def main():
@@ -112,7 +156,7 @@ def main():
     root = compute_tree(n, r)
     # root = load_tree("data/tree_n5_r2.json")
     start_time = perf_counter()
-    chamber_nodes = get_chambers_nodes(root)
+    chamber_nodes = get_chamber_nodes(root)
     print(f"Got chamber nodes in {perf_counter() - start_time:.2f} s")
     start_time = perf_counter()
     graph_info = get_morphs(root, chamber_nodes, n, r)
@@ -129,30 +173,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    # cProfile.run("main()", sort="cumulative")
-    # n, r = 6, 2
-    # root = compute_tree(n, r)
-    # chamber_nodes = get_chambers_nodes(root)
-    # # print([node.alpha_representative(n, r) for node in chamber_nodes])
-    # graph_info = get_morphs(root, chamber_nodes, n, r)
-    # print(
-    #     graph_info["n_connected_components"],
-    #     len(graph_info["connected_components"][0]["automorphisms"]),
-    #     len(graph_info["connected_components"][1]["automorphisms"]),
-    # )
-    # from pprint import pprint
-
-    # pprint(graph_info, sort_dicts=False)
-
-    # import numpy as np
-
-    # alpha = np.array([[0.0, 0.75], [0.0, 0.25], [0.0, 0.25]])
-    # bt = ((0, 1, 2), -1, (0, 1, 1))
-
-    # new_alpha, new_d = basic_transformation(alpha[np.newaxis, :], 0, *bt)
-    # new_alpha[0] -= new_alpha[0, :, 0][:, None]
-
-    # print(new_alpha, new_d)
-
-    # print(root.classify(alpha[:, 1:].flatten()))
-    # print(root.classify(new_alpha[0, :, 1:].flatten()))

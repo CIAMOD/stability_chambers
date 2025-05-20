@@ -6,17 +6,56 @@ from time import perf_counter
 from matplotlib import pyplot as plt
 from tqdm import tqdm
 import os
-from pprint import pprint
-import cProfile
-import memory_profiler
 
 try:
     from src.utils import *
 except:
     from utils import *
 
+OUT_FOLDER = "./data/montecarlo"
 
-def plot_rel_vols(n: int, r: int, n_alphas: int, chambers: list):
+
+def generate_random_alpha_chunks(
+    n_alphas: int, n: int, r: int, chunk_size: int, make_epsilons: bool = True
+):
+    """
+    Generate n_alphas random alpha matrices in chunks to avoid memory overflow.
+
+    Parameters
+    ----------
+    n : int
+        Number of points
+    r : int
+        Rank of the matrix
+    n_alphas : int
+        Number of random alpha matrices to generate
+    n_chunks : int
+        Number of chunks to generate
+
+    Returns
+    -------
+    Iterator[np.ndarray]
+        Iterator of alpha matrices chunks of shape (chunk_size, n, r) containing the
+        random alpha matrices.
+    """
+
+    assert 0 < n_alphas
+    assert 0 < n and 1 < r
+    assert 0 < chunk_size <= n_alphas
+
+    n_chunks = math.ceil(n_alphas / chunk_size)
+
+    # Generate N-1 chunks
+    for _ in range(n_chunks - 1):
+        yield get_random_alpha_matrices(chunk_size, n, r, make_epsilons)
+
+    # Last chunk
+    yield get_random_alpha_matrices(
+        n_alphas - (n_chunks - 1) * chunk_size, n, r, make_epsilons
+    )
+
+
+def get_rel_vols_plot(n: int, r: int, n_alphas: int, chambers: list):
     """
     Relative volume of the chambers plot. Used to visually
     identify clusters of chambers.
@@ -43,6 +82,59 @@ def plot_rel_vols(n: int, r: int, n_alphas: int, chambers: list):
     plt.legend(loc="upper left")
 
     return fig
+
+
+def get_efficient_chunk_sizes(n, r, n_alphas):
+    """
+    Find the number of alpha and N chunks that maximaze the memory usage
+    and minimize the time.
+    Returns
+    -------
+    tuple:
+        alpha_chunk_size : int
+        N_chunk_size : int
+    """
+    # Maximum memory usage of a M_chunk (M vectors for a given chunk of alpha matrices)
+    MAX_MEM_USAGE_TOTAL_BYTES = 500_000_000
+
+    S = calculate_S(n, r)
+
+    if S == 0:
+        return 1, 1
+
+    # Check if single M vector exceeds the memory capacity
+    assert (
+        S * FLOAT_BYTES <= MAX_MEM_USAGE_TOTAL_BYTES
+    ), f"A single M vector exceeds the memory capacity: {(S * FLOAT_BYTES) // 1000000} > {MAX_MEM_USAGE_TOTAL_BYTES//1000000} MB"
+
+    MAX_MEM_USAGE_PER_CHUNK_BYTES = 100_000_000
+
+    # Fill a chunk with 100Mb resembling a square matrix as much as possible.
+    x = math.floor(math.sqrt(MAX_MEM_USAGE_PER_CHUNK_BYTES / FLOAT_BYTES))
+    if x > min(n_alphas, S):
+        x = min(n_alphas, S)
+
+        mem_usage_square_bytes = x**2 * FLOAT_BYTES
+        free_mem_usage_bytes = MAX_MEM_USAGE_PER_CHUNK_BYTES - mem_usage_square_bytes
+
+        if x == n_alphas:
+            alpha_chunk_size = x
+            extra_size = min(
+                S - x,
+                math.floor(free_mem_usage_bytes / (x * FLOAT_BYTES)),
+            )
+            N_chunk_size = x + extra_size
+            return alpha_chunk_size, N_chunk_size
+        else:
+            N_chunk_size = x
+            extra_size = min(
+                n_alphas - x,
+                math.floor(free_mem_usage_bytes / (N_chunk_size * FLOAT_BYTES)),
+            )
+            alpha_chunk_size = x + extra_size
+            return alpha_chunk_size, N_chunk_size
+    else:
+        return x, x
 
 
 def min_bound_chambers_chunks_N_alphas(
@@ -173,9 +265,10 @@ def min_bound_chambers(
     rs: int | list[int],
     ds: int | list[int] | None,
     n_alphas: int,
-    out_file: str = None,
-    show_plots: bool = False,
-) -> dict:
+    out_filename: str = None,
+    save_plots: bool = False,
+    verbose: bool = False,
+) -> None:
     """
     For each n, r, d bomb chamber to find the minimum number of chambers.
     Write the results to a csv file.
@@ -190,12 +283,12 @@ def min_bound_chambers(
         Degree of the bundle. If None, it will be calculated for all possible values.
     n_alphas : int
         Number of random alpha matrices to generate
-    out_file : str
+    out_filename : str
         Output file name
 
     Returns
     -------
-    chambers_dict : dict
+    None
     """
     ns = [ns] if isinstance(ns, int) else list(ns)
     rs = [rs] if isinstance(rs, int) else list(rs)
@@ -208,20 +301,20 @@ def min_bound_chambers(
     assert n_alphas is not None and 0 < n_alphas
 
     # Check if data folder exists
-    if not os.path.exists("data"):
-        os.makedirs("data")
+    if not os.path.exists(OUT_FOLDER):
+        os.makedirs(OUT_FOLDER)
 
     # Set the output file name
-    if out_file is None:
+    if out_filename is None:
         ns_pretty = ns if len(ns) > 1 else ns[0]
         rs_pretty = rs if len(rs) > 1 else rs[0]
         ds_string = "" if ds is None else f"_d{list(ds) if len(ds)>1 else ds[0]}"
-        out_file = (
+        out_filename = (
             f"min_chambers_n{ns_pretty}_r{rs_pretty}{ds_string}_n_alphas_{n_alphas}.csv"
         )
 
     # Check if the output file already exists
-    out_path = f"./data/{out_file}"
+    out_path = os.path.join(OUT_FOLDER, out_filename)
     if os.path.exists(out_path):
         print("WARNING: The output file already exists. Results will not be saved.")
         out_path = None
@@ -229,7 +322,6 @@ def min_bound_chambers(
     # For each n, r, d bomb chamber to find the minimum number of chambers
     data_list: list[tuple] = []
     total_time = 0
-    chambers_dict = {}
     for n, r in itertools.product(ns, rs):
         chambers_counts = []
         chambers_lists = []
@@ -249,23 +341,22 @@ def min_bound_chambers(
             )
             chambers_counts.append(n_chambers)
             chambers_lists.append(chambers)
-            # chambers_dict[(n, r, d)] = [
-            #     list(unhash_M_vector(m_hash)) for m_hash in chambers.keys()
-            # ]
 
         elapsed_time = perf_counter() - start
 
         # Write the results to the output file
         data_list.append((n, r, chambers_counts, elapsed_time))
-        print(
-            f"n: {n}, r: {r}, n_chambers: {chambers_counts}, time: {elapsed_time:.2f} s"
-        )
+        if verbose:
+            print(
+                f"n: {n}, r: {r}, n_chambers: {chambers_counts}, time: {elapsed_time:.2f} s"
+            )
 
         # Plot the chambers relative volumes
-        if show_plots:
-            fig = plot_rel_vols(n, r, n_alphas, chambers_lists)
-            plt.show()
-            fig.savefig(f"./images/rel_vols_n{n}_r{r}_{n_alphas}.png")
+        if save_plots:
+            fig = get_rel_vols_plot(n, r, n_alphas, chambers_lists)
+            plot_path = os.path.join(OUT_FOLDER, f"rel_vols_n{n}_r{r}_{n_alphas}.png")
+            fig.savefig(plot_path)
+            plt.close(fig)
 
         total_time += elapsed_time
 
@@ -277,7 +368,6 @@ def min_bound_chambers(
                 f.write(f"{data[0]},{data[1]},{data[2]},{data[3]:.2f}\n")
 
     print(f"Total time: {total_time:.2f} s")
-    return chambers_dict
 
 
 # graphs
@@ -305,17 +395,11 @@ def get_chamber_dicts_montecarlo(n: int, r: int, n_alphas: int) -> tuple[dict, d
     return alpha_to_M, M_to_alpha
 
 
-@memory_profiler.profile
 def main():
-    n, r, d = 6, 2, None
-    n_alphas = 1000000
-    chambers_dict = min_bound_chambers(
-        n,
-        r,
-        d,
-        n_alphas,
-        show_plots=False,
-    )
+    n, r, d = 3, 2, None
+    n_alphas = 10000
+    chambers_dict = min_bound_chambers(n, r, d, n_alphas, show_plots=True, verbose=True)
+    print(chambers_dict)
     # pprint(chambers_dict, width=143)
 
 
