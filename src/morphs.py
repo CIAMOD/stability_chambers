@@ -119,11 +119,12 @@ def morph_info(n: int, r: int, verbose: bool = True) -> dict:
         print("Calculating connected components for n =", n, "and r =", r)
     start_time = perf_counter()
 
-    tree_path = os.path.join(TREE_OUT_FOLDER, f"tree_n{n}_r{r}.json")
+    tree_filename = f"tree_n{n}_r{r}.json"
+    tree_path = os.path.join(TREE_OUT_FOLDER, tree_filename)
     if os.path.exists(tree_path):
         if verbose:
             print("Loading precomputed tree!")
-        root = load_tree(tree_path)
+        root = load_tree(tree_filename)
     else:
         root = compute_tree(n, r, verbose=verbose)
 

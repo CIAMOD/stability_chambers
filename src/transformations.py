@@ -8,9 +8,9 @@ def pullback(alphas: np.ndarray, d: np.array, sigma: list[int] | tuple[int]):
     Parameters
     ----------
     alphas : np.ndarray
-        Alpha matrices of shape [*, n, r]
+        System of weighrs with shape [BATCH, n, r]
     d : np.array
-        Degree of the each bundle. Shape [*] same as alphas
+        Degree of the each bundle. Shape [D] same as alphas
     sigma : list
         List of length n with permutations of the alphas
 
@@ -192,20 +192,3 @@ if __name__ == "__main__":
 
     print("Dual operation")
     print(dualization(alpha, d))
-
-    # print("All possible transformations")
-    # for t in generate_all_transformations(2, 4):
-    #     print(t)
-
-    # import timeit
-
-    # alpha = np.arange(16).reshape(4, 4)
-    # H = [1, 3, 2, 0]
-    # # alpha = alpha.copy()
-
-    # # print(shift_rows2(alpha, H))
-    # shift_rows2(alpha, H)
-    # # assert np.allclose(shift_rows(alpha, H), shift_rows2(alpha, H))
-
-    # t = timeit.timeit(lambda: shift_rows2(alpha, H), number=10000)
-    # print(t)

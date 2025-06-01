@@ -1,0 +1,31 @@
+{
+    "n": 2,
+    "r": 3,
+    "n_connected_components": 2,
+    "connected_components": [
+        {
+            "alpha_representative": [
+                "[0.  0.7 0.8]",
+                "[0.  0.1 0.3]"
+            ],
+            "n_neighbors": 5,
+            "n_automorphisms": 2,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))",
+                "((1, 0), 1, (2, 1))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0.  0.2 0.7]",
+                "[0.  0.2 0.7]"
+            ],
+            "n_neighbors": 5,
+            "n_automorphisms": 2,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))",
+                "((1, 0), 1, (0, 0))"
+            ]
+        }
+    ]
+}

@@ -229,7 +229,7 @@ def build_tree(simplex: Polytope, candidate_hyperplanes: list) -> tuple[TreeNode
     queue = [root]
 
     n_chambers: int = 0
-
+    prev_chambers = 0
     while queue:
         node = queue.pop()
 
@@ -241,6 +241,9 @@ def build_tree(simplex: Polytope, candidate_hyperplanes: list) -> tuple[TreeNode
             node.centroid
             node.clean()
             n_chambers += 1  # Count leaf nodes
+            if prev_chambers != n_chambers and n_chambers % 1000 == 0:
+                print(f"Found {n_chambers} chambers.")
+                prev_chambers = n_chambers
             continue
 
         node.clean()
@@ -253,7 +256,7 @@ def build_tree(simplex: Polytope, candidate_hyperplanes: list) -> tuple[TreeNode
     return root, n_chambers
 
 
-def compute_tree(n: int, r: int, verbose: bool = True) -> None:
+def compute_tree(n: int, r: int, verbose: bool = True) -> TreeNode:
     """
     Compute and save the tree of polytopes for a given n and r.
     """
@@ -276,6 +279,8 @@ def compute_tree(n: int, r: int, verbose: bool = True) -> None:
     save_tree(root, f"tree_n{n}_r{r}.json")
     if verbose:
         print(f"Saved tree in {perf_counter() - start_save:.2f} s")
+
+    return root
 
 
 def save_tree(root: TreeNode, filename: str):
@@ -304,7 +309,7 @@ def save_tree(root: TreeNode, filename: str):
                 ),
                 "parent_idx": node.parent.index if node.parent is not None else None,
                 "centroid": (
-                    str(node.centroid.tolist()) if node.polytope is not None else None
+                    str(node.centroid.tolist()) if node._centroid is not None else None
                 ),
             }
         )
@@ -364,13 +369,13 @@ def load_tree(filename: str) -> TreeNode:
 
 # @memory_profiler.profile
 def main():
-    n, r = 1, 7
+    n, r = 6, 2
     _ = compute_tree(n, r)
 
 
 def test_load_tree(n: int, r: int):
     root = compute_tree(n, r)
-    filename = f"data/test_tree_n{n}_r{r}.json"
+    filename = f"test_tree_n{n}_r{r}.json"
     save_tree(root, filename)
     root2 = load_tree(filename)
 
@@ -403,5 +408,5 @@ def test_load_tree(n: int, r: int):
 
 
 if __name__ == "__main__":
-    # main()
-    test_load_tree(3, 2)
+    main()
+    # test_load_tree(3, 2)

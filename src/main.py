@@ -8,13 +8,13 @@ try:
     from src.tree import compute_tree
     from src.graphs import montecarlo_graph
     from src.morphs import morph_info
-    from src.utils import count_planes, count_bounds_mod_r_n1
+    from src.utils import count_planes, explore_intercept_bounds_mod_r_n1_rp
 except:
     from montecarlo import min_bound_chambers
     from tree import compute_tree
     from graphs import montecarlo_graph
     from morphs import morph_info
-    from utils import count_planes, count_bounds_mod_r_n1
+    from utils import count_planes, explore_intercept_bounds_mod_r_n1_rp
 
 
 def main():
@@ -111,10 +111,10 @@ def main():
         help="Rank",
     )
     parser_compute_tree.add_argument(
-        "-w",
-        "--num_workers",
-        type=int,
-        help="Number of workers",
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Verbose output",
     )
 
     # Subparser for count_planes
@@ -132,13 +132,19 @@ def main():
         type=int,
         help="Rank",
     )
-
-    # Subparser for count_bounds_mod_r_n1
-    parser_count_bounds_mod_r_n1 = subparsers.add_parser(
-        "count_bounds",
-        help="Count the number of bounds modulo r-1",
+    parser_count_planes.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Verbose output",
     )
-    parser_count_bounds_mod_r_n1.add_argument(
+
+    # Subparser for explore_intercept_bounds_mod_r_n1_rp
+    parser_explore_intercept_bounds_mod_r_n1_rp = subparsers.add_parser(
+        "count_bounds",
+        help="Print the number of upper and lower bounds for each k mod r and n=1",
+    )
+    parser_explore_intercept_bounds_mod_r_n1_rp.add_argument(
         "-r",
         type=int,
         help="Max rank",
@@ -153,11 +159,11 @@ def main():
     elif args.subparser_name == "montecarlo_graph":
         montecarlo_graph(args.n, args.r, args.n_alphas)
     elif args.subparser_name == "morph_info":
-        morph_info(args.n, args.r, args.num_workers > 1, args.num_workers)
+        morph_info(args.n, args.r, verbose=args.verbose)
     elif args.subparser_name == "count_planes":
-        count_planes(args.n, args.r, verbose=True)
+        count_planes(args.n, args.r, verbose=args.verbose)
     elif args.subparser_name == "count_bounds":
-        count_bounds_mod_r_n1(args.r, verbose=True)
+        explore_intercept_bounds_mod_r_n1_rp(args.r, verbose=True)
     else:
         parser.print_help()
         sys.exit(1)

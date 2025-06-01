@@ -366,12 +366,12 @@ def count_planes(n: int, r: int, verbose=False):
         List of all directing vectors and its possible intercepts.
     """
     if verbose:
-        print(f"Counting planes for n={n}, r={r}")
+        print(f"Counting intersecting planes for n={n}, r={r}")
 
     n_planes = 0
     for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
         if verbose:
-            print(f"r_prime={r_prime}")
+            print(f" r_prime={r_prime}")
         n_planes_rp = 0
         for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, True):
             n_ = n_[:, 1:]
@@ -380,12 +380,12 @@ def count_planes(n: int, r: int, verbose=False):
             n_planes_rp += mr
 
         if verbose:
-            print(f"Number of planes: {n_planes_rp}")
+            print(f"    Number of planes: {n_planes_rp}")
 
         n_planes += n_planes_rp
 
     if verbose:
-        print(f"Total number of planes: {n_planes}")
+        print(f"Found {n_planes} planes in total.")
 
     return n_planes
 
@@ -493,8 +493,8 @@ if __name__ == "__main__":
     # count_bounds_mod_r_n1_rp(25, verbose=True)
     # count_ranges_n1(20, verbose=True)
 
-    for n in range(1, 5):
-        print(f"n={n}: {[count_planes(n, r, True) for r in range(2, 5)]}")
+    for n in range(1, 8 + 1):
+        print(f"n={n}: {[count_planes(n, r, False) for r in range(2, 10-n+1)]}")
 
     # n_planes = count_planes_efficient(1, 2, verbose=True)
     # print(n_planes)

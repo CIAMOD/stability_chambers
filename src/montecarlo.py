@@ -265,7 +265,6 @@ def min_bound_chambers(
     rs: int | list[int],
     ds: int | list[int] | None,
     n_alphas: int,
-    out_filename: str = None,
     save_plots: bool = False,
     verbose: bool = False,
 ) -> None:
@@ -283,8 +282,6 @@ def min_bound_chambers(
         Degree of the bundle. If None, it will be calculated for all possible values.
     n_alphas : int
         Number of random alpha matrices to generate
-    out_filename : str
-        Output file name
 
     Returns
     -------
@@ -305,13 +302,12 @@ def min_bound_chambers(
         os.makedirs(OUT_FOLDER)
 
     # Set the output file name
-    if out_filename is None:
-        ns_pretty = ns if len(ns) > 1 else ns[0]
-        rs_pretty = rs if len(rs) > 1 else rs[0]
-        ds_string = "" if ds is None else f"_d{list(ds) if len(ds)>1 else ds[0]}"
-        out_filename = (
-            f"min_chambers_n{ns_pretty}_r{rs_pretty}{ds_string}_n_alphas_{n_alphas}.csv"
-        )
+    ns_pretty = ns if len(ns) > 1 else ns[0]
+    rs_pretty = rs if len(rs) > 1 else rs[0]
+    ds_string = "" if ds is None else f"_d{list(ds) if len(ds)>1 else ds[0]}"
+    out_filename = (
+        f"min_chambers_n{ns_pretty}_r{rs_pretty}{ds_string}_n_alphas_{n_alphas}.csv"
+    )
 
     # Check if the output file already exists
     out_path = os.path.join(OUT_FOLDER, out_filename)
@@ -396,10 +392,10 @@ def get_chamber_dicts_montecarlo(n: int, r: int, n_alphas: int) -> tuple[dict, d
 
 
 def main():
-    n, r, d = 3, 2, None
-    n_alphas = 10000
-    chambers_dict = min_bound_chambers(n, r, d, n_alphas, show_plots=True, verbose=True)
-    print(chambers_dict)
+    n, r, d = 6, 2, 0
+    n_alphas = 10000000
+    chambers_dict = min_bound_chambers(n, r, d, n_alphas, save_plots=True, verbose=True)
+    # print(chambers_dict)
     # pprint(chambers_dict, width=143)
 
 

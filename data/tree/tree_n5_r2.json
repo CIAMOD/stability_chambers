@@ -1,0 +1,4910 @@
+{
+    "n_leaves": 409,
+    "n_nodes": 817,
+    "max_depth": 18,
+    "avg_depth": 11.18,
+    "tree": [
+        {
+            "depth": 0,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 0)",
+            "parent_idx": null,
+            "centroid": null
+        },
+        {
+            "depth": 1,
+            "cut_hyperplane": "([1, -1, 1, -1, 1], 0)",
+            "parent_idx": 0,
+            "centroid": null
+        },
+        {
+            "depth": 2,
+            "cut_hyperplane": "([1, 1, 1, 1, 1], 2)",
+            "parent_idx": 1,
+            "centroid": null
+        },
+        {
+            "depth": 3,
+            "cut_hyperplane": "([1, 1, -1, -1, -1], 0)",
+            "parent_idx": 2,
+            "centroid": null
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 3,
+            "centroid": null
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, -1, 1, -1, -1], 0)",
+            "parent_idx": 4,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 5,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 6,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 7,
+            "centroid": "[0.9166666666666666, 0.5, 0.5, 0.5, 0.08333333333333333]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 7,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 9,
+            "centroid": "[0.9444444444444443, 0.6944444444444443, 0.6944444444444443, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 9,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.611111111111111, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 6,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 2)",
+            "parent_idx": 12,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 13,
+            "centroid": "[0.8333333333333334, 0.8333333333333334, 0.8333333333333334, 0.16666666666666666, 0.16666666666666666]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 13,
+            "centroid": "[0.7777777777777777, 0.7777777777777777, 0.7777777777777777, 0.2222222222222222, 0.2222222222222222]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 12,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.6944444444444443, 0.3055555555555555, 0.05555555555555555]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 5,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 17,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 18,
+            "centroid": "[0.9444444444444443, 0.6944444444444443, 0.3055555555555555, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 18,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.38888888888888884, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 17,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 21,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 22,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 23,
+            "centroid": "[0.9166666666666666, 0.9166666666666666, 0.5, 0.5, 0.5]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 23,
+            "centroid": "[0.861111111111111, 0.861111111111111, 0.611111111111111, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 22,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 26,
+            "centroid": "[0.861111111111111, 0.861111111111111, 0.38888888888888884, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 26,
+            "centroid": "[0.7619047619047619, 0.7619047619047619, 0.5, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 21,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 29,
+            "centroid": "[0.6944444444444443, 0.9444444444444443, 0.6944444444444443, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 29,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.611111111111111, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 4,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 32,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 33,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, 1, -1, -1], 0)",
+            "parent_idx": 34,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 35,
+            "centroid": "[0.9166666666666666, 0.5, 0.5, 0.08333333333333333, 0.5]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 35,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 37,
+            "centroid": "[0.9444444444444443, 0.6944444444444443, 0.3055555555555555, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 37,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.38888888888888884, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 2)",
+            "parent_idx": 34,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 40,
+            "centroid": "[0.8333333333333334, 0.8333333333333334, 0.16666666666666666, 0.16666666666666666, 0.8333333333333334]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 40,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 42,
+            "centroid": "[0.7777777777777777, 0.7777777777777777, 0.2222222222222222, 0.2222222222222222, 0.7777777777777777]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 42,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.3055555555555555, 0.05555555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, -1, -1], 0)",
+            "parent_idx": 33,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 45,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 46,
+            "centroid": "[0.9444444444444443, 0.3055555555555555, 0.3055555555555555, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 46,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.38888888888888884, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 45,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 49,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 50,
+            "centroid": "[0.9166666666666666, 0.5, 0.08333333333333333, 0.5, 0.5]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 50,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.13888888888888887, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 49,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 53,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 54,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.13888888888888887, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 54,
+            "centroid": "[0.7619047619047619, 0.5, 0.23809523809523808, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 53,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 57,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.05555555555555555, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 57,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.13888888888888887, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 32,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, -1, -1], 0)",
+            "parent_idx": 60,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 61,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 62,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.611111111111111, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 62,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 64,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.38888888888888884, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 64,
+            "centroid": "[0.7619047619047619, 0.5, 0.5, 0.23809523809523808, 0.23809523809523808]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 61,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 67,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 68,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.13888888888888887, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 68,
+            "centroid": "[0.7619047619047619, 0.5, 0.23809523809523808, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 67,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 71,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 72,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 73,
+            "centroid": "[0.861111111111111, 0.861111111111111, 0.38888888888888884, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 73,
+            "centroid": "[0.6944444444444443, 0.9444444444444443, 0.3055555555555555, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 72,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 76,
+            "centroid": "[0.7619047619047619, 0.7619047619047619, 0.23809523809523808, 0.5, 0.5]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 76,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.13888888888888887, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 71,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 79,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 80,
+            "centroid": "[0.7619047619047619, 0.7619047619047619, 0.5, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 80,
+            "centroid": "[0.6363636363636364, 0.6363636363636364, 0.36363636363636365, 0.36363636363636365, 0.3636363636363636]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 79,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 83,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.38888888888888884, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 83,
+            "centroid": "[0.5, 0.7619047619047619, 0.23809523809523808, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, -1, -1], 0)",
+            "parent_idx": 60,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 86,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 87,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.6944444444444443, 0.05555555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 87,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.611111111111111, 0.13888888888888887, 0.13888888888888887]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 86,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 90,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 91,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.611111111111111, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 91,
+            "centroid": "[0.5, 0.9166666666666666, 0.5, 0.08333333333333333, 0.5]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 90,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 94,
+            "centroid": "[0.5, 0.7619047619047619, 0.5, 0.23809523809523808, 0.23809523809523808]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 94,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.38888888888888884, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": "([1, -1, 1, -1, 1], 2)",
+            "parent_idx": 3,
+            "centroid": null
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": null,
+            "parent_idx": 97,
+            "centroid": "[0.8333333333333334, 0.16666666666666666, 0.8333333333333334, 0.16666666666666666, 0.8333333333333334]"
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 97,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, 1, -1, -1], 0)",
+            "parent_idx": 99,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 100,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 101,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 102,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 103,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 104,
+            "centroid": "[0.9166666666666666, 0.5, 0.9166666666666666, 0.5, 0.5]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 104,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 106,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.861111111111111, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 106,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.9444444444444443, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 103,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 109,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 110,
+            "centroid": "[0.9444444444444443, 0.3055555555555555, 0.6944444444444443, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 110,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.611111111111111, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 109,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 113,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 114,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.861111111111111, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 114,
+            "centroid": "[0.7619047619047619, 0.5, 0.7619047619047619, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 113,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.861111111111111, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 102,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 118,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 119,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 120,
+            "centroid": "[0.9166666666666666, 0.08333333333333333, 0.5, 0.5, 0.5]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 120,
+            "centroid": "[0.861111111111111, 0.13888888888888887, 0.38888888888888884, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 119,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 123,
+            "centroid": "[0.861111111111111, 0.13888888888888887, 0.611111111111111, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 123,
+            "centroid": "[0.7619047619047619, 0.23809523809523808, 0.5, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 118,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 126,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 127,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 128,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 129,
+            "centroid": "[0.9444444444444443, 0.3055555555555555, 0.6944444444444443, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 129,
+            "centroid": "[0.7777777777777777, 0.2222222222222222, 0.7777777777777777, 0.2222222222222222, 0.7777777777777777]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 128,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 132,
+            "centroid": "[0.861111111111111, 0.13888888888888887, 0.611111111111111, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 132,
+            "centroid": "[0.6944444444444443, 0.05555555555555555, 0.6944444444444443, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 127,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 135,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 136,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.611111111111111, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 136,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.6944444444444443, 0.05555555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 135,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 139,
+            "centroid": "[0.7619047619047619, 0.23809523809523808, 0.5, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 139,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.611111111111111, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 126,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 142,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 143,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 144,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.861111111111111, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 144,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.9444444444444443, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 143,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 147,
+            "centroid": "[0.7619047619047619, 0.23809523809523808, 0.7619047619047619, 0.5, 0.5]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 147,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.861111111111111, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 142,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 150,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 151,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 152,
+            "centroid": "[0.7619047619047619, 0.5, 0.7619047619047619, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 152,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.861111111111111, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 151,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 155,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.861111111111111, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 155,
+            "centroid": "[0.5, 0.5, 0.9166666666666666, 0.08333333333333333, 0.5]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 150,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 158,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 159,
+            "centroid": "[0.6363636363636364, 0.36363636363636365, 0.6363636363636364, 0.36363636363636365, 0.3636363636363636]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 159,
+            "centroid": "[0.5, 0.23809523809523808, 0.7619047619047619, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 158,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 162,
+            "centroid": "[0.5, 0.5, 0.7619047619047619, 0.23809523809523808, 0.23809523809523808]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 162,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.861111111111111, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 101,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 165,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 166,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 167,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 168,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 2)",
+            "parent_idx": 169,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 170,
+            "centroid": "[0.8333333333333334, 0.16666666666666666, 0.8333333333333334, 0.8333333333333334, 0.16666666666666666]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 170,
+            "centroid": "[0.7777777777777777, 0.2222222222222222, 0.7777777777777777, 0.7777777777777777, 0.2222222222222222]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 169,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.6944444444444443, 0.6944444444444443, 0.05555555555555555]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 168,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 174,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.9444444444444443, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 174,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.861111111111111, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 167,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 177,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 178,
+            "centroid": "[0.6944444444444443, 0.05555555555555555, 0.6944444444444443, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 178,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.611111111111111, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 177,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 181,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.861111111111111, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 181,
+            "centroid": "[0.5, 0.23809523809523808, 0.7619047619047619, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 166,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 184,
+            "centroid": "[0.5, 0.5, 0.9166666666666666, 0.5, 0.08333333333333333]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 184,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.861111111111111, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 165,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 187,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 188,
+            "centroid": "[0.5, 0.08333333333333333, 0.9166666666666666, 0.5, 0.5]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 188,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.861111111111111, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 187,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.9444444444444443, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 100,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 192,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 193,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 194,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 195,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 196,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 197,
+            "centroid": "[0.9166666666666666, 0.5, 0.5, 0.9166666666666666, 0.5]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 197,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.611111111111111, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 196,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.6944444444444443, 0.9444444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 195,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 201,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 202,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.38888888888888884, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 202,
+            "centroid": "[0.7619047619047619, 0.5, 0.5, 0.7619047619047619, 0.23809523809523808]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 201,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.611111111111111, 0.861111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 194,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 206,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 207,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 208,
+            "centroid": "[0.9444444444444443, 0.6944444444444443, 0.6944444444444443, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 208,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.861111111111111, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 207,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 211,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 212,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.611111111111111, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 212,
+            "centroid": "[0.7619047619047619, 0.5, 0.7619047619047619, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 211,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.861111111111111, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 206,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 216,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 217,
+            "centroid": "[0.861111111111111, 0.861111111111111, 0.611111111111111, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 217,
+            "centroid": "[0.7619047619047619, 0.7619047619047619, 0.5, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 216,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 220,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 221,
+            "centroid": "[0.7619047619047619, 0.7619047619047619, 0.7619047619047619, 0.5, 0.5]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 221,
+            "centroid": "[0.6363636363636364, 0.6363636363636364, 0.6363636363636364, 0.6363636363636364, 0.36363636363636365]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 220,
+            "centroid": "[0.5, 0.5, 0.7619047619047619, 0.7619047619047619, 0.23809523809523808]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 193,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 225,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 226,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.861111111111111, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 226,
+            "centroid": "[0.5, 0.7619047619047619, 0.7619047619047619, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 225,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.861111111111111, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 192,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 230,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 231,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 232,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 233,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 234,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 235,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 236,
+            "centroid": "[0.9166666666666666, 0.5, 0.5, 0.5, 0.9166666666666666]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 236,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.611111111111111, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 235,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 239,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 240,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.611111111111111, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 240,
+            "centroid": "[0.7619047619047619, 0.5, 0.7619047619047619, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 239,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 243,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.6944444444444443, 0.3055555555555555, 0.9444444444444443]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 243,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.861111111111111, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 234,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 246,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 247,
+            "centroid": "[0.861111111111111, 0.611111111111111, 0.38888888888888884, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 247,
+            "centroid": "[0.7619047619047619, 0.7619047619047619, 0.5, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 246,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 250,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 251,
+            "centroid": "[0.7619047619047619, 0.5, 0.5, 0.23809523809523808, 0.7619047619047619]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 251,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.611111111111111, 0.13888888888888887, 0.861111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 250,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 254,
+            "centroid": "[0.6363636363636364, 0.6363636363636364, 0.6363636363636364, 0.36363636363636365, 0.6363636363636364]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 254,
+            "centroid": "[0.5, 0.5, 0.7619047619047619, 0.23809523809523808, 0.7619047619047619]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 233,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 257,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 258,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 259,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 260,
+            "centroid": null
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 261,
+            "centroid": null
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 262,
+            "centroid": "[0.9444444444444443, 0.3055555555555555, 0.3055555555555555, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 262,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.38888888888888884, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 261,
+            "centroid": null
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 265,
+            "centroid": "[0.861111111111111, 0.13888888888888887, 0.38888888888888884, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 265,
+            "centroid": "[0.7619047619047619, 0.23809523809523808, 0.5, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 260,
+            "centroid": null
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 268,
+            "centroid": null
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 269,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.38888888888888884, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 269,
+            "centroid": "[0.7619047619047619, 0.5, 0.5, 0.7619047619047619, 0.7619047619047619]"
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 268,
+            "centroid": null
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 272,
+            "centroid": "[0.7619047619047619, 0.23809523809523808, 0.5, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 272,
+            "centroid": "[0.6363636363636364, 0.36363636363636365, 0.6363636363636364, 0.6363636363636364, 0.6363636363636364]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 259,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 275,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.611111111111111, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 275,
+            "centroid": "[0.5, 0.23809523809523808, 0.7619047619047619, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 258,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 278,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 279,
+            "centroid": null
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 280,
+            "centroid": null
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 281,
+            "centroid": "[0.861111111111111, 0.38888888888888884, 0.13888888888888887, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 281,
+            "centroid": "[0.7619047619047619, 0.5, 0.23809523809523808, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 280,
+            "centroid": null
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 284,
+            "centroid": "[0.7619047619047619, 0.23809523809523808, 0.23809523809523808, 0.5, 0.5]"
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 284,
+            "centroid": "[0.6363636363636364, 0.36363636363636365, 0.36363636363636365, 0.3636363636363636, 0.6363636363636364]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 279,
+            "centroid": null
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 287,
+            "centroid": null
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 288,
+            "centroid": "[0.7619047619047619, 0.5, 0.23809523809523808, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 288,
+            "centroid": "[0.6363636363636364, 0.6363636363636364, 0.36363636363636365, 0.6363636363636364, 0.6363636363636364]"
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 287,
+            "centroid": null
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 291,
+            "centroid": "[0.6363636363636364, 0.36363636363636365, 0.36363636363636365, 0.6363636363636364, 0.3636363636363636]"
+        },
+        {
+            "depth": 18,
+            "cut_hyperplane": null,
+            "parent_idx": 291,
+            "centroid": "[0.5000000000000001, 0.49999999999999994, 0.5, 0.49999999999999994, 0.49999999999999994]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 278,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 294,
+            "centroid": "[0.5, 0.23809523809523808, 0.5, 0.7619047619047619, 0.23809523809523808]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 294,
+            "centroid": "[0.36363636363636365, 0.36363636363636365, 0.6363636363636364, 0.6363636363636364, 0.36363636363636365]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 257,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 297,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 298,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.611111111111111, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 298,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 300,
+            "centroid": "[0.5, 0.23809523809523808, 0.7619047619047619, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 300,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.861111111111111, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 297,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 303,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 304,
+            "centroid": "[0.5, 0.23809523809523808, 0.5, 0.23809523809523808, 0.7619047619047619]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 304,
+            "centroid": "[0.36363636363636365, 0.36363636363636365, 0.6363636363636364, 0.36363636363636365, 0.6363636363636364]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 303,
+            "centroid": "[0.23809523809523808, 0.23809523809523808, 0.7619047619047619, 0.5, 0.5]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 232,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 308,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 309,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 310,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.3055555555555555, 0.3055555555555555, 0.9444444444444443]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 310,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.38888888888888884, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 309,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 313,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 314,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.38888888888888884, 0.13888888888888887, 0.861111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 314,
+            "centroid": "[0.5, 0.5, 0.5, 0.08333333333333333, 0.9166666666666666]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 313,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 317,
+            "centroid": "[0.5, 0.7619047619047619, 0.5, 0.23809523809523808, 0.7619047619047619]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 317,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.611111111111111, 0.13888888888888887, 0.861111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 308,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 320,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 321,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.13888888888888887, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 321,
+            "centroid": "[0.5, 0.7619047619047619, 0.23809523809523808, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 320,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 324,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 325,
+            "centroid": "[0.5, 0.5, 0.23809523809523808, 0.23809523809523808, 0.7619047619047619]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 325,
+            "centroid": "[0.36363636363636365, 0.6363636363636364, 0.36363636363636365, 0.36363636363636365, 0.6363636363636364]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 324,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 328,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.38888888888888884, 0.13888888888888887, 0.861111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 328,
+            "centroid": "[0.23809523809523808, 0.5, 0.5, 0.23809523809523808, 0.7619047619047619]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 231,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 331,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 332,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 2)",
+            "parent_idx": 333,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 334,
+            "centroid": "[0.8333333333333334, 0.16666666666666666, 0.16666666666666666, 0.8333333333333334, 0.8333333333333334]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 334,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 336,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 337,
+            "centroid": "[0.7777777777777777, 0.2222222222222222, 0.2222222222222222, 0.7777777777777777, 0.7777777777777777]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 337,
+            "centroid": "[0.6944444444444443, 0.05555555555555555, 0.3055555555555555, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 336,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 340,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.3055555555555555, 0.6944444444444443, 0.9444444444444443]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 340,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.38888888888888884, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 333,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 343,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 344,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 345,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.05555555555555555, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 345,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.13888888888888887, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 344,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 348,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.13888888888888887, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 348,
+            "centroid": "[0.5, 0.23809523809523808, 0.23809523809523808, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 343,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 351,
+            "centroid": "[0.5, 0.5, 0.08333333333333333, 0.5, 0.9166666666666666]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 351,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.13888888888888887, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 332,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 354,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 355,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 356,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 357,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.3055555555555555, 0.9444444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 357,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.38888888888888884, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 356,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 360,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.13888888888888887, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 360,
+            "centroid": "[0.5, 0.23809523809523808, 0.23809523809523808, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 355,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 363,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 364,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.38888888888888884, 0.861111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 364,
+            "centroid": null
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": null,
+            "parent_idx": 366,
+            "centroid": "[0.5, 0.5, 0.23809523809523808, 0.7619047619047619, 0.7619047619047619]"
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": null,
+            "parent_idx": 366,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.13888888888888887, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 363,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 369,
+            "centroid": "[0.5, 0.23809523809523808, 0.5, 0.7619047619047619, 0.7619047619047619]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 369,
+            "centroid": null
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": null,
+            "parent_idx": 371,
+            "centroid": "[0.36363636363636365, 0.36363636363636365, 0.36363636363636365, 0.6363636363636364, 0.6363636363636364]"
+        },
+        {
+            "depth": 17,
+            "cut_hyperplane": null,
+            "parent_idx": 371,
+            "centroid": "[0.23809523809523808, 0.5, 0.23809523809523808, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 354,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 374,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 375,
+            "centroid": "[0.5, 0.08333333333333333, 0.5, 0.9166666666666666, 0.5]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 375,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.38888888888888884, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 374,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 378,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.611111111111111, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 378,
+            "centroid": "[0.23809523809523808, 0.23809523809523808, 0.5, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 331,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 381,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 382,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 383,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 384,
+            "centroid": "[0.5, 0.08333333333333333, 0.5, 0.5, 0.9166666666666666]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 384,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.38888888888888884, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 383,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 387,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.611111111111111, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 387,
+            "centroid": "[0.23809523809523808, 0.23809523809523808, 0.5, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 382,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 390,
+            "centroid": "[0.3055555555555555, 0.05555555555555555, 0.6944444444444443, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 390,
+            "centroid": "[0.13888888888888887, 0.13888888888888887, 0.611111111111111, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 381,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 393,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.3055555555555555, 0.3055555555555555, 0.9444444444444443]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 393,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.38888888888888884, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 230,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 396,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 397,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 398,
+            "centroid": "[0.5, 0.7619047619047619, 0.7619047619047619, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 398,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.611111111111111, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 397,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 401,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.861111111111111, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 401,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.6944444444444443, 0.05555555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 396,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 404,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 405,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 406,
+            "centroid": "[0.36363636363636365, 0.6363636363636364, 0.6363636363636364, 0.36363636363636365, 0.36363636363636365]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 406,
+            "centroid": "[0.23809523809523808, 0.5, 0.7619047619047619, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 405,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 409,
+            "centroid": "[0.23809523809523808, 0.5, 0.7619047619047619, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 409,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.861111111111111, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 404,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 412,
+            "centroid": "[0.23809523809523808, 0.7619047619047619, 0.5, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 412,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.611111111111111, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, 1, -1, -1, -1], -2)",
+            "parent_idx": 99,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 415,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 416,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 417,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 418,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 419,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 420,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, 1, 1, 1], 4)",
+            "parent_idx": 421,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 422,
+            "centroid": "[0.8333333333333331, 0.8333333333333336, 0.8333333333333334, 0.8333333333333338, 0.8333333333333336]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 422,
+            "centroid": "[0.7777777777777777, 0.7777777777777777, 0.7777777777777777, 0.7777777777777777, 0.7777777777777777]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 421,
+            "centroid": "[0.6944444444444443, 0.9444444444444443, 0.6944444444444443, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 420,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 426,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.6944444444444443, 0.6944444444444443, 0.9444444444444443]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 426,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.611111111111111, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 419,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 429,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 430,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.6944444444444443, 0.9444444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 430,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.611111111111111, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 429,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 433,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.611111111111111, 0.861111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 433,
+            "centroid": "[0.5, 0.7619047619047619, 0.5, 0.7619047619047619, 0.7619047619047619]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 418,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 436,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 437,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 438,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 439,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 440,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.9444444444444443, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 440,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.861111111111111, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 439,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 443,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.861111111111111, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 443,
+            "centroid": "[0.5, 0.5, 0.7619047619047619, 0.7619047619047619, 0.7619047619047619]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 438,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 446,
+            "centroid": "[0.5, 0.5, 0.9166666666666666, 0.5, 0.9166666666666666]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 446,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.861111111111111, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 437,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 449,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 450,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 451,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.861111111111111, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 451,
+            "centroid": "[0.5, 0.9166666666666666, 0.9166666666666666, 0.5, 0.5]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 450,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 454,
+            "centroid": "[0.5, 0.7619047619047619, 0.7619047619047619, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 454,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.861111111111111, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 449,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 457,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 458,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 459,
+            "centroid": "[0.5, 0.7619047619047619, 0.7619047619047619, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 459,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.861111111111111, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 458,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 462,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.861111111111111, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 462,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.9444444444444443, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 457,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 465,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 466,
+            "centroid": "[0.3636363636363636, 0.6363636363636364, 0.6363636363636364, 0.6363636363636364, 0.6363636363636364]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 466,
+            "centroid": "[0.23809523809523808, 0.5, 0.7619047619047619, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 465,
+            "centroid": null
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 469,
+            "centroid": "[0.23809523809523808, 0.7619047619047619, 0.7619047619047619, 0.5, 0.5]"
+        },
+        {
+            "depth": 16,
+            "cut_hyperplane": null,
+            "parent_idx": 469,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.861111111111111, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 436,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 472,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 473,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 474,
+            "centroid": "[0.5, 0.5, 0.9166666666666666, 0.9166666666666666, 0.5]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 474,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 476,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.861111111111111, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 476,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.9444444444444443, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 473,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 479,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.861111111111111, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 479,
+            "centroid": null
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 481,
+            "centroid": "[0.23809523809523808, 0.5, 0.7619047619047619, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 15,
+            "cut_hyperplane": null,
+            "parent_idx": 481,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.861111111111111, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 472,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 484,
+            "centroid": null
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 485,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.9444444444444443, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 14,
+            "cut_hyperplane": null,
+            "parent_idx": 485,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.861111111111111, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 484,
+            "centroid": "[0.08333333333333333, 0.5, 0.9166666666666666, 0.5, 0.5]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 417,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 489,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 490,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 491,
+            "centroid": "[0.5, 0.9166666666666666, 0.5, 0.5, 0.9166666666666666]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 491,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.38888888888888884, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 490,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 494,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 495,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.611111111111111, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 495,
+            "centroid": "[0.3055555555555555, 0.9444444444444443, 0.6944444444444443, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 494,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 498,
+            "centroid": "[0.23809523809523808, 0.7619047619047619, 0.5, 0.5, 0.7619047619047619]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 498,
+            "centroid": "[0.13888888888888887, 0.861111111111111, 0.611111111111111, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], -2)",
+            "parent_idx": 489,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 501,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 502,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 503,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.6944444444444443, 0.3055555555555555, 0.9444444444444443]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 503,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.611111111111111, 0.38888888888888884, 0.861111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 2)",
+            "parent_idx": 502,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 506,
+            "centroid": "[0.2222222222222222, 0.7777777777777777, 0.7777777777777777, 0.2222222222222222, 0.7777777777777777]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 506,
+            "centroid": "[0.05555555555555555, 0.6944444444444443, 0.6944444444444443, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 501,
+            "centroid": "[0.16666666666666666, 0.8333333333333334, 0.8333333333333334, 0.16666666666666666, 0.8333333333333334]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 416,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 510,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 511,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 512,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 513,
+            "centroid": "[0.5, 0.5, 0.5, 0.9166666666666666, 0.9166666666666666]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 513,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.38888888888888884, 0.861111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 512,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.3055555555555555, 0.6944444444444443, 0.9444444444444443]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 511,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 517,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 518,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 519,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.611111111111111, 0.861111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 519,
+            "centroid": "[0.23809523809523808, 0.5, 0.5, 0.7619047619047619, 0.7619047619047619]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 518,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.38888888888888884, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 517,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 523,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.6944444444444443, 0.9444444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 523,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.611111111111111, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 510,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 526,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 527,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.6944444444444443, 0.6944444444444443, 0.9444444444444443]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 527,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 529,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.611111111111111, 0.611111111111111, 0.861111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 529,
+            "centroid": "[0.08333333333333333, 0.5, 0.5, 0.5, 0.9166666666666666]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 2)",
+            "parent_idx": 526,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 532,
+            "centroid": "[0.2222222222222222, 0.2222222222222222, 0.7777777777777777, 0.7777777777777777, 0.7777777777777777]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 532,
+            "centroid": "[0.05555555555555555, 0.3055555555555555, 0.6944444444444443, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": null,
+            "parent_idx": 415,
+            "centroid": "[0.16666666666666666, 0.16666666666666666, 0.8333333333333334, 0.8333333333333334, 0.8333333333333334]"
+        },
+        {
+            "depth": 3,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], 0)",
+            "parent_idx": 2,
+            "centroid": null
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": null,
+            "parent_idx": 536,
+            "centroid": "[0.8333333333333334, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666]"
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": "([1, -1, 1, -1, -1], 0)",
+            "parent_idx": 536,
+            "centroid": null
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 538,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 539,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, -1, -1, -1], 0)",
+            "parent_idx": 540,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 541,
+            "centroid": "[0.7777777777777777, 0.2222222222222222, 0.2222222222222222, 0.2222222222222222, 0.2222222222222222]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 541,
+            "centroid": "[0.6944444444444443, 0.05555555555555555, 0.3055555555555555, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, -1, -1, -1], 0)",
+            "parent_idx": 540,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 544,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.3055555555555555, 0.3055555555555555, 0.05555555555555555]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 544,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 546,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.38888888888888884, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 546,
+            "centroid": "[0.5, 0.08333333333333333, 0.5, 0.5, 0.08333333333333333]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, 1, -1, -1, -1], 0)",
+            "parent_idx": 539,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 549,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 550,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 551,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.3055555555555555, 0.05555555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 551,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.38888888888888884, 0.13888888888888887, 0.13888888888888887]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 550,
+            "centroid": "[0.5, 0.5, 0.5, 0.08333333333333333, 0.08333333333333333]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 0)",
+            "parent_idx": 549,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 555,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 556,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 557,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 558,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 559,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.38888888888888884, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 559,
+            "centroid": "[0.5, 0.23809523809523808, 0.5, 0.23809523809523808, 0.23809523809523808]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 558,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.611111111111111, 0.13888888888888887, 0.13888888888888887]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 557,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 563,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.611111111111111, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 563,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.6944444444444443, 0.3055555555555555, 0.05555555555555555]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 556,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 566,
+            "centroid": "[0.5, 0.08333333333333333, 0.5, 0.08333333333333333, 0.5]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 566,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 568,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 569,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.611111111111111, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 569,
+            "centroid": "[0.3055555555555555, 0.05555555555555555, 0.6944444444444443, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 568,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 572,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.6944444444444443, 0.05555555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 572,
+            "centroid": "[0.2222222222222222, 0.2222222222222222, 0.7777777777777777, 0.2222222222222222, 0.2222222222222222]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 555,
+            "centroid": "[0.16666666666666666, 0.16666666666666666, 0.8333333333333334, 0.16666666666666666, 0.16666666666666666]"
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, 1, -1, -1, -1], 0)",
+            "parent_idx": 538,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 576,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 577,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 578,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 579,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 580,
+            "centroid": "[0.6944444444444443, 0.3055555555555555, 0.05555555555555555, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 580,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.13888888888888887, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 579,
+            "centroid": "[0.5, 0.5, 0.08333333333333333, 0.08333333333333333, 0.5]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 578,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 584,
+            "centroid": "[0.611111111111111, 0.38888888888888884, 0.13888888888888887, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 584,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 586,
+            "centroid": "[0.5, 0.5, 0.23809523809523808, 0.23809523809523808, 0.23809523809523808]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 586,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.13888888888888887, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 577,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 589,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.38888888888888884, 0.13888888888888887, 0.13888888888888887]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 589,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.3055555555555555, 0.05555555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 576,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 592,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 593,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 594,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 595,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 596,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 597,
+            "centroid": "[0.611111111111111, 0.13888888888888887, 0.13888888888888887, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 597,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 599,
+            "centroid": "[0.5, 0.23809523809523808, 0.23809523809523808, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 599,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.38888888888888884, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 596,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 602,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 603,
+            "centroid": "[0.5, 0.23809523809523808, 0.23809523809523808, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 603,
+            "centroid": "[0.36363636363636365, 0.36363636363636365, 0.36363636363636365, 0.36363636363636365, 0.36363636363636365]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 602,
+            "centroid": "[0.23809523809523808, 0.23809523809523808, 0.5, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 595,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 607,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 608,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.38888888888888884, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 608,
+            "centroid": "[0.23809523809523808, 0.23809523809523808, 0.5, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 607,
+            "centroid": "[0.13888888888888887, 0.13888888888888887, 0.611111111111111, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 594,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 612,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 613,
+            "centroid": "[0.5, 0.08333333333333333, 0.08333333333333333, 0.5, 0.5]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 613,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 615,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.13888888888888887, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 615,
+            "centroid": "[0.3055555555555555, 0.05555555555555555, 0.3055555555555555, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 612,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 618,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 619,
+            "centroid": "[0.38888888888888884, 0.13888888888888887, 0.13888888888888887, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 619,
+            "centroid": "[0.3055555555555555, 0.05555555555555555, 0.3055555555555555, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 618,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 622,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 623,
+            "centroid": "[0.23809523809523808, 0.23809523809523808, 0.23809523809523808, 0.5, 0.5]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 623,
+            "centroid": "[0.13888888888888887, 0.13888888888888887, 0.38888888888888884, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 622,
+            "centroid": null
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 626,
+            "centroid": "[0.13888888888888887, 0.13888888888888887, 0.38888888888888884, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 13,
+            "cut_hyperplane": null,
+            "parent_idx": 626,
+            "centroid": "[0.08333333333333333, 0.08333333333333333, 0.5, 0.5, 0.5]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 593,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 629,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 630,
+            "centroid": "[0.23809523809523808, 0.5, 0.5, 0.23809523809523808, 0.23809523809523808]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 630,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.611111111111111, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 629,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 633,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.611111111111111, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 633,
+            "centroid": "[0.05555555555555555, 0.3055555555555555, 0.6944444444444443, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 592,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 636,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 637,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 638,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 639,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.13888888888888887, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 639,
+            "centroid": "[0.23809523809523808, 0.5, 0.23809523809523808, 0.23809523809523808, 0.5]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 638,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 642,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.05555555555555555, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 642,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.13888888888888887, 0.38888888888888884, 0.611111111111111]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], 0)",
+            "parent_idx": 637,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 645,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 646,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.3055555555555555, 0.05555555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 646,
+            "centroid": "[0.2222222222222222, 0.2222222222222222, 0.2222222222222222, 0.2222222222222222, 0.7777777777777777]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 645,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 649,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.38888888888888884, 0.13888888888888887, 0.611111111111111]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 649,
+            "centroid": "[0.05555555555555555, 0.3055555555555555, 0.3055555555555555, 0.3055555555555555, 0.6944444444444443]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 0)",
+            "parent_idx": 636,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 652,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.38888888888888884, 0.13888888888888887, 0.38888888888888884]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 652,
+            "centroid": "[0.08333333333333333, 0.5, 0.5, 0.08333333333333333, 0.5]"
+        },
+        {
+            "depth": 2,
+            "cut_hyperplane": "([1, 1, -1, -1, 1], 0)",
+            "parent_idx": 1,
+            "centroid": null
+        },
+        {
+            "depth": 3,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 655,
+            "centroid": null
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": "([1, 1, -1, -1, -1], 0)",
+            "parent_idx": 656,
+            "centroid": null
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 657,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 658,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 659,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, -1], 2)",
+            "parent_idx": 660,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 661,
+            "centroid": "[0.8333333333333334, 0.8333333333333334, 0.16666666666666666, 0.8333333333333334, 0.16666666666666666]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 661,
+            "centroid": "[0.7777777777777777, 0.7777777777777777, 0.2222222222222222, 0.7777777777777777, 0.2222222222222222]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 660,
+            "centroid": "[0.6944444444444443, 0.9444444444444443, 0.3055555555555555, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 659,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 665,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 666,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.05555555555555555, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 666,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.13888888888888887, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 665,
+            "centroid": "[0.5, 0.9166666666666666, 0.08333333333333333, 0.5, 0.5]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, 1, 1, 1, 1], 2)",
+            "parent_idx": 658,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 670,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 671,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 672,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.3055555555555555, 0.6944444444444443, 0.05555555555555555]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 672,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 674,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.38888888888888884, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 674,
+            "centroid": "[0.5, 0.9166666666666666, 0.5, 0.5, 0.08333333333333333]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 671,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 677,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.13888888888888887, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 677,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 679,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 680,
+            "centroid": "[0.5, 0.7619047619047619, 0.23809523809523808, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 680,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.13888888888888887, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 679,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 683,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.38888888888888884, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 683,
+            "centroid": "[0.3055555555555555, 0.9444444444444443, 0.3055555555555555, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 670,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 686,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 687,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 688,
+            "centroid": "[0.5, 0.5, 0.08333333333333333, 0.5, 0.08333333333333333]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 688,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.13888888888888887, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 687,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.3055555555555555, 0.3055555555555555, 0.05555555555555555]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, 1, 1, 1], 0)",
+            "parent_idx": 686,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 692,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 693,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.05555555555555555, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 693,
+            "centroid": "[0.2222222222222222, 0.7777777777777777, 0.2222222222222222, 0.2222222222222222, 0.2222222222222222]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 692,
+            "centroid": "[0.16666666666666666, 0.8333333333333334, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666]"
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, 1, 1, 1, 1], 2)",
+            "parent_idx": 657,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 697,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 698,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 699,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 700,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 701,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 702,
+            "centroid": "[0.6944444444444443, 0.6944444444444443, 0.3055555555555555, 0.9444444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 702,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.13888888888888887, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 701,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 705,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 706,
+            "centroid": "[0.611111111111111, 0.861111111111111, 0.38888888888888884, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 706,
+            "centroid": "[0.5, 0.9166666666666666, 0.5, 0.9166666666666666, 0.5]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 705,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 709,
+            "centroid": "[0.5, 0.7619047619047619, 0.23809523809523808, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 709,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.38888888888888884, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 700,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 712,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 713,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 714,
+            "centroid": "[0.611111111111111, 0.611111111111111, 0.38888888888888884, 0.861111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 714,
+            "centroid": "[0.5, 0.7619047619047619, 0.5, 0.7619047619047619, 0.23809523809523808]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 713,
+            "centroid": null
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 717,
+            "centroid": "[0.5, 0.5, 0.23809523809523808, 0.7619047619047619, 0.23809523809523808]"
+        },
+        {
+            "depth": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 717,
+            "centroid": "[0.36363636363636365, 0.6363636363636364, 0.36363636363636365, 0.6363636363636364, 0.3636363636363636]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 712,
+            "centroid": null
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 720,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.611111111111111, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 11,
+            "cut_hyperplane": null,
+            "parent_idx": 720,
+            "centroid": "[0.23809523809523808, 0.7619047619047619, 0.5, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 699,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 723,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 724,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.13888888888888887, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 724,
+            "centroid": "[0.23809523809523808, 0.7619047619047619, 0.23809523809523808, 0.5, 0.5]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 723,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 727,
+            "centroid": "[0.3055555555555555, 0.9444444444444443, 0.3055555555555555, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 727,
+            "centroid": "[0.13888888888888887, 0.861111111111111, 0.38888888888888884, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 698,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 730,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 731,
+            "centroid": "[0.38888888888888884, 0.861111111111111, 0.611111111111111, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 731,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 733,
+            "centroid": "[0.23809523809523808, 0.7619047619047619, 0.5, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 733,
+            "centroid": "[0.13888888888888887, 0.861111111111111, 0.38888888888888884, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 730,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 736,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 737,
+            "centroid": "[0.3055555555555555, 0.9444444444444443, 0.6944444444444443, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 737,
+            "centroid": "[0.13888888888888887, 0.861111111111111, 0.611111111111111, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 736,
+            "centroid": "[0.08333333333333333, 0.9166666666666666, 0.5, 0.5, 0.5]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 697,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 741,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 742,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 743,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.13888888888888887, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 743,
+            "centroid": "[0.23809523809523808, 0.5, 0.23809523809523808, 0.5, 0.23809523809523808]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 742,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.13888888888888887, 0.38888888888888884, 0.38888888888888884]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 741,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 747,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.38888888888888884, 0.38888888888888884, 0.13888888888888887]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 747,
+            "centroid": "[0.05555555555555555, 0.6944444444444443, 0.3055555555555555, 0.3055555555555555, 0.3055555555555555]"
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": "([1, -1, 1, -1, -1], -2)",
+            "parent_idx": 656,
+            "centroid": null
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, -1, 1, 1, -1], 0)",
+            "parent_idx": 750,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 751,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, 1, 1, 1], 2)",
+            "parent_idx": 752,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 753,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 754,
+            "centroid": "[0.5, 0.5, 0.08333333333333333, 0.9166666666666666, 0.5]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 754,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.13888888888888887, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 753,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.05555555555555555, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 752,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 758,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 759,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.13888888888888887, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": "([1, 1, 1, 1, 1], 2)",
+            "parent_idx": 759,
+            "centroid": null
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 761,
+            "centroid": "[0.23809523809523808, 0.5, 0.23809523809523808, 0.7619047619047619, 0.5]"
+        },
+        {
+            "depth": 10,
+            "cut_hyperplane": null,
+            "parent_idx": 761,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.13888888888888887, 0.611111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 758,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 764,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.3055555555555555, 0.9444444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 764,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.38888888888888884, 0.861111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, 1, 1, 1, 1], 2)",
+            "parent_idx": 751,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, -1, 1, 1], 2)",
+            "parent_idx": 767,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 768,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 769,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.05555555555555555, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 769,
+            "centroid": "[0.2222222222222222, 0.7777777777777777, 0.2222222222222222, 0.7777777777777777, 0.7777777777777777]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 768,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 772,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.13888888888888887, 0.611111111111111, 0.611111111111111]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 772,
+            "centroid": "[0.05555555555555555, 0.6944444444444443, 0.3055555555555555, 0.6944444444444443, 0.6944444444444443]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": null,
+            "parent_idx": 767,
+            "centroid": "[0.08333333333333333, 0.5, 0.08333333333333333, 0.5, 0.5]"
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": null,
+            "parent_idx": 750,
+            "centroid": "[0.16666666666666666, 0.8333333333333334, 0.16666666666666666, 0.8333333333333334, 0.8333333333333334]"
+        },
+        {
+            "depth": 3,
+            "cut_hyperplane": "([1, -1, -1, -1, -1], -2)",
+            "parent_idx": 655,
+            "centroid": null
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": "([1, 1, 1, 1, 1], 2)",
+            "parent_idx": 777,
+            "centroid": null
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 778,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 779,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": null,
+            "parent_idx": 780,
+            "centroid": "[0.5, 0.5, 0.5, 0.9166666666666666, 0.08333333333333333]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 780,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 782,
+            "centroid": "[0.38888888888888884, 0.38888888888888884, 0.38888888888888884, 0.861111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 782,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.3055555555555555, 0.9444444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 779,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 785,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 786,
+            "centroid": "[0.38888888888888884, 0.611111111111111, 0.611111111111111, 0.861111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 786,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.6944444444444443, 0.6944444444444443, 0.05555555555555555]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 785,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 789,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 790,
+            "centroid": "[0.23809523809523808, 0.5, 0.5, 0.7619047619047619, 0.23809523809523808]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 790,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.38888888888888884, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 789,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.611111111111111, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 778,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, -1], 0)",
+            "parent_idx": 794,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 795,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 796,
+            "centroid": "[0.3055555555555555, 0.3055555555555555, 0.3055555555555555, 0.6944444444444443, 0.05555555555555555]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": "([1, 1, 1, -1, 1], 0)",
+            "parent_idx": 796,
+            "centroid": null
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 798,
+            "centroid": "[0.2222222222222222, 0.2222222222222222, 0.2222222222222222, 0.7777777777777777, 0.2222222222222222]"
+        },
+        {
+            "depth": 9,
+            "cut_hyperplane": null,
+            "parent_idx": 798,
+            "centroid": "[0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.8333333333333334, 0.16666666666666666]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 795,
+            "centroid": null
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 801,
+            "centroid": "[0.13888888888888887, 0.38888888888888884, 0.38888888888888884, 0.611111111111111, 0.13888888888888887]"
+        },
+        {
+            "depth": 8,
+            "cut_hyperplane": null,
+            "parent_idx": 801,
+            "centroid": "[0.05555555555555555, 0.3055555555555555, 0.3055555555555555, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": null,
+            "parent_idx": 794,
+            "centroid": "[0.08333333333333333, 0.5, 0.5, 0.5, 0.08333333333333333]"
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": "([1, 1, 1, 1, -1], 2)",
+            "parent_idx": 777,
+            "centroid": null
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, -1, -1, -1, 1], -2)",
+            "parent_idx": 805,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 806,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": null,
+            "parent_idx": 807,
+            "centroid": "[0.3055555555555555, 0.6944444444444443, 0.6944444444444443, 0.9444444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": null,
+            "parent_idx": 807,
+            "centroid": "[0.2222222222222222, 0.7777777777777777, 0.7777777777777777, 0.7777777777777777, 0.2222222222222222]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": null,
+            "parent_idx": 806,
+            "centroid": "[0.16666666666666666, 0.8333333333333334, 0.8333333333333334, 0.8333333333333334, 0.16666666666666666]"
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([1, 1, 1, -1, -1], 0)",
+            "parent_idx": 805,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([1, -1, -1, 1, 1], 0)",
+            "parent_idx": 811,
+            "centroid": null
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": null,
+            "parent_idx": 812,
+            "centroid": "[0.13888888888888887, 0.611111111111111, 0.611111111111111, 0.861111111111111, 0.38888888888888884]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": null,
+            "parent_idx": 812,
+            "centroid": "[0.05555555555555555, 0.6944444444444443, 0.6944444444444443, 0.6944444444444443, 0.3055555555555555]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": null,
+            "parent_idx": 811,
+            "centroid": "[0.08333333333333333, 0.5, 0.5, 0.9166666666666666, 0.5]"
+        },
+        {
+            "depth": 1,
+            "cut_hyperplane": null,
+            "parent_idx": 0,
+            "centroid": "[0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.8333333333333334]"
+        }
+    ]
+}
