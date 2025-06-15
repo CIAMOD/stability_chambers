@@ -9,6 +9,7 @@ It contains:
 
 * all **algorithms** developed in the thesis,
 * a **command-line interface (CLI)** for running the algorithms and generating figures,
+* **precomputed data** for various experiments,
 
 The codebase turns highly technical geometric ideas into reproducible, executable experiments—so that results can be verified, extended, or reused in future research.
 
@@ -59,7 +60,7 @@ pip install -r requirements.txt     # Python 3.10
 
 ---
 
-## 5 | Command-line interface
+## 5 | Command-line interface 🖥️
 
 Most functionality is exposed through a single script:
 
@@ -120,7 +121,7 @@ Output files are placed under `images/montecarlo/` with descriptive names such a
 
 ---
 
-## 8 | Technical Summary
+## 8 | Technical Summary 🛠️
 
 This toolkit explores the geometry and symmetry of **moduli spaces of stable parabolic vector bundles** over smooth complex projective curves with marked points. These moduli spaces depend continuously on a choice of parabolic weights, and their structure changes only across a finite set of **geometric walls**—rational hyperplanes that partition the weight space into connected regions called **stability chambers**.
 
