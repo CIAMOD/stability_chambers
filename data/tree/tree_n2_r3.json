@@ -1,20 +1,26 @@
 {
     "n_leaves": 12,
     "n_nodes": 23,
-    "max_depth": 6,
-    "avg_depth": 4.0,
+    "max_depth": 7,
+    "avg_depth": 4.26,
     "tree": [
         {
             "depth": 0,
-            "cut_hyperplane": "([-2, 1, 1, 1], 0)",
+            "cut_hyperplane": "([1, -2, 1, -2], -3)",
             "parent_idx": null,
             "centroid": null
         },
         {
             "depth": 1,
-            "cut_hyperplane": "([1, 1, -2, 1], 0)",
+            "cut_hyperplane": "([1, 1, 1, 1], 3)",
             "parent_idx": 0,
             "centroid": null
+        },
+        {
+            "depth": 2,
+            "cut_hyperplane": null,
+            "parent_idx": 1,
+            "centroid": "[Fraction(7, 10), Fraction(9, 10), Fraction(7, 10), Fraction(9, 10)]"
         },
         {
             "depth": 2,
@@ -25,122 +31,116 @@
         {
             "depth": 3,
             "cut_hyperplane": "([1, -2, 1, 1], 0)",
-            "parent_idx": 2,
-            "centroid": null
-        },
-        {
-            "depth": 4,
-            "cut_hyperplane": "([1, 1, 1, 1], 3)",
             "parent_idx": 3,
             "centroid": null
         },
         {
-            "depth": 5,
+            "depth": 4,
             "cut_hyperplane": null,
             "parent_idx": 4,
-            "centroid": "[0.7, 0.9, 0.7, 0.9]"
-        },
-        {
-            "depth": 5,
-            "cut_hyperplane": null,
-            "parent_idx": 4,
-            "centroid": "[0.5, 0.7, 0.5, 0.7]"
+            "centroid": "[Fraction(1, 2), Fraction(7, 10), Fraction(1, 2), Fraction(7, 10)]"
         },
         {
             "depth": 4,
-            "cut_hyperplane": "([-2, 1, 1, -2], 0)",
-            "parent_idx": 3,
-            "centroid": null
-        },
-        {
-            "depth": 5,
-            "cut_hyperplane": null,
-            "parent_idx": 7,
-            "centroid": "[0.1, 0.8, 0.2, 0.3]"
-        },
-        {
-            "depth": 5,
             "cut_hyperplane": "([-2, 1, -2, 1], 0)",
-            "parent_idx": 7,
+            "parent_idx": 4,
+            "centroid": null
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([-2, 1, 1, -2], 0)",
+            "parent_idx": 6,
             "centroid": null
         },
         {
             "depth": 6,
             "cut_hyperplane": null,
-            "parent_idx": 9,
-            "centroid": "[0.3, 0.8, 0.2, 0.5]"
+            "parent_idx": 7,
+            "centroid": "[Fraction(1, 10), Fraction(4, 5), Fraction(1, 5), Fraction(3, 10)]"
         },
         {
             "depth": 6,
             "cut_hyperplane": null,
-            "parent_idx": 9,
-            "centroid": "[0.5, 0.8, 0.3, 0.5]"
+            "parent_idx": 7,
+            "centroid": "[Fraction(3, 10), Fraction(4, 5), Fraction(1, 5), Fraction(1, 2)]"
+        },
+        {
+            "depth": 5,
+            "cut_hyperplane": "([-2, 1, 1, 1], 0)",
+            "parent_idx": 6,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": null,
+            "parent_idx": 10,
+            "centroid": "[Fraction(1, 2), Fraction(4, 5), Fraction(3, 10), Fraction(1, 2)]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": null,
+            "parent_idx": 10,
+            "centroid": "[Fraction(7, 10), Fraction(4, 5), Fraction(1, 10), Fraction(3, 10)]"
         },
         {
             "depth": 3,
-            "cut_hyperplane": "([1, -2, 1, 1], 0)",
-            "parent_idx": 2,
-            "centroid": null
-        },
-        {
-            "depth": 4,
-            "cut_hyperplane": "([-2, 1, -2, 1], 0)",
-            "parent_idx": 12,
-            "centroid": null
-        },
-        {
-            "depth": 5,
             "cut_hyperplane": "([1, -2, -2, 1], 0)",
-            "parent_idx": 13,
+            "parent_idx": 3,
             "centroid": null
-        },
-        {
-            "depth": 6,
-            "cut_hyperplane": null,
-            "parent_idx": 14,
-            "centroid": "[0.2, 0.3, 0.1, 0.8]"
-        },
-        {
-            "depth": 6,
-            "cut_hyperplane": null,
-            "parent_idx": 14,
-            "centroid": "[0.2, 0.5, 0.3, 0.8]"
-        },
-        {
-            "depth": 5,
-            "cut_hyperplane": null,
-            "parent_idx": 13,
-            "centroid": "[0.29999999999999993, 0.5, 0.5, 0.8]"
         },
         {
             "depth": 4,
-            "cut_hyperplane": "([1, -2, 1, -2], -3)",
-            "parent_idx": 12,
+            "cut_hyperplane": null,
+            "parent_idx": 13,
+            "centroid": "[Fraction(1, 5), Fraction(3, 10), Fraction(1, 10), Fraction(4, 5)]"
+        },
+        {
+            "depth": 4,
+            "cut_hyperplane": "([1, 1, -2, 1], 0)",
+            "parent_idx": 13,
             "centroid": null
         },
         {
             "depth": 5,
+            "cut_hyperplane": "([1, -2, 1, 1], 0)",
+            "parent_idx": 15,
+            "centroid": null
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": "([-2, 1, -2, 1], 0)",
+            "parent_idx": 16,
+            "centroid": null
+        },
+        {
+            "depth": 7,
             "cut_hyperplane": null,
-            "parent_idx": 18,
-            "centroid": "[0.2, 0.7, 0.20000000000000004, 0.7]"
+            "parent_idx": 17,
+            "centroid": "[Fraction(1, 5), Fraction(1, 2), Fraction(3, 10), Fraction(4, 5)]"
+        },
+        {
+            "depth": 7,
+            "cut_hyperplane": null,
+            "parent_idx": 17,
+            "centroid": "[Fraction(3, 10), Fraction(1, 2), Fraction(1, 2), Fraction(4, 5)]"
+        },
+        {
+            "depth": 6,
+            "cut_hyperplane": null,
+            "parent_idx": 16,
+            "centroid": "[Fraction(1, 5), Fraction(7, 10), Fraction(1, 5), Fraction(7, 10)]"
         },
         {
             "depth": 5,
             "cut_hyperplane": null,
-            "parent_idx": 18,
-            "centroid": "[0.2, 0.9, 0.20000000000000004, 0.9]"
-        },
-        {
-            "depth": 2,
-            "cut_hyperplane": null,
-            "parent_idx": 1,
-            "centroid": "[0.1, 0.29999999999999993, 0.7, 0.8]"
+            "parent_idx": 15,
+            "centroid": "[Fraction(1, 10), Fraction(3, 10), Fraction(7, 10), Fraction(4, 5)]"
         },
         {
             "depth": 1,
             "cut_hyperplane": null,
             "parent_idx": 0,
-            "centroid": "[0.7, 0.8, 0.1, 0.3]"
+            "centroid": "[Fraction(1, 5), Fraction(9, 10), Fraction(1, 5), Fraction(9, 10)]"
         }
     ]
 }

@@ -1,0 +1,27 @@
+{
+    "n": 1,
+    "r": 4,
+    "n_isomorphism_classes": 2,
+    "isomorphism_classes": [
+        {
+            "alpha_representative": [
+                "[0 Fraction(13, 24) Fraction(5, 8) Fraction(3, 4)]"
+            ],
+            "n_chambers": 1,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0,), 1, (0,))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(1, 8) Fraction(11, 24) Fraction(3, 4)]"
+            ],
+            "n_chambers": 1,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0,), 1, (0,))"
+            ]
+        }
+    ]
+}

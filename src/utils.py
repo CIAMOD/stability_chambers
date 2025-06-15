@@ -1,6 +1,7 @@
 import numpy as np
 import itertools
 import math
+from fractions import Fraction
 
 
 INT_DTYPE = np.int16
@@ -317,7 +318,7 @@ def get_plane_intercept_bounds(w: np.ndarray) -> tuple[int, int]:
     """
     w = w[:, ::-1]
     cumsums = np.cumsum(w, axis=1)
-    # Get the lower and upper bounds
+
     lower_bound = cumsums.min(axis=1, initial=0).sum()
     upper_bound = cumsums.max(axis=1, initial=0).sum()
 
@@ -376,8 +377,8 @@ def count_planes(n: int, r: int, verbose=False):
         for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, True):
             n_ = n_[:, 1:]
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-            mr = math.floor((upper - 1) / r) - math.ceil((lower + 1) / r) + 1
-            n_planes_rp += mr
+            ks = [kp for kp in range(lower + 1, upper) if kp % r == 0]
+            n_planes_rp += len(ks)
 
         if verbose:
             print(f"    Number of planes: {n_planes_rp}")
@@ -390,32 +391,58 @@ def count_planes(n: int, r: int, verbose=False):
     return n_planes
 
 
-def explore_intercept_bounds(n: int, r: int, verbose=False):
+def print_planes(n: int, r: int, d: int, use_epsilons=False) -> list[tuple]:
     """
-    Count all planes that intersect with the simplex.
+    Find all planes that intersect with the simplex.
 
     Returns:
     --------
-    planes : list
-        List of all directing vectors and its possible intercepts.
+    planes : list[tuple]
+        List of all normal vectors and its possible intercepts.
     """
+    planes = []
+    for r_prime in range(1, r):  # // 2 + 1):  # Remove the odd symmetry
+        print(f"Finding planes for n={n}, r={r}, r_prime={r_prime}")
+        new_planes = []
+        for n_ in generate_admissible_matrices_fixed_r_prime(
+            n, r, r_prime, False  # Remove even symetry
+        ):
+            if use_epsilons:
+                n_ = n_[:, 1:]
+
+            # Normal vector
+            v = r_prime - r * n_.flatten()
+            lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+            ks = [kp for kp in range(lower + 1, upper) if (kp + r_prime * d) % r == 0]
+
+            if len(ks) > 0:
+                new_planes.append((v, ks))
+
+        for v, ks in new_planes:
+            print(f"  w: {v}, intercepts: {ks}")
+
+        planes += new_planes
+
+    return planes
+
+
+def explore_intercept_bounds(n: int, r: int, verbose=False):
+    """ """
     print(f"Exploring intercept bounds for n={n}, r={r}")
 
     n_planes = 0
-    for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
+    for r_prime in range(1, r):  # // 2 + 1):  # Remove the odd symmetry
         print(f"r_prime={r_prime}")
         n_planes_rp = 0
         diffs = {}
-        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, True):
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
+            original_n_ = n_.copy()
             n_ = n_[:, 1:]
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-            print(f"lower = {lower}\tupper = {upper}\tdiff = {upper-lower}")
+            print(f"\\bar n: {original_n_}\tlower = {lower}\tupper = {upper}")
             diffs[upper - lower] = diffs.get(upper - lower, 0) + 1
             mr = math.floor((upper - 1) / r) - math.ceil((lower + 1) / r) + 1
             n_planes_rp += mr
-
-        print(f"Diffs: {diffs}, min_diff = {min(diffs)}, max_diff = {max(diffs)}")
-        print(f"Number of planes: {n_planes_rp}")
 
         n_planes += n_planes_rp
 
@@ -476,11 +503,19 @@ def S_r_rp(r: int, rp: int):
     return S
 
 
+def chamber_bounds(n: int, r: int, n_planes: int):
+    return n_planes + 1, sum(math.comb(n_planes, i) for i in range(n * r + 1))
+
+
 if __name__ == "__main__":
+    # Admissible matrices
+    n, r, r_prime = 1, 3, 1
+    print(list(generate_admissible_matrices_fixed_r_prime(n, r, 1, True)))
+    print(list(generate_admissible_matrices_fixed_r_prime(n, r, 2, True)))
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
-    # n, r, d = 1, 4, 0
+    # n, r, d = 2, 3, 0
     # planes = get_planes(n, r, d, use_epsilons=True)
     # print(len(planes))
     # for plane in planes:
@@ -493,11 +528,29 @@ if __name__ == "__main__":
     # count_bounds_mod_r_n1_rp(25, verbose=True)
     # count_ranges_n1(20, verbose=True)
 
-    for n in range(1, 8 + 1):
-        print(f"n={n}: {[count_planes(n, r, False) for r in range(2, 10-n+1)]}")
+    # for n in range(1, 8 + 1):
+    #     print(
+    #         f"n={n}: {[count_planes(n, r, False) for r in range(2, max(3, 10-2*n+2))]}"
+    #     )
+    # print("Lower bound")
+    # for n in range(1, 8):
+    #     print(
+    #         f"n={n}: {[chamber_bounds(n,r,count_planes(n, r, False))[0] for r in range(2, max(3, 10-2*n+1))]}"
+    #     )
+
+    # print("Upper bound")
+    # for n in range(1, 8):
+    #     print(
+    #         f"n={n}: {[chamber_bounds(n,r,count_planes(n, r, False))[1] for r in range(2, max(3, 10-2*n+1))]}"
+    #     )
 
     # n_planes = count_planes_efficient(1, 2, verbose=True)
     # print(n_planes)
 
     # count_bounds_mod_r_n1_rp(10, verbose=True)
-    # explore_bounds(1, 5, verbose=True)
+    # explore_intercept_bounds(1, 4, verbose=True)
+    # explore_intercept_bounds_mod_r_n1_rp(max_r=10, verbose=True)
+    # for r in range(2, 20):
+    #     print(f"r={r}: {[S_r_rp(r, rp) for rp in range(1, r)]}")
+
+    # print_planes(n=2, r=3, d=0, use_epsilons=False)

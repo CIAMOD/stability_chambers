@@ -1,47 +1,14 @@
 {
     "n": 2,
     "r": 4,
-    "n_connected_components": 44,
-    "connected_components": [
+    "n_isomorphism_classes": 44,
+    "isomorphism_classes": [
         {
             "alpha_representative": [
-                "[0.     0.0714 0.4524 0.9524]",
-                "[0.     0.2976 0.4881 0.9286]"
+                "[0 Fraction(31, 42) Fraction(11, 14) Fraction(6, 7)]",
+                "[0 Fraction(1, 21) Fraction(5, 42) Fraction(11, 42)]"
             ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.0714 0.3095 0.9524]",
-                "[0.     0.2976 0.3452 0.9286]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.369  0.4405 0.8571]",
-                "[0.     0.0714 0.119  0.5238]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.7381 0.7857 0.8571]",
-                "[0.     0.0476 0.119  0.2619]"
-            ],
-            "n_neighbors": 7,
+            "n_chambers": 7,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))",
@@ -50,10 +17,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.4524 0.5952 0.9524]",
-                "[0.     0.0714 0.5714 0.8333]"
+                "[0 Fraction(1, 2) Fraction(11, 14) Fraction(6, 7)]",
+                "[0 Fraction(1, 14) Fraction(3, 28) Fraction(25, 84)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -61,10 +28,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.2024 0.3452 0.5714]",
-                "[0.     0.0357 0.7976 0.9524]"
+                "[0 Fraction(5, 14) Fraction(11, 14) Fraction(6, 7)]",
+                "[0 Fraction(1, 14) Fraction(3, 28) Fraction(13, 84)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -72,10 +39,22 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.1429 0.5    0.9286]",
-                "[0.     0.0357 0.0833 0.9286]"
+                "[0 Fraction(2, 3) Fraction(11, 14) Fraction(6, 7)]",
+                "[0 Fraction(5, 42) Fraction(4, 21) Fraction(1, 3)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 7,
+            "n_automorphisms": 2,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))",
+                "((1, 0), 1, (3, 1))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(3, 28) Fraction(1, 4) Fraction(13, 14)]",
+                "[0 Fraction(1, 7) Fraction(31, 42) Fraction(13, 14)]"
+            ],
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -83,10 +62,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.0714 0.1786 0.3214]",
-                "[0.     0.5952 0.7857 0.8571]"
+                "[0 Fraction(13, 84) Fraction(25, 84) Fraction(13, 14)]",
+                "[0 Fraction(1, 7) Fraction(29, 42) Fraction(37, 42)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -94,142 +73,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.0714 0.2262 0.369 ]",
-                "[0.     0.5476 0.7381 0.8571]"
+                "[0 Fraction(5, 21) Fraction(2, 7) Fraction(6, 7)]",
+                "[0 Fraction(1, 7) Fraction(8, 21) Fraction(3, 7)]"
             ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.119  0.5476 0.8571]",
-                "[0.     0.0476 0.131  0.2024]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.0714 0.3571 0.8571]",
-                "[0.     0.1905 0.2262 0.2976]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.119  0.4048 0.8571]",
-                "[0.     0.1905 0.2738 0.3452]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.1548 0.5833 0.8571]",
-                "[0.     0.0833 0.131  0.2381]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.1548 0.4405 0.8571]",
-                "[0.     0.2262 0.2738 0.381 ]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.2262 0.5119 0.8571]",
-                "[0.     0.2976 0.3452 0.381 ]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.2976 0.7024 0.7381]",
-                "[0.     0.1548 0.2262 0.5   ]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.1548 0.7024 0.7381]",
-                "[0.     0.1548 0.2262 0.3571]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.2381 0.4524 0.5   ]",
-                "[0.     0.0714 0.7976 0.8452]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.5    0.631  0.8452]",
-                "[0.     0.6905 0.8452 0.9643]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.5476 0.631  0.8929]",
-                "[0.     0.6429 0.8452 0.9167]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.119  0.2857 0.4286]",
-                "[0.     0.5714 0.6905 0.8571]"
-            ],
-            "n_neighbors": 7,
+            "n_chambers": 7,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))",
@@ -238,10 +85,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.1905 0.2857 0.5   ]",
-                "[0.     0.5    0.619  0.8571]"
+                "[0 Fraction(10, 21) Fraction(31, 42) Fraction(11, 14)]",
+                "[0 Fraction(1, 14) Fraction(25, 84) Fraction(37, 84)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -249,10 +96,44 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.0476 0.2857 0.4286]",
-                "[0.     0.5714 0.619  0.8571]"
+                "[0 Fraction(10, 21) Fraction(37, 42) Fraction(13, 14)]",
+                "[0 Fraction(1, 14) Fraction(37, 84) Fraction(7, 12)]"
             ],
-            "n_neighbors": 7,
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(1, 7) Fraction(13, 42) Fraction(3, 7)]",
+                "[0 Fraction(1, 6) Fraction(2, 7) Fraction(6, 7)]"
+            ],
+            "n_chambers": 7,
+            "n_automorphisms": 2,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))",
+                "((1, 0), 1, (3, 1))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(1, 7) Fraction(11, 42) Fraction(29, 42)]",
+                "[0 Fraction(1, 12) Fraction(13, 84) Fraction(20, 21)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(11, 42) Fraction(9, 14) Fraction(5, 7)]",
+                "[0 Fraction(2, 7) Fraction(23, 42) Fraction(13, 14)]"
+            ],
+            "n_chambers": 7,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))",
@@ -261,22 +142,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.0714 0.2143 0.881 ]",
-                "[0.     0.1429 0.8095 0.9286]"
+                "[0 Fraction(19, 84) Fraction(55, 84) Fraction(6, 7)]",
+                "[0 Fraction(13, 84) Fraction(17, 84) Fraction(5, 21)]"
             ],
-            "n_neighbors": 7,
-            "n_automorphisms": 2,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))",
-                "((1, 0), 1, (3, 1))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.369  0.5119 0.8095]",
-                "[0.     0.1071 0.631  0.9524]"
-            ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -284,10 +153,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.3452 0.7024 0.7857]",
-                "[0.     0.1071 0.2262 0.4524]"
+                "[0 Fraction(19, 84) Fraction(43, 84) Fraction(6, 7)]",
+                "[0 Fraction(25, 84) Fraction(29, 84) Fraction(8, 21)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -295,10 +164,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.2024 0.7024 0.7857]",
-                "[0.     0.1071 0.2262 0.3095]"
+                "[0 Fraction(1, 21) Fraction(5, 42) Fraction(5, 14)]",
+                "[0 Fraction(1, 21) Fraction(53, 84) Fraction(59, 84)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -306,10 +175,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.2976 0.8452 0.881 ]",
-                "[0.     0.1548 0.369  0.6429]"
+                "[0 Fraction(1, 21) Fraction(11, 42) Fraction(1, 2)]",
+                "[0 Fraction(1, 21) Fraction(65, 84) Fraction(71, 84)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -317,10 +186,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.3452 0.8452 0.9286]",
-                "[0.     0.1071 0.369  0.5952]"
+                "[0 Fraction(1, 14) Fraction(5, 21) Fraction(1, 2)]",
+                "[0 Fraction(19, 42) Fraction(1, 2) Fraction(6, 7)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -328,10 +197,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.119  0.2857 0.5   ]",
-                "[0.     0.5    0.5476 0.8571]"
+                "[0 Fraction(3, 14) Fraction(8, 21) Fraction(1, 2)]",
+                "[0 Fraction(13, 42) Fraction(5, 14) Fraction(6, 7)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -339,10 +208,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.0714 0.6548 0.8452]",
-                "[0.     0.381  0.5952 0.6429]"
+                "[0 Fraction(1, 14) Fraction(1, 6) Fraction(1, 2)]",
+                "[0 Fraction(8, 21) Fraction(1, 2) Fraction(6, 7)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -350,10 +219,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.0714 0.631  0.7738]",
-                "[0.     0.4762 0.6905 0.7381]"
+                "[0 Fraction(3, 14) Fraction(13, 42) Fraction(1, 2)]",
+                "[0 Fraction(5, 21) Fraction(5, 14) Fraction(6, 7)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -361,10 +230,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.25   0.2976 0.4762]",
-                "[0.     0.2262 0.4167 0.8571]"
+                "[0 Fraction(1, 14) Fraction(5, 42) Fraction(13, 21)]",
+                "[0 Fraction(25, 84) Fraction(31, 84) Fraction(17, 21)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -372,10 +241,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.381  0.5238 0.881 ]",
-                "[0.     0.0714 0.5714 0.9048]"
+                "[0 Fraction(3, 14) Fraction(11, 42) Fraction(13, 21)]",
+                "[0 Fraction(13, 84) Fraction(19, 84) Fraction(17, 21)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -383,10 +252,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.3214 0.631  0.7381]",
-                "[0.     0.2262 0.2976 0.5952]"
+                "[0 Fraction(4, 21) Fraction(71, 84) Fraction(11, 12)]",
+                "[0 Fraction(5, 42) Fraction(11, 42) Fraction(5, 7)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -394,22 +263,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.3333 0.619  0.6905]",
-                "[0.     0.2857 0.3571 0.6667]"
+                "[0 Fraction(5, 42) Fraction(1, 2) Fraction(5, 7)]",
+                "[0 Fraction(3, 7) Fraction(29, 42) Fraction(13, 14)]"
             ],
-            "n_neighbors": 7,
-            "n_automorphisms": 2,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))",
-                "((1, 0), 1, (3, 1))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.2619 0.5    0.5714]",
-                "[0.     0.2857 0.4048 0.7857]"
-            ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -417,22 +274,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.2619 0.5476 0.619 ]",
-                "[0.     0.2857 0.3571 0.7381]"
+                "[0 Fraction(25, 84) Fraction(41, 84) Fraction(6, 7)]",
+                "[0 Fraction(9, 28) Fraction(31, 84) Fraction(10, 21)]"
             ],
-            "n_neighbors": 7,
-            "n_automorphisms": 2,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))",
-                "((1, 0), 1, (3, 1))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.369  0.631  0.7857]",
-                "[0.     0.1786 0.2976 0.5476]"
-            ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -440,10 +285,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.3214 0.7738 0.881 ]",
-                "[0.     0.2262 0.4405 0.7381]"
+                "[0 Fraction(37, 84) Fraction(53, 84) Fraction(6, 7)]",
+                "[0 Fraction(5, 28) Fraction(19, 84) Fraction(10, 21)]"
             ],
-            "n_neighbors": 15,
+            "n_chambers": 15,
             "n_automorphisms": 1,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))"
@@ -451,32 +296,10 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.369  0.7738 0.9286]",
-                "[0.     0.1786 0.4405 0.6905]"
+                "[0 Fraction(5, 42) Fraction(5, 14) Fraction(4, 7)]",
+                "[0 Fraction(3, 7) Fraction(23, 42) Fraction(11, 14)]"
             ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.3333 0.7619 0.8333]",
-                "[0.     0.2857 0.5    0.8095]"
-            ],
-            "n_neighbors": 15,
-            "n_automorphisms": 1,
-            "automorphisms": [
-                "((0, 1), 1, (0, 0))"
-            ]
-        },
-        {
-            "alpha_representative": [
-                "[0.     0.1905 0.3571 0.5714]",
-                "[0.     0.4286 0.619  0.7857]"
-            ],
-            "n_neighbors": 7,
+            "n_chambers": 7,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))",
@@ -485,14 +308,191 @@
         },
         {
             "alpha_representative": [
-                "[0.     0.2143 0.4524 0.5714]",
-                "[0.     0.2381 0.3571 0.7857]"
+                "[0 Fraction(5, 12) Fraction(59, 84) Fraction(6, 7)]",
+                "[0 Fraction(3, 28) Fraction(13, 84) Fraction(8, 21)]"
             ],
-            "n_neighbors": 7,
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(23, 84) Fraction(59, 84) Fraction(6, 7)]",
+                "[0 Fraction(3, 28) Fraction(13, 84) Fraction(5, 21)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(1, 12) Fraction(13, 84) Fraction(1, 2)]",
+                "[0 Fraction(19, 84) Fraction(53, 84) Fraction(31, 42)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(13, 84) Fraction(19, 84) Fraction(1, 2)]",
+                "[0 Fraction(25, 84) Fraction(59, 84) Fraction(31, 42)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(3, 14) Fraction(25, 84) Fraction(55, 84)]",
+                "[0 Fraction(5, 42) Fraction(19, 84) Fraction(65, 84)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(3, 14) Fraction(31, 84) Fraction(73, 84)]",
+                "[0 Fraction(5, 42) Fraction(13, 84) Fraction(71, 84)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(3, 14) Fraction(31, 84) Fraction(61, 84)]",
+                "[0 Fraction(5, 42) Fraction(13, 84) Fraction(59, 84)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(3, 14) Fraction(5, 12) Fraction(11, 12)]",
+                "[0 Fraction(5, 42) Fraction(17, 84) Fraction(25, 28)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(11, 42) Fraction(5, 12) Fraction(27, 28)]",
+                "[0 Fraction(1, 14) Fraction(17, 84) Fraction(71, 84)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(1, 3) Fraction(13, 21) Fraction(29, 42)]",
+                "[0 Fraction(2, 7) Fraction(5, 14) Fraction(2, 3)]"
+            ],
+            "n_chambers": 7,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))",
                 "((1, 0), 1, (3, 1))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(1, 3) Fraction(16, 21) Fraction(5, 6)]",
+                "[0 Fraction(2, 7) Fraction(1, 2) Fraction(17, 21)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(1, 12) Fraction(13, 84) Fraction(5, 14)]",
+                "[0 Fraction(1, 12) Fraction(53, 84) Fraction(31, 42)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(11, 42) Fraction(31, 84) Fraction(19, 28)]",
+                "[0 Fraction(1, 14) Fraction(25, 84) Fraction(59, 84)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(5, 28) Fraction(41, 84) Fraction(31, 42)]",
+                "[0 Fraction(31, 84) Fraction(37, 84) Fraction(25, 42)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(3, 14) Fraction(8, 21) Fraction(4, 7)]",
+                "[0 Fraction(1, 6) Fraction(5, 14) Fraction(11, 14)]"
+            ],
+            "n_chambers": 7,
+            "n_automorphisms": 2,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))",
+                "((1, 0), 1, (3, 1))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(5, 28) Fraction(53, 84) Fraction(37, 42)]",
+                "[0 Fraction(31, 84) Fraction(7, 12) Fraction(31, 42)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
+            ]
+        },
+        {
+            "alpha_representative": [
+                "[0 Fraction(9, 28) Fraction(65, 84) Fraction(37, 42)]",
+                "[0 Fraction(19, 84) Fraction(37, 84) Fraction(31, 42)]"
+            ],
+            "n_chambers": 15,
+            "n_automorphisms": 1,
+            "automorphisms": [
+                "((0, 1), 1, (0, 0))"
             ]
         }
     ]

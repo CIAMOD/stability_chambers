@@ -1,5 +1,5 @@
 import math
-import numpy as nped
+import numpy as np
 
 
 def V(r: int, rp: int):

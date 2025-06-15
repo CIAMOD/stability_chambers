@@ -1,22 +1,31 @@
 import numpy as np
 from time import perf_counter
-from pypoman import compute_polytope_vertices  # pypoman->cdd->double description method
 import json
 import os
+import cdd.gmp
+from fractions import Fraction
 
 try:
     from src.utils import get_planes
 except:
     from utils import get_planes
 
+# Random seed for reproducibility
+np.random.seed(42)
+
 OUT_FOLDER = "data/tree"
 
 
 class Polytope:
+    """
+    Polytope in halfspace representation by Ax <= b.
+    """
+
     def __init__(self, A: np.ndarray, b: np.ndarray):
         self.A = A
-        self.b = b
-        self._vertices: list[np.ndarray] | None = None
+        self.b = b.reshape(b.shape[0], 1)  # Ensure b is a column vector
+        self._vertices: np.ndarray | None = None
+        self._dim = A.shape[1]
 
     @property
     def vertices(self):
@@ -28,30 +37,41 @@ class Polytope:
         """
         Computes the vertices of the polytope.
         """
-        self._vertices = compute_polytope_vertices(self.A, self.b)
+        mat = cdd.gmp.matrix_from_array(np.hstack([self.b, -self.A]))
+        mat.rep_type = cdd.gmp.RepType.INEQUALITY
+        polyhedron = cdd.gmp.polyhedron_from_matrix(mat)
+        V = np.array(cdd.gmp.copy_generators(polyhedron).array)  # ndarray of Fraction
+        assert np.all(
+            V[:, 0] == 1
+        ), "Inequalites do not represent a polytope. Vertices should start with 1."
+        self._vertices = V[:, 1:]  # Exclude the first column which is 1 for vertices
 
-    def add_halfspace(self, hyperplane: tuple[np.array, int]):
-        A = np.concatenate((self.A, hyperplane[0][None, :]), axis=0)
-        b = np.concatenate((self.b, [hyperplane[1]]), axis=0)
+    def is_degenerate(self):
+        """
+        Polytope is degenerate if it has less than dim + 1 vertices.
+        """
+        if self._vertices is None:
+            raise ValueError("Vertices are needed to check degeneracy.")
+        return self._vertices.shape[0] < self._dim + 1
+
+    def add_halfspace(self, halfspace: tuple[np.array, int]):
+        """
+        Create a new polytope by adding a halfspace defined by a normal vector and an offset.
+        Removes redundant rows from the resulting halfspace representation.
+        """
+        A = np.concatenate((self.A, halfspace[0][None, :]), axis=0)
+        b = np.concatenate((self.b, np.array([halfspace[1]])[None, :]), axis=0)
         return Polytope(A, b)
 
-    def is_degenerate(self) -> bool:
-        if len(self._vertices) <= self.A.shape[1]:
-            return True
-
-        V = np.array(self._vertices)
-        V -= V[0]
-        return np.linalg.matrix_rank(V) < self.A.shape[1]
-
-    def serialize(self):
-        return self.A.tolist(), self.b.tolist(), [v.tolist() for v in self.vertices]
-
-    @classmethod
-    def deserialize(cls, data):
-        A, b, vertices = data
-        p = cls(np.array(A), np.array(b))
-        p._vertices = [np.array(v) for v in vertices]
-        return p
+    def remove_redundancies(self) -> "Polytope":
+        """
+        Removes redundant inequalities
+        """
+        mat = cdd.gmp.matrix_from_array(np.hstack([self.b.reshape(-1, 1), -self.A]))
+        redundant_rows = list(cdd.gmp.redundant_rows(mat))
+        self.A = np.delete(self.A, redundant_rows, axis=0)
+        self.b = np.delete(self.b, redundant_rows, axis=0)
+        return self
 
     def __repr__(self):
         return f"Polytope(A={self.A}, b={self.b})"
@@ -73,24 +93,21 @@ class TreeNode:
         self.children = []
         self.cut_hyperplane = None
         self._centroid = None
-        self._alpha = None
 
     @property
     def centroid(self):
         if self._centroid is None:
             assert self.polytope is not None, f"Polytope not set."
+            # assert len(self.polytope.vertices) > 0, f"Polytope has no vertices."
             self._centroid = np.mean(self.polytope.vertices, axis=0)
         return self._centroid
 
-    def alpha_representative(self, n: int, r: int):
+    def get_alpha_representative(self, n: int, r: int):
         """
         Compute the alpha-representative of the polytope.
         """
-        if self._alpha is None:
-            alpha_eps = self.centroid.reshape(n, r - 1)
-            alpha = np.hstack((np.zeros((n, 1)), alpha_eps))
-            self._alpha = alpha
-        return self._alpha
+        alpha_eps = self.centroid.reshape(n, r - 1)
+        return np.hstack((np.zeros((n, 1), dtype=int), alpha_eps))
 
     def add_child(
         self,
@@ -159,11 +176,11 @@ def get_simplex_inequalities(n: int, r: int):
     return A, b
 
 
-def cut_polytope_by_hyperplane_fast(
+def cut_polytope_by_hyperplane(
     polytope: Polytope, hyperplane: tuple[np.array, int]
 ) -> tuple[Polytope, Polytope]:
     """
-    Divide the region by the hyperplane. Return the two child polygons and whether the intersection is empty.
+    Divide the region by the hyperplane. Return the two child polygons.
     """
     intersection = polytope.add_halfspace(hyperplane)
     intersection.extreme()
@@ -171,30 +188,55 @@ def cut_polytope_by_hyperplane_fast(
     c_hyperplane = (-hyperplane[0], -hyperplane[1])
     complement = polytope.add_halfspace(c_hyperplane)
     complement.extreme()
-
     return intersection, complement
+
+
+def cut_polytope_by_hyperplane_fast(
+    polytope: Polytope, hyperplane: tuple[np.array, int]
+) -> tuple[Polytope, Polytope]:
+    """
+    Divide the region by the hyperplane. Return the two child polygons.
+    """
+    intersection = polytope.add_halfspace(hyperplane)
+    intersection.extreme()
+
+    c_hyperplane = (-hyperplane[0], -hyperplane[1])
+    complement = polytope.add_halfspace(c_hyperplane)
+    c_vertices = intersection.vertices[
+        np.where(intersection.vertices @ hyperplane[0] == hyperplane[1])
+    ]
+    r_vertices = polytope.vertices[
+        np.where(polytope.vertices @ hyperplane[0] > hyperplane[1])
+    ]
+    complement._vertices = np.concatenate((c_vertices, r_vertices), axis=0)
+    return intersection, complement
+
+
+def hyperplane_intersects_polytope(
+    polytope: Polytope, hyperplane: tuple[np.array, int]
+) -> bool:
+    """
+    Check if the hyperplane intersects the polytope.
+    """
+    values = polytope.vertices @ hyperplane[0]
+    return np.any(values < hyperplane[1]) and np.any(values > hyperplane[1])
 
 
 def hyperplanes_intersect_polytope(
     polytope: Polytope, hyperplanes: list[tuple[np.array, int]]
 ) -> np.ndarray[bool]:
     """
-    Optimized version with numpy to check if the hyperplanes intersect the polytope.
+    Optimized version to check if multiple hyperplanes intersect the polytope.
     """
     W = np.array([h[0] for h in hyperplanes])
     b = np.array([h[1] for h in hyperplanes])
-
-    vertices = np.array(polytope.vertices)
-    values = vertices @ W.T
-
-    # Check if any vertex is on the opposite side of the hyperplane
-    tolerance = 1e-10
-    return np.any(values < b - tolerance, axis=0) & np.any(
-        values > b + tolerance, axis=0
-    )
+    values = polytope.vertices @ W.T
+    return np.any(values < b, axis=0) & np.any(values > b, axis=0)
 
 
-def get_best_split_fast(polytope: Polytope, candidate_hyperplanes: list) -> tuple:
+def get_best_split(
+    polytope: Polytope, candidate_hyperplanes: list
+) -> tuple[tuple, tuple[Polytope], list]:
     """
     Get the hyperplane that best splits the polytope, the two resulting polytopes and the remaining candidate hyperplanes.
     """
@@ -228,30 +270,27 @@ def build_tree(simplex: Polytope, candidate_hyperplanes: list) -> tuple[TreeNode
     root = TreeNode(simplex, candidate_hyperplanes)
     queue = [root]
 
-    n_chambers: int = 0
     prev_chambers = 0
+    n_chambers: int = 0
     while queue:
         node = queue.pop()
 
-        hyperplane, polys, new_candidate_hyperplanes = get_best_split_fast(
+        hyperplane, polys, new_candidate_hyperplanes = get_best_split(
             node.polytope, node.candidate_hyperplanes
         )
 
         if hyperplane is None:
             node.centroid
-            node.clean()
             n_chambers += 1  # Count leaf nodes
             if prev_chambers != n_chambers and n_chambers % 1000 == 0:
                 print(f"Found {n_chambers} chambers.")
                 prev_chambers = n_chambers
-            continue
-
+        else:
+            node.set_cut(hyperplane)
+            for poly in polys:
+                child = node.add_child(poly, new_candidate_hyperplanes)
+                queue.append(child)
         node.clean()
-        node.set_cut(hyperplane)
-
-        for poly in polys:
-            child = node.add_child(poly, new_candidate_hyperplanes)
-            queue.append(child)
 
     return root, n_chambers
 
@@ -369,7 +408,7 @@ def load_tree(filename: str) -> TreeNode:
 
 # @memory_profiler.profile
 def main():
-    n, r = 6, 2
+    n, r = 7, 2
     _ = compute_tree(n, r)
 
 
@@ -409,4 +448,4 @@ def test_load_tree(n: int, r: int):
 
 if __name__ == "__main__":
     main()
-    # test_load_tree(3, 2)
+    # test_load_tree(1, 7)

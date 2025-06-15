@@ -1,13 +1,13 @@
 {
     "n": 1,
     "r": 2,
-    "n_connected_components": 1,
-    "connected_components": [
+    "n_isomorphism_classes": 1,
+    "isomorphism_classes": [
         {
             "alpha_representative": [
-                "[0.  0.5]"
+                "[0 Fraction(1, 2)]"
             ],
-            "n_neighbors": 0,
+            "n_chambers": 0,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0,), 1, (0,))",

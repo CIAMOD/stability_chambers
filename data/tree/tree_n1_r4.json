@@ -1,32 +1,14 @@
 {
     "n_leaves": 4,
     "n_nodes": 7,
-    "max_depth": 2,
-    "avg_depth": 1.43,
+    "max_depth": 3,
+    "avg_depth": 1.71,
     "tree": [
         {
             "depth": 0,
-            "cut_hyperplane": "([2, 2, -2], 0)",
+            "cut_hyperplane": "([-3, 1, 1], 0)",
             "parent_idx": null,
             "centroid": null
-        },
-        {
-            "depth": 1,
-            "cut_hyperplane": "([-3, 1, 1], 0)",
-            "parent_idx": 0,
-            "centroid": null
-        },
-        {
-            "depth": 2,
-            "cut_hyperplane": null,
-            "parent_idx": 1,
-            "centroid": "[0.29166666666666663, 0.6249999999999998, 0.75]"
-        },
-        {
-            "depth": 2,
-            "cut_hyperplane": null,
-            "parent_idx": 1,
-            "centroid": "[0.5416666666666666, 0.625, 0.75]"
         },
         {
             "depth": 1,
@@ -37,14 +19,32 @@
         {
             "depth": 2,
             "cut_hyperplane": null,
-            "parent_idx": 4,
-            "centroid": "[0.125, 0.20833333333333331, 0.75]"
+            "parent_idx": 1,
+            "centroid": "[Fraction(1, 8), Fraction(5, 24), Fraction(3, 4)]"
         },
         {
             "depth": 2,
+            "cut_hyperplane": "([2, 2, -2], 0)",
+            "parent_idx": 1,
+            "centroid": null
+        },
+        {
+            "depth": 3,
             "cut_hyperplane": null,
-            "parent_idx": 4,
-            "centroid": "[0.125, 0.4583333333333333, 0.75]"
+            "parent_idx": 3,
+            "centroid": "[Fraction(7, 24), Fraction(5, 8), Fraction(3, 4)]"
+        },
+        {
+            "depth": 3,
+            "cut_hyperplane": null,
+            "parent_idx": 3,
+            "centroid": "[Fraction(1, 8), Fraction(11, 24), Fraction(3, 4)]"
+        },
+        {
+            "depth": 1,
+            "cut_hyperplane": null,
+            "parent_idx": 0,
+            "centroid": "[Fraction(13, 24), Fraction(5, 8), Fraction(3, 4)]"
         }
     ]
 }

@@ -11,6 +11,9 @@ import numpy as np
 OUT_FOLDER = "images/montecarlo/"
 KEEP_REDUNDANT = True
 
+# Using seaborn's style
+plt.style.use("seaborn")
+
 
 def is_redundant_admissible_matrix(
     n_: np.ndarray, r: int, r_prime: int, d: int
@@ -46,8 +49,8 @@ def get_M_hat_vector(
     # Calculate the M vector
     n = alpha.shape[0]
     M = []
-    for r_prime in range(r // 2 + 1):
-        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, True):
+    for r_prime in range(1, r):  # // 2 + 1):
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
             if not keep_redundant and is_redundant_admissible_matrix(n_, r, r_prime, d):
                 continue
             num = r_prime * d + r_prime * np.sum(alpha) - r * np.sum(n_ * alpha)
@@ -130,12 +133,26 @@ def plot_bombed_chambers_n2_r2(n_alphas=1000):
                 else r"$\hat{M}$" + f"={M_hash}"
             )
             ax.scatter(epsilons[:, 0], epsilons[:, 1], label=label)
-            ax.set_xlabel(r"$\epsilon_1=\alpha_{12}-\alpha_{11}$")
-            ax.set_ylabel(r"$\epsilon_2=\alpha_{22}-\alpha_{21}$")
+            ax.set_xlabel(r"$\alpha_{2}(x_1)$")
+            ax.set_ylabel(r"$\alpha_{2}(x_2)$")
 
         ax.set_title(f"{len(bomb_chamber_dict)} chambers with d={d}")
-        ax.legend(loc="upper left")
+        ax.legend(
+            loc="upper left",
+            frameon=True,
+            fontsize=12,
+            shadow=True,
+            framealpha=0.9,
+            bbox_to_anchor=(0.05, 0.95),
+            handletextpad=-0.1,
+        )
         ax.set_aspect("equal")
+
+        ax.set_xlim(-0.04, 1.04)
+        ax.set_ylim(-0.04, 1.04)
+
+    # Add space between subplots
+    fig.subplots_adjust(wspace=0.5)
 
     if not os.path.exists(OUT_FOLDER):
         os.makedirs(OUT_FOLDER)
@@ -153,7 +170,10 @@ def plot_bombed_chambers_n1_r3(n_alphas=1000):
     n, r = 1, 3
 
     fig, axes = plt.subplots(1, r, figsize=(12, 4))
-    fig.subplots_adjust(wspace=0.2)  # Increase separation between subplots
+    fig.subplots_adjust(wspace=0.25)  # Increase separation between subplots
+
+    # Set font size for axes titles and labels
+    plt.rcParams.update({"font.size": 16})
 
     # Figure title are the parameters
     fig.suptitle(f"Chambers for n={n}, r={r}")
@@ -175,27 +195,39 @@ def plot_bombed_chambers_n1_r3(n_alphas=1000):
 
             # Plot the chamber
             label = (
-                r"$\overline{M}$" + f"={M_hash}"
+                r"$\overline{M}=$" + f"{M_hash}"
                 if KEEP_REDUNDANT
-                else r"$\hat{M}$" + f"={M_hash}"
+                else r"$\hat{M}=$" + f"{M_hash}"
             )
             ax.scatter(
                 epsilons[:, 0],
                 epsilons[:, 1],
                 label=label,
             )
-            ax.set_xlabel(r"$\epsilon_1=\alpha_{12}-\alpha_{11}$", labelpad=1)
-            ax.set_ylabel(r"$\epsilon_2=\alpha_{22}-\alpha_{21}$", labelpad=2)
 
-        ax.set_title(f"{len(bomb_chamber_dict)} chambers with d={d}")
-        ax.legend(loc="lower right")
+        ax.set_xlabel(r"$\alpha_{2}(x_1)$")
+        ax.set_ylabel(r"$\alpha_{3}(x_1)$")
+        ax.set_xlim(-0.03, 1.02)
+        ax.set_ylim(-0.02, 1.03)
+        ax.set_title(f"$d={d}$", fontsize=14)
+        ax.legend(
+            handletextpad=0,
+            loc="lower right",
+            frameon=True,
+            framealpha=0.9,
+            shadow=True,
+            bbox_to_anchor=(1.125, -0.01),
+            fontsize=13,
+            # Padding between frame border and legend text
+            handlelength=1,
+        )
         ax.set_aspect("equal")
 
     if not os.path.exists(OUT_FOLDER):
         os.makedirs(OUT_FOLDER)
 
     out_path = os.path.join(OUT_FOLDER, f"chambers_n{n}_r{r}.png")
-    fig.savefig(out_path, bbox_inches="tight")
+    fig.savefig(out_path, bbox_inches="tight", dpi=1000)
 
     return fig, axes
 
@@ -206,7 +238,8 @@ def plot_bombed_chambers_n3_r2(n_alphas=1000):
     """
     n, r = 3, 2
 
-    fig = plt.figure(figsize=(12, 6))
+    fig = plt.figure(figsize=(10, 7))
+    fig.subplots_adjust(right=0.75)
 
     # Figure title are the parameters
     plt.suptitle(f"Chambers for n={n}, r={r}")
@@ -216,7 +249,7 @@ def plot_bombed_chambers_n3_r2(n_alphas=1000):
         # Generate the chambers
         bomb_chamber_dict = bomb_chambers(n, r, d, n_alphas)
 
-        ax = plt.subplot(1, r, d + 1, projection="3d")
+        ax = plt.subplot(r, 1, d + 1, projection="3d")
         # Limit the axis
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
@@ -243,19 +276,41 @@ def plot_bombed_chambers_n3_r2(n_alphas=1000):
                 label=label,
             )
 
-            # Label x, y, z axis
-            ax.set_xlabel(r"$\epsilon_1$")
-            ax.set_ylabel(r"$\epsilon_2$")
-            ax.set_zlabel(r"$\epsilon_3$")
+        # Label x, y, z axis
+        ax.set_xlabel(r"$\alpha_{2}(x_1)$")
+        ax.set_ylabel(r"$\alpha_{2}(x_2)$")
+        ax.set_zlabel(r"$\alpha_{2}(x_3)$")
+
+        # Label closer to the axes
+        ax.xaxis.labelpad = -15
+        ax.yaxis.labelpad = -15
+        ax.zaxis.labelpad = -15
+
+        # No ticks labels
+        ax.set_xticklabels([])
+        ax.set_yticklabels([])
+        ax.set_zticklabels([])
+
+        ax.legend(
+            loc="center left",
+            bbox_to_anchor=(1.05, 0.5),
+            borderaxespad=0.0,
+            fontsize=10,
+        )
+        ax.set_facecolor("white")
+        dark_gray = (0.9, 0.9, 0.9, 1.0)  # RGB + alpha = opaque dark gray
+
+        ax.xaxis.set_pane_color(dark_gray)
+        ax.yaxis.set_pane_color(dark_gray)
+        ax.zaxis.set_pane_color(dark_gray)
 
         plt.title(f"{len(bomb_chamber_dict)} chambers with d={d}")
-        plt.legend(loc="upper left")
 
     if not os.path.exists(OUT_FOLDER):
         os.makedirs(OUT_FOLDER)
 
     out_path = os.path.join(OUT_FOLDER, f"chambers_n{n}_r{r}.png")
-    fig.savefig(out_path, bbox_inches="tight", transparent=True)
+    fig.savefig(out_path, bbox_inches="tight", transparent=False, dpi=1000)
 
     return fig
 
@@ -266,7 +321,7 @@ def plot_bombed_chambers_n1_r4(n_alphas=1000):
     """
     n, r = 1, 4
 
-    fig = plt.figure(figsize=(12, 12))
+    fig = plt.figure(figsize=(11, 10))
 
     # Figure title are the parameters
     plt.suptitle(f"Chambers for n={n}, r={r}")
@@ -303,25 +358,51 @@ def plot_bombed_chambers_n1_r4(n_alphas=1000):
                 label=label,
             )
 
-            # Label x, y, z axis
-            ax.set_xlabel(r"$\epsilon_1$")
-            ax.set_ylabel(r"$\epsilon_2$")
-            ax.set_zlabel(r"$\epsilon_3$")
+        # Label x, y, z axis
+        ax.set_xlabel(r"$\alpha_{2}(x_1)$")
+        ax.set_ylabel(r"$\alpha_{3}(x_1)$")
+        ax.set_zlabel(r"$\alpha_{4}(x_1)$")
+
+        # Label closer to the axes
+        ax.xaxis.labelpad = -10
+        ax.yaxis.labelpad = -10
+        ax.zaxis.labelpad = -10
+
+        # No ticks labels
+        ax.set_xticklabels([])
+        ax.set_yticklabels([])
+        ax.set_zticklabels([])
+
+        ax.legend(
+            loc="upper left",
+            frameon=True,
+            fontsize=8,
+            shadow=True,
+            framealpha=0.8,
+            handletextpad=-0.1,
+            bbox_to_anchor=(0.4, 0.5),
+        )
+
+        ax.set_facecolor("white")
+        dark_gray = (0.9, 0.9, 0.9, 1.0)  # RGB + alpha = opaque dark gray
+
+        ax.xaxis.set_pane_color(dark_gray)
+        ax.yaxis.set_pane_color(dark_gray)
+        ax.zaxis.set_pane_color(dark_gray)
 
         plt.title(f"{len(bomb_chamber_dict)} chambers with d={d}")
-        plt.legend(loc=[0.5, 0.2], framealpha=1)
 
     if not os.path.exists(OUT_FOLDER):
         os.makedirs(OUT_FOLDER)
 
     out_path = os.path.join(OUT_FOLDER, f"chambers_n{n}_r{r}.png")
-    fig.savefig(out_path, bbox_inches="tight")
+    fig.savefig(out_path, bbox_inches="tight", transparent=False, dpi=1000)
 
     return fig
 
 
 if __name__ == "__main__":
-    # plot_bombed_chambers_n2_r2()
-    # plot_bombed_chambers_n3_r2()
-    # plot_bombed_chambers_n1_r3(n_alphas=2000)
-    plot_bombed_chambers_n1_r4()
+    # plot_bombed_chambers_n2_r2(n_alphas=1000)
+    # plot_bombed_chambers_n3_r2(n_alphas=1200)
+    plot_bombed_chambers_n1_r3(n_alphas=500)
+    # plot_bombed_chambers_n1_r4(n_alphas=1200)

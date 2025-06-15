@@ -1,0 +1,33 @@
+{
+    "n_leaves": 76724,
+    "n_nodes": 153447,
+    "max_depth": 40,
+    "avg_depth": 23.34,
+    "tree": [
+        {
+            "depth": 0,
+            "cut_hyperplane": "([1, -7, 1, 1, 1, 1, 1], 0)",
+            "parent_idx": null,
+            "centroid": null
+        },
+        {
+            "depth": 1,
+            "cut_hyperplane": "([3, 3, -5, -5, 3, 3, -5], 0)",
+            "parent_idx": 0,
+            "centroid": null
+        },
+        {
+            "depth": 2,
+            "cut_hyperplane": "([-4, -4, -4, 4, 4, 4, 4], 8)",
+            "parent_idx": 1,
+            "centroid": null
+        },
+        {
+            "depth": 3,
+            "cut_hyperplane": "([4, -4, -4, -4, 4, 4, 4], 8)",
+            "parent_idx": 2,
+            "centroid": null
+        },
+        ...
+    ]
+}

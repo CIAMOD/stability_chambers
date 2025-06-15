@@ -13,12 +13,14 @@ try:
     )
     from src.transformations import (
         generate_d_invariant_transformations,
+        generate_d_invariant_transformations_no_pullback,
         basic_transformation,
     )
 except ImportError:
     from tree import TreeNode, compute_tree, load_tree, OUT_FOLDER as TREE_OUT_FOLDER
     from transformations import (
         generate_d_invariant_transformations,
+        generate_d_invariant_transformations_no_pullback,
         basic_transformation,
     )
 
@@ -49,7 +51,13 @@ def get_chamber_nodes(root: TreeNode) -> list[TreeNode]:
     return chamber_nodes
 
 
-def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) -> dict:
+def get_morphs(
+    root: TreeNode,
+    chamber_nodes: list[TreeNode],
+    n: int,
+    r: int,
+    asymmetric: bool = False,
+) -> dict:
     """
     Get isomorphisim classes (connected components) and all their automorphisms.
 
@@ -72,8 +80,8 @@ def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) ->
     graph_info = {
         "n": n,
         "r": r,
-        "n_connected_components": 0,
-        "connected_components": [],
+        "n_isomorphism_classes": 0,
+        "isomorphism_classes": [],
     }
 
     # Get connected components
@@ -82,22 +90,27 @@ def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) ->
         if node not in visited:
             connected_component = {
                 "alpha_representative": [
-                    str(row) for row in node.alpha_representative(n, r).round(4)
+                    str(row) for row in node.get_alpha_representative(n, r)
                 ],
-                "n_neighbors": 0,
+                "n_chambers": 0,
                 "n_automorphisms": 0,
                 "automorphisms": [],
             }
-            alpha_rep = node.alpha_representative(n, r)[None, :, :]
+            alpha_rep = node.get_alpha_representative(n, r)[None, :, :]
             neighbors: set[TreeNode] = set()
-            for bt in generate_d_invariant_transformations(n, r, 0):
+            T0_generator = (
+                generate_d_invariant_transformations(n, r, 0)
+                if not asymmetric
+                else generate_d_invariant_transformations_no_pullback(n, r, 0)
+            )
+            for bt in T0_generator:
                 new_alpha, _ = basic_transformation(alpha_rep, 0, *bt)
                 new_alpha[0] -= new_alpha[0, :, 0][:, None]
                 new_centroid = new_alpha[0, :, 1:].flatten()
                 new_node = root.classify(new_centroid)
 
                 if new_node != node and new_node not in neighbors:
-                    connected_component["n_neighbors"] += 1
+                    connected_component["n_chambers"] += 1
                     visited.add(new_node)
                     neighbors.add(new_node)
                 elif new_node == node:
@@ -105,13 +118,13 @@ def get_morphs(root: TreeNode, chamber_nodes: list[TreeNode], n: int, r: int) ->
                     connected_component["automorphisms"].append(str(bt))
 
             visited.add(node)
-            graph_info["connected_components"].append(connected_component)
-            graph_info["n_connected_components"] += 1
+            graph_info["isomorphism_classes"].append(connected_component)
+            graph_info["n_isomorphism_classes"] += 1
 
     return graph_info
 
 
-def morph_info(n: int, r: int, verbose: bool = True) -> dict:
+def morph_info(n: int, r: int, asymmetric: bool = False, verbose: bool = True) -> dict:
     """
     Get isomorphisim classes (connected components) and all their automorphisms.
     """
@@ -129,16 +142,16 @@ def morph_info(n: int, r: int, verbose: bool = True) -> dict:
         root = compute_tree(n, r, verbose=verbose)
 
     chamber_nodes = get_chamber_nodes(root)
-    graph_info = get_morphs(root, chamber_nodes, n, r)
+    graph_info = get_morphs(root, chamber_nodes, n, r, asymmetric)
 
     if verbose:
         print(
-            f"Found {graph_info['n_connected_components']} connected components in {perf_counter() - start_time:.2f} s"
+            f"Found {graph_info['n_isomorphism_classes']} connected components in {perf_counter() - start_time:.2f} s"
         )
         print("Saving morph info...")
 
     start_save = perf_counter()
-    filename = f"morph_info_n{n}_r{r}.json"
+    filename = f"morph_info_n{n}_r{r}{'_asymmetric' if asymmetric else ''}.json"
     if not os.path.exists(OUT_FOLDER):
         os.makedirs(OUT_FOLDER)
 
@@ -149,28 +162,25 @@ def morph_info(n: int, r: int, verbose: bool = True) -> dict:
     if verbose:
         print(f"Saved morph info in {perf_counter() - start_save:.2f} s")
 
+    return graph_info
+
 
 def main():
-    start = perf_counter()
-    n, r = 6, 2
-    print("Calculating connected components for n =", n, "and r =", r)
-    root = compute_tree(n, r)
-    # root = load_tree("data/tree_n5_r2.json")
-    start_time = perf_counter()
-    chamber_nodes = get_chamber_nodes(root)
-    print(f"Got chamber nodes in {perf_counter() - start_time:.2f} s")
-    start_time = perf_counter()
-    graph_info = get_morphs(root, chamber_nodes, n, r)
-    print(f"Explored morhps in {perf_counter() - start_time:.2f} s")
-
-    filename = f"morph_info_n{n}_r{r}.json"
-    with open("data/" + filename, "w") as f:
-        json.dump(graph_info, f, indent=4)
-
-    print(
-        f"Found {graph_info['n_connected_components']} connected components in {perf_counter() - start:.2f} s"
-    )
+    n, r = 3, 3
+    _ = morph_info(n, r, asymmetric=False, verbose=True)
 
 
 if __name__ == "__main__":
-    main()
+    # main()
+    nrs = {
+        # 1: [2, 3, 4, 5, 6, 7, 8],
+        # 2: [2, 3, 4],
+        # 3: [2, 3],
+        4: [2],
+        5: [2],
+        6: [2],
+    }
+    for n, rs in nrs.items():
+        for r in rs:
+            _ = morph_info(n, r, asymmetric=False, verbose=True)
+            _ = morph_info(n, r, asymmetric=True, verbose=True)

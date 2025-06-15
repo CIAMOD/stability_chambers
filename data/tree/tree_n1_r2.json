@@ -8,7 +8,7 @@
             "depth": 0,
             "cut_hyperplane": null,
             "parent_idx": null,
-            "centroid": "[0.5]"
+            "centroid": "[Fraction(1, 2)]"
         }
     ]
 }

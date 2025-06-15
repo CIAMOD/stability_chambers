@@ -1,26 +1,26 @@
 {
     "n": 2,
     "r": 3,
-    "n_connected_components": 2,
-    "connected_components": [
+    "n_isomorphism_classes": 2,
+    "isomorphism_classes": [
         {
             "alpha_representative": [
-                "[0.  0.7 0.8]",
-                "[0.  0.1 0.3]"
+                "[0 Fraction(1, 5) Fraction(9, 10)]",
+                "[0 Fraction(1, 5) Fraction(9, 10)]"
             ],
-            "n_neighbors": 5,
+            "n_chambers": 5,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))",
-                "((1, 0), 1, (2, 1))"
+                "((1, 0), 1, (0, 0))"
             ]
         },
         {
             "alpha_representative": [
-                "[0.  0.2 0.7]",
-                "[0.  0.2 0.7]"
+                "[0 Fraction(1, 2) Fraction(7, 10)]",
+                "[0 Fraction(1, 2) Fraction(7, 10)]"
             ],
-            "n_neighbors": 5,
+            "n_chambers": 5,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))",

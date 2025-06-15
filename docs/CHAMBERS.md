@@ -247,7 +247,7 @@
 <td style="background-color:lightyellow">2</td>
 <td style="background-color:lightyellow">12</td>
 <td style="background-color:lightyellow">640</td>
-<td title=">4400033">4748330</td>
+<td style="background-color:orange">4748330</td>
 <td></td>
 <td></td>
 <td></td>
@@ -267,7 +267,7 @@
 <tr>
 <th>n=4</th>
 <td style="background-color:lightyellow">24</td>
-<td title=">4533710">4868610</td>
+<td style="background-color:orange">4868610</td>
 <td></td>
 <td></td>
 <td></td>
@@ -298,7 +298,7 @@
 <td></td>
 </tr>
 <th>n=7</th>
-<td title=">6087755">10834621</td>
+<td style="background-color:orange">10834621</td>
 <td></td>
 <td></td>
 <td></td>
@@ -308,15 +308,15 @@
 <td></td>
 </table>
 
-## 4. Number of connected components
+## 4. Number of connected components (maximally symmetric (X,D))
 
 <table>
 <tr>
 <th></th>
-<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
-<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
-<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
-<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
 <th>r=6</th>
 <th>r=7</th>
 <th>r=8</th>
@@ -330,7 +330,7 @@
 <td>7</td>
 <td>40</td>
 <td>648</td>
-<td></td>
+<td>38362</td>
 <td></td>
 </tr>
 <tr>
@@ -338,7 +338,7 @@
 <td>1</td>
 <td>2</td>
 <td>44</td>
-<td>237818</td>
+<td style="background-color:orange">237818</td>
 <td></td>
 <td></td>
 <td></td>
@@ -359,7 +359,7 @@
 <tr>
 <th>n=4</th>
 <td>3</td>
-<td>4782</td>
+<td style="background-color:orange">4782</td>
 <td></td>
 <td></td>
 <td></td>
@@ -390,7 +390,101 @@
 <td></td>
 </tr>
 <th>n=7</th>
+<td style="background-color:orange"></td>
 <td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</table>
+
+
+## 5. Number of connected components (asymmetric (X,D))
+
+<table>
+<tr>
+<th></th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>r=6</th>
+<th>r=7</th>
+<th>r=8</th>
+<th>r=9</th>
+</tr>
+<tr>
+<th>n=1</th>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>7</td>
+<td>40</td>
+<td>648</td>
+<td>38362</td>
+<td></td>
+</tr>
+<tr>
+<th>n=2</th>
+<td>1</td>
+<td>2</td>
+<td>80</td>
+<td style="background-color:orange"></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<tr>
+<th>n=3</th>
+<td>2</td>
+<td>42</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th>n=4</th>
+<td>6</td>
+<td style="background-color:orange"></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th>n=5</th>
+<td>39</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th>n=6</th>
+<td>1123</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<th>n=7</th>
+<td style="background-color:orange"></td>
 <td></td>
 <td></td>
 <td></td>
