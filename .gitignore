@@ -160,3 +160,4 @@ cython_debug/
 #.idea/
 
 prueba*
+folder_structure.py

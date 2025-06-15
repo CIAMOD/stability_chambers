@@ -171,16 +171,4 @@ def main():
 
 
 if __name__ == "__main__":
-    # main()
-    nrs = {
-        # 1: [2, 3, 4, 5, 6, 7, 8],
-        # 2: [2, 3, 4],
-        # 3: [2, 3],
-        4: [2],
-        5: [2],
-        6: [2],
-    }
-    for n, rs in nrs.items():
-        for r in rs:
-            _ = morph_info(n, r, asymmetric=False, verbose=True)
-            _ = morph_info(n, r, asymmetric=True, verbose=True)
+    main()

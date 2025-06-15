@@ -1,18 +1,27 @@
 import math
 import os
 import matplotlib.pyplot as plt
-from utils import (
-    get_plane_intercept_bounds,
-    get_random_alpha_matrices,
-    generate_admissible_matrices_fixed_r_prime,
-)
 import numpy as np
+import argparse
+
+try:
+    from src.utils import (
+        get_plane_intercept_bounds,
+        generate_admissible_matrices_fixed_r_prime,
+        get_random_alpha_matrices,
+    )
+except ImportError:
+    from utils import (
+        get_plane_intercept_bounds,
+        generate_admissible_matrices_fixed_r_prime,
+        get_random_alpha_matrices,
+    )
 
 OUT_FOLDER = "images/montecarlo/"
 KEEP_REDUNDANT = True
 
 # Using seaborn's style
-plt.style.use("seaborn")
+plt.style.use("seaborn-v0_8")
 
 
 def is_redundant_admissible_matrix(
@@ -160,7 +169,7 @@ def plot_bombed_chambers_n2_r2(n_alphas=1000):
     out_path = os.path.join(OUT_FOLDER, f"chambers_n{n}_r{r}.png")
     fig.savefig(out_path, bbox_inches="tight")
 
-    return fig, axes
+    plt.show()
 
 
 def plot_bombed_chambers_n1_r3(n_alphas=1000):
@@ -229,7 +238,7 @@ def plot_bombed_chambers_n1_r3(n_alphas=1000):
     out_path = os.path.join(OUT_FOLDER, f"chambers_n{n}_r{r}.png")
     fig.savefig(out_path, bbox_inches="tight", dpi=1000)
 
-    return fig, axes
+    plt.show()
 
 
 def plot_bombed_chambers_n3_r2(n_alphas=1000):
@@ -312,7 +321,7 @@ def plot_bombed_chambers_n3_r2(n_alphas=1000):
     out_path = os.path.join(OUT_FOLDER, f"chambers_n{n}_r{r}.png")
     fig.savefig(out_path, bbox_inches="tight", transparent=False, dpi=1000)
 
-    return fig
+    plt.show()
 
 
 def plot_bombed_chambers_n1_r4(n_alphas=1000):
@@ -398,11 +407,30 @@ def plot_bombed_chambers_n1_r4(n_alphas=1000):
     out_path = os.path.join(OUT_FOLDER, f"chambers_n{n}_r{r}.png")
     fig.savefig(out_path, bbox_inches="tight", transparent=False, dpi=1000)
 
-    return fig
+    plt.show()
 
 
 if __name__ == "__main__":
-    # plot_bombed_chambers_n2_r2(n_alphas=1000)
-    # plot_bombed_chambers_n3_r2(n_alphas=1200)
-    plot_bombed_chambers_n1_r3(n_alphas=500)
-    # plot_bombed_chambers_n1_r4(n_alphas=1200)
+    parser = argparse.ArgumentParser(description="Generate and plot bombed chambers.")
+    parser.add_argument(
+        "--plot",
+        choices=["n2_r2", "n1_r3", "n3_r2", "n1_r4"],
+        required=True,
+        help="Specify which plot to generate (e.g., n2_r2, n1_r3, n3_r2, n1_r4).",
+    )
+    parser.add_argument(
+        "--n_alphas",
+        type=int,
+        default=1000,
+        help="Number of random alpha matrices to generate (default: 1000).",
+    )
+    args = parser.parse_args()
+
+    if args.plot == "n2_r2":
+        plot_bombed_chambers_n2_r2(args.n_alphas)
+    elif args.plot == "n1_r3":
+        plot_bombed_chambers_n1_r3(args.n_alphas)
+    elif args.plot == "n3_r2":
+        plot_bombed_chambers_n3_r2(args.n_alphas)
+    elif args.plot == "n1_r4":
+        plot_bombed_chambers_n1_r4(args.n_alphas)

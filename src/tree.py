@@ -187,21 +187,6 @@ def cut_polytope_by_hyperplane(
 
     c_hyperplane = (-hyperplane[0], -hyperplane[1])
     complement = polytope.add_halfspace(c_hyperplane)
-    complement.extreme()
-    return intersection, complement
-
-
-def cut_polytope_by_hyperplane_fast(
-    polytope: Polytope, hyperplane: tuple[np.array, int]
-) -> tuple[Polytope, Polytope]:
-    """
-    Divide the region by the hyperplane. Return the two child polygons.
-    """
-    intersection = polytope.add_halfspace(hyperplane)
-    intersection.extreme()
-
-    c_hyperplane = (-hyperplane[0], -hyperplane[1])
-    complement = polytope.add_halfspace(c_hyperplane)
     c_vertices = intersection.vertices[
         np.where(intersection.vertices @ hyperplane[0] == hyperplane[1])
     ]
@@ -210,16 +195,6 @@ def cut_polytope_by_hyperplane_fast(
     ]
     complement._vertices = np.concatenate((c_vertices, r_vertices), axis=0)
     return intersection, complement
-
-
-def hyperplane_intersects_polytope(
-    polytope: Polytope, hyperplane: tuple[np.array, int]
-) -> bool:
-    """
-    Check if the hyperplane intersects the polytope.
-    """
-    values = polytope.vertices @ hyperplane[0]
-    return np.any(values < hyperplane[1]) and np.any(values > hyperplane[1])
 
 
 def hyperplanes_intersect_polytope(
@@ -253,7 +228,7 @@ def get_best_split(
     # Split the polytope by the hyperplane
     b_iH = np.random.choice(new_candidate_indices)
     b_hyperplane = candidate_hyperplanes[b_iH]
-    b_polys = cut_polytope_by_hyperplane_fast(polytope, b_hyperplane)
+    b_polys = cut_polytope_by_hyperplane(polytope, b_hyperplane)
 
     # Remove used hyperplane from the list of candidate hyperplanes
     new_candidate_hyperplanes = [

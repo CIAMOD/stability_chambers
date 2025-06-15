@@ -72,16 +72,17 @@ def Su(r: int, rp: int):
     return Su
 
 
-for r in range(2, 20):
-    lbounds_conjecture = [
-        (r - math.gcd(r, rp)) * math.comb(r, rp) // 2 for rp in range(1, r)
-    ]
-    lbounds_javi = [(r - rp) * math.comb(r, rp) // 2 for rp in range(1, r)]
-    sus = [Su(r, rp) for rp in range(1, r)]
-    ubounds_sergio = [rp * (r - rp) * math.comb(r, rp) // 2 for rp in range(1, r)]
+if __name__ == "__main__":
+    for r in range(2, 20):
+        lbounds_conjecture = [
+            (r - math.gcd(r, rp)) * math.comb(r, rp) // 2 for rp in range(1, r)
+        ]
+        lbounds_javi = [(r - rp) * math.comb(r, rp) // 2 for rp in range(1, r)]
+        sus = [Su(r, rp) for rp in range(1, r)]
+        ubounds_sergio = [rp * (r - rp) * math.comb(r, rp) // 2 for rp in range(1, r)]
 
-    print(f"LBOUND r={r}: {lbounds_conjecture}")
-    print(f"LBOUND r={r}: {lbounds_javi}")
-    print(f" REAL  r={r}: {sus}")
-    print(f"UBOUND r={r}: {ubounds_sergio}")
-    print()
+        print(f"LBOUND r={r}: {lbounds_conjecture}")
+        print(f"LBOUND r={r}: {lbounds_javi}")
+        print(f" REAL  r={r}: {sus}")
+        print(f"UBOUND r={r}: {ubounds_sergio}")
+        print()
