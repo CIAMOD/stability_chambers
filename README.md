@@ -4,7 +4,7 @@
 ---
 
 ## 1 | What is this repository?
-This repository hosts the full computational framework used in my Bachelor’s‐thesis on moduli spaces of parabolic bundles.  
+This repository hosts the full computational framework used in my bachelor’s thesis on moduli spaces of parabolic bundles.  
 It contains:
 
 * all **algorithms** developed in the thesis,
