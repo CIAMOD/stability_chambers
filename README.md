@@ -87,13 +87,13 @@ Run any sub-command with `-h/--help` for full documentation.
 
 ```bash
 # Number of walls for 3 marked points and rank 2
-$ python main.py count_planes -n 3 -r 2 -v
+$ python -m src.main count_planes -n 3 -r 2 -v
 
 # Decision tree for 2 marked points and rank 3
-$ python main.py compute_tree -n 2 -r 3
+$ python -m src.main compute_tree -n 2 -r 3
 
 #  Enumerate connected components and automorphism groups for (n=1,r=5)
-$ python main.py morph_info -n 1 -r 5 -v
+$ python -m src.main morph_info -n 1 -r 5 -v
 ```
 
 ---
@@ -103,10 +103,10 @@ $ python main.py morph_info -n 1 -r 5 -v
 The `src/plots.py` generates publication-ready figures that reproduce the chamber decomposition through Monte-Carlo sampling.
 
 ```bash
-$ python plots.py --plot n2_r2
-$ python plots.py --plot n1_r3   # Figure used in the thesis
-$ python plots.py --plot n3_r2
-$ python plots.py --plot n1_r4
+$ python -m src.plots --plot n2_r2
+$ python -m src.plots --plot n1_r3   # Figure used in the thesis
+$ python -m src.plots --plot n3_r2
+$ python -m src.plots --plot n1_r4
 ```
 
 Output files are placed under `images/montecarlo/` with descriptive names such as `chambers_n2_r2.png`.  The script accepts an optional `--n_alphas` flag (default 1000) to change the number of random samples.

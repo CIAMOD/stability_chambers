@@ -5,26 +5,26 @@
     "isomorphism_classes": [
         {
             "alpha_representative": [
-                "[0 Fraction(1, 5) Fraction(9, 10)]",
-                "[0 Fraction(1, 5) Fraction(9, 10)]"
+                "[0 Fraction(7, 10) Fraction(4, 5)]",
+                "[0 Fraction(1, 10) Fraction(3, 10)]"
             ],
             "n_chambers": 5,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))",
-                "((1, 0), 1, (0, 0))"
+                "((1, 0), 1, (2, 1))"
             ]
         },
         {
             "alpha_representative": [
-                "[0 Fraction(1, 2) Fraction(7, 10)]",
-                "[0 Fraction(1, 2) Fraction(7, 10)]"
+                "[0 Fraction(1, 2) Fraction(4, 5)]",
+                "[0 Fraction(3, 10) Fraction(1, 2)]"
             ],
             "n_chambers": 5,
             "n_automorphisms": 2,
             "automorphisms": [
                 "((0, 1), 1, (0, 0))",
-                "((1, 0), 1, (0, 0))"
+                "((1, 0), 1, (2, 1))"
             ]
         }
     ]

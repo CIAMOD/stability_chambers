@@ -76,21 +76,21 @@ def main():
     )
 
     # Subparser for morph_info
-    parser_compute_tree = subparsers.add_parser(
+    parser_morph_info = subparsers.add_parser(
         "morph_info",
         help="Calculate connected components and automorphisms",
     )
-    parser_compute_tree.add_argument(
+    parser_morph_info.add_argument(
         "-n",
         type=int,
         help="Number of points",
     )
-    parser_compute_tree.add_argument(
+    parser_morph_info.add_argument(
         "-r",
         type=int,
         help="Rank",
     )
-    parser_compute_tree.add_argument(
+    parser_morph_info.add_argument(
         "-v",
         "--verbose",
         action="store_true",
@@ -120,29 +120,29 @@ def main():
     )
 
     # Print planes
-    parser_count_planes = subparsers.add_parser(
+    parser_print_planes = subparsers.add_parser(
         "print_planes",
         help="Print stability walls for a given n, r and d",
     )
-    parser_count_planes.add_argument(
+    parser_print_planes.add_argument(
         "-n",
         type=int,
         help="Number of points",
     )
-    parser_count_planes.add_argument(
+    parser_print_planes.add_argument(
         "-r",
         type=int,
         help="Rank",
     )
-    parser_count_planes.add_argument(
+    parser_print_planes.add_argument(
         "-d",
         type=int,
         help="Degree",
     )
-    parser_count_planes.add_argument(
+    parser_print_planes.add_argument(
         "-e",
         "--use_epsilons",
-        action="store_false",
+        action="store_true",
         help="Reduce dimension by using epsilons",
     )
 
@@ -178,13 +178,13 @@ def main():
     if args.subparser_name == "min_bound_chambers":
         min_bound_chambers(args.n, args.r, args.d, args.n_alphas)
     elif args.subparser_name == "compute_tree":
-        compute_tree(args.n, args.r, args.num_workers > 1, args.num_workers)
+        compute_tree(args.n, args.r, verbose=True)
     elif args.subparser_name == "morph_info":
         morph_info(args.n, args.r, verbose=args.verbose)
     elif args.subparser_name == "count_planes":
         count_planes(args.n, args.r, verbose=args.verbose)
     elif args.subparser_name == "print_planes":
-        print_planes(args.n, args.r, args.d, use_epsilons=args.use_epsilons)
+        print_planes(args.n, args.r, d=0, use_epsilons=args.use_epsilons)
     elif args.subparser_name == "explore_bounds":
         explore_intercept_bounds(args.n, args.r, verbose=True)
     elif args.subparser_name == "explore_intercept_bounds_mod_r_n1_rp":
