@@ -161,7 +161,7 @@ To all who supported this project academically or personally: thank you.
 
 ## 10 | License
 
-This project is released under the **MIT License** (see `LICENSE`).  If you use the toolkit in academic work, please cite the accompanying thesis.
+This project is released under the **GPL-3 License** (see `LICENSE`).  If you use the toolkit in academic work, please cite the accompanying thesis.
 
 ---
 
