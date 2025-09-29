@@ -4,6 +4,7 @@ import json
 import os
 import cdd.gmp
 from fractions import Fraction
+import cProfile
 
 try:
     from src.utils import get_planes
@@ -284,7 +285,12 @@ def compute_tree(n: int, r: int, verbose: bool = True) -> TreeNode:
     planes = get_planes(n, r, 0, use_epsilons=True)
     candidate_hyperplanes = [(p[0], b) for p in planes for b in p[1]]
 
+    profile = cProfile.Profile()
+    profile.enable()
     root, n_chambers = build_tree(simplex, candidate_hyperplanes)
+    profile.disable()
+    profile.dump_stats(f"tree_n{n}_r{r}_profile.prof")
+
     if verbose:
         print(f"Found {n_chambers} chambers in {perf_counter() - start:.2f} s")
         print("Saving tree...")
@@ -383,7 +389,7 @@ def load_tree(filename: str) -> TreeNode:
 
 # @memory_profiler.profile
 def main():
-    n, r = 7, 2
+    n, r = 1, 7
     _ = compute_tree(n, r)
 
 

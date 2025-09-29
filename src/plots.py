@@ -185,7 +185,7 @@ def plot_bombed_chambers_n1_r3(n_alphas=1000):
     plt.rcParams.update({"font.size": 16})
 
     # Figure title are the parameters
-    fig.suptitle(f"Chambers for n={n}, r={r}")
+    fig.suptitle(f"$n={n}$, $r={r}$")
 
     # For every degree d
     for d in range(r):
@@ -236,6 +236,77 @@ def plot_bombed_chambers_n1_r3(n_alphas=1000):
         os.makedirs(OUT_FOLDER)
 
     out_path = os.path.join(OUT_FOLDER, f"chambers_n{n}_r{r}.png")
+    fig.savefig(out_path, bbox_inches="tight", dpi=1000)
+
+    plt.show()
+
+
+def plot_bombed_chambers_n1_r3_d0(n_alphas=1000):
+    """
+    Plot all points in each chamber with a different color.
+    """
+    n, r = 1, 3
+
+    fig = plt.figure(figsize=(6, 6))
+
+    # No padding between axes and window
+    fig.subplots_adjust(left=0.1, right=0.9, top=0.9, bottom=0.1)
+
+    # Set font size for axes titles and labels
+    plt.rcParams.update({"font.size": 16})
+
+    # Figure title are the parameters
+    fig.suptitle(f"$n=$1, $r=$3, $d=$0")
+
+    ax = fig.add_subplot(111)
+    ax.set_aspect("equal")
+
+    # Generate the chambers
+    bomb_chamber_dict = bomb_chambers(n, r, 0, n_alphas)
+
+    # For every chamber
+    for M_hash, alphas in bomb_chamber_dict.items():
+        # Convert alphas to epsilons
+        alphas = np.array(alphas)
+
+        # Get the two dimensions
+        epsilons = alphas[:, :, 1:].reshape(-1, 2)
+
+        # Plot the chamber
+        label = (
+            r"$\overline{M}=$" + f"{M_hash}"
+            if KEEP_REDUNDANT
+            else r"$\hat{M}=$" + f"{M_hash}"
+        )
+        ax.scatter(
+            epsilons[:, 0],
+            epsilons[:, 1],
+            label=label,
+        )
+
+    ax.set_xlabel(r"$\alpha_{2}(x_1)$")
+    ax.set_ylabel(r"$\alpha_{3}(x_1)$")
+    ax.set_xlim(-0.03, 1.02)
+    ax.set_ylim(-0.02, 1.03)
+    ax.legend(
+        handletextpad=0,
+        loc="lower right",
+        frameon=True,
+        framealpha=0.9,
+        shadow=True,
+        bbox_to_anchor=(1.3, 0.05),
+        fontsize=22,
+        # Padding between frame border and legend text
+        handlelength=1.5,
+        markerscale=1.5,
+        handleheight=1.2,
+    )
+    ax.set_aspect("equal")
+
+    if not os.path.exists(OUT_FOLDER):
+        os.makedirs(OUT_FOLDER)
+
+    out_path = os.path.join(OUT_FOLDER, f"chambers_n{n}_r{r}_d0.png")
     fig.savefig(out_path, bbox_inches="tight", dpi=1000)
 
     plt.show()
@@ -429,7 +500,7 @@ if __name__ == "__main__":
     if args.plot == "n2_r2":
         plot_bombed_chambers_n2_r2(args.n_alphas)
     elif args.plot == "n1_r3":
-        plot_bombed_chambers_n1_r3(args.n_alphas)
+        plot_bombed_chambers_n1_r3_d0(args.n_alphas)
     elif args.plot == "n3_r2":
         plot_bombed_chambers_n3_r2(args.n_alphas)
     elif args.plot == "n1_r4":

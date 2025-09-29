@@ -510,8 +510,8 @@ def chamber_bounds(n: int, r: int, n_planes: int):
 if __name__ == "__main__":
     # Admissible matrices
     n, r, r_prime = 1, 3, 1
-    print(list(generate_admissible_matrices_fixed_r_prime(n, r, 1, True)))
-    print(list(generate_admissible_matrices_fixed_r_prime(n, r, 2, True)))
+    # print(list(generate_admissible_matrices_fixed_r_prime(n, r, 1, True)))
+    # print(list(generate_admissible_matrices_fixed_r_prime(n, r, 2, True)))
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
@@ -521,16 +521,68 @@ if __name__ == "__main__":
     # for plane in planes:
     #     print(plane)
 
-    # for r in range(2, 20):
-    #     print("r", r)
-    #     count_planes(n=3, r=r, verbose=False)
+    for n in range(1, 8):
+        ms = [
+            count_planes(n=n, r=r, verbose=False)
+            for r in range(2, max(3, 9 - 2 * (n - 1)))
+        ]
+        print(
+            f"n={n}: ",
+            [(m**2 + 3 * m + 2) // 2 for m in ms],
+        )
+
+    nplanes = np.array([0, 1, 3, 11, 21, 65, 129])
+    nc = np.array([1, 2, 4, 14, 80, 1296, 76724])
+    # nplanes = nplanes[:-1]
+    # nc = nc[:-1]
+    ubound = lambda m: (m**2 + 3 * m + 2) // 2
+    # Plot points and the upper bound function
+    import matplotlib.pyplot as plt
+
+    plt.plot(nplanes, nc, "bo", label="chambers per planes")
+    plt.plot(nplanes, nc, "r-", label="chambers per planes")
+    # plt.plot(nplanes, ubound(nplanes), "r--", label="upper bound")
+    plt.xlabel("Number of planes")
+    plt.ylabel("Number of chambers")
+    # plt.yscale("log")
+    plt.legend()
+    plt.grid()
+    plt.show()
+
+    plt.plot(nplanes, nc, "bo", label="chambers per planes")
+    plt.plot(nplanes, nc, "r-", label="chambers per planes")
+    # plt.plot(nplanes, ubound(nplanes), "r--", label="upper bound")
+    plt.xlabel("Number of planes")
+    plt.ylabel("Number of chambers")
+    plt.yscale("log")
+    plt.legend()
+    plt.grid()
+    plt.show()
+
+    # try fitting a sub-exponential function to the data
+    from scipy.optimize import curve_fit
+
+    def func(x, p):
+        return np.power(2, x**p)
+
+    popt, pcov = curve_fit(func, nplanes, nc, p0=(0.5,))
+    print("Fitted parameters:", popt)
+    plt.plot(nplanes, nc, "bo", label="chambers per planes")
+    plt.plot(nplanes, func(nplanes, *popt), "r--", label="fitted curve")
+    plt.xlabel("Number of planes")
+    plt.ylabel("Number of chambers")
+    plt.yscale("log")
+    plt.legend()
+    plt.grid()
+    plt.show()
 
     # count_bounds_mod_r_n1_rp(25, verbose=True)
     # count_ranges_n1(20, verbose=True)
 
     # for n in range(1, 8 + 1):
     #     print(
-    #         f"n={n}: {[count_planes(n, r, False) for r in range(2, max(3, 10-2*n+2))]}"
+    #         f"n={n}: {[count_planes(n, r, False) for r in range(2, max(3, 1
+    # 0-2*n+2))]}"
     #     )
     # print("Lower bound")
     # for n in range(1, 8):
