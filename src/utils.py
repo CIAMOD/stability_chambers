@@ -1,8 +1,8 @@
-import numpy as np
 import itertools
 import math
 from fractions import Fraction
 
+import numpy as np
 
 INT_DTYPE = np.int16
 INT_BYTES = INT_DTYPE().itemsize
@@ -426,30 +426,36 @@ def print_planes(n: int, r: int, d: int, use_epsilons=False) -> list[tuple]:
     return planes
 
 
-def explore_intercept_bounds(n: int, r: int, verbose=False):
+def explore_intercept_bounds(n: int, r: int, verbose=False, remove_symmetry=True):
     """ """
     print(f"Exploring intercept bounds for n={n}, r={r}")
 
-    n_planes = 0
-    for r_prime in range(1, r):  # // 2 + 1):  # Remove the odd symmetry
+    for r_prime in range(1, r//2+1 if remove_symmetry else r):
         print(f"r_prime={r_prime}")
-        n_planes_rp = 0
-        diffs = {}
-        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, False):
+        n_planes = 0
+        n_families_rp = 0
+        intercepts = {}
+        n_central = 0
+        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, remove_symmetry):
             original_n_ = n_.copy()
             n_ = n_[:, 1:]
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
-            print(f"\\bar n: {original_n_}\tlower = {lower}\tupper = {upper}")
-            diffs[upper - lower] = diffs.get(upper - lower, 0) + 1
-            mr = math.floor((upper - 1) / r) - math.ceil((lower + 1) / r) + 1
-            n_planes_rp += mr
+            ks = tuple(kp for kp in range(lower + 1, upper) if kp % r == 0)
+            n_planes += len(ks)
+            if verbose:
+                color_start = "\033[92m" if ks else "\033[91m"
+                color_end = "\033[0m"
+                print(f"\n{original_n_}\t({color_start}{lower}, {upper}{color_end})")
+            if ks:
+                n_families_rp += 1
+                intercepts[ks] = intercepts.get(ks, 0) + 1
+                n_central += bool(0 in ks)
 
-        n_planes += n_planes_rp
 
-    if verbose:
-        print(f"Total number of planes: {n_planes}")
-
-    return n_planes
+        print(f"  Number possible families for r'={r_prime}: {math.comb(r, r_prime)**n}")
+        print(f"  Number of families for r'={r_prime}: {n_families_rp}")
+        print(f"  Intercepts for r'={r_prime}: {intercepts}")
+        print(f"  Number of central planes for r'={r_prime}: {n_central} ({n_central/n_planes*100:.2f}%)")
 
 
 def explore_intercept_bounds_mod_r_n1_rp(max_r: int, verbose=False):
@@ -506,10 +512,22 @@ def S_r_rp(r: int, rp: int):
 def chamber_bounds(n: int, r: int, n_planes: int):
     return n_planes + 1, sum(math.comb(n_planes, i) for i in range(n * r + 1))
 
+def lower_bound_chambers(n: int, r: int):
+    """
+    Calculate the lower bound of the number of chambers given n, r
+    """
+    # Get all planes
+    planes = get_planes(n, r, 0, use_epsilons=False)
+    print(planes)
+    n_planes_rpgt1 = sum(len(ks) for v, ks in planes if v[0]%r > 1)
+    n_planes_rp1 = sum(len(ks) for v, ks in planes if v[0]%r == 1)
+    print(f"n={n}, r={r}: n_planes_rp>1 = {n_planes_rpgt1}, n_planes_rp=1 = {n_planes_rp1}")
+    input("Press Enter to continue...")
+    return sum(math.comb(n_planes_rp1, i) for i in range(n * r + 1)) + 0
 
 if __name__ == "__main__":
     # Admissible matrices
-    n, r, r_prime = 1, 3, 1
+    # n, r, r_prime = 1, 3, 1
     # print(list(generate_admissible_matrices_fixed_r_prime(n, r, 1, True)))
     # print(list(generate_admissible_matrices_fixed_r_prime(n, r, 2, True)))
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
@@ -521,60 +539,60 @@ if __name__ == "__main__":
     # for plane in planes:
     #     print(plane)
 
-    for n in range(1, 8):
-        ms = [
-            count_planes(n=n, r=r, verbose=False)
-            for r in range(2, max(3, 9 - 2 * (n - 1)))
-        ]
-        print(
-            f"n={n}: ",
-            [(m**2 + 3 * m + 2) // 2 for m in ms],
-        )
+    # for n in range(1, 9):
+    #     ms = [
+    #         count_planes(n=n, r=r, verbose=False)
+    #         for r in range(2, max(3, 10 - 2 * (n - 1)))
+    #     ]
+    #     print(
+    #         f"n={n}: ",
+    #         [(m**2 + 3 * m + 2) // 2 for m in ms],
+    #     )
 
-    nplanes = np.array([0, 1, 3, 11, 21, 65, 129])
-    nc = np.array([1, 2, 4, 14, 80, 1296, 76724])
-    # nplanes = nplanes[:-1]
-    # nc = nc[:-1]
-    ubound = lambda m: (m**2 + 3 * m + 2) // 2
-    # Plot points and the upper bound function
-    import matplotlib.pyplot as plt
+    # nplanes = np.array([0, 1, 3, 11, 21, 65, 129])
+    # nc = np.array([1, 2, 4, 14, 80, 1296, 76724])
+    # # nplanes = nplanes[:-1]
+    # # nc = nc[:-1]
+    # ubound = lambda m: (m**2 + 3 * m + 2) // 2
+    # # Plot points and the upper bound function
+    # import matplotlib.pyplot as plt
 
-    plt.plot(nplanes, nc, "bo", label="chambers per planes")
-    plt.plot(nplanes, nc, "r-", label="chambers per planes")
-    # plt.plot(nplanes, ubound(nplanes), "r--", label="upper bound")
-    plt.xlabel("Number of planes")
-    plt.ylabel("Number of chambers")
+    # plt.plot(nplanes, nc, "bo", label="chambers per planes")
+    # plt.plot(nplanes, nc, "r-", label="chambers per planes")
+    # # plt.plot(nplanes, ubound(nplanes), "r--", label="upper bound")
+    # plt.xlabel("Number of planes")
+    # plt.ylabel("Number of chambers")
+    # # plt.yscale("log")
+    # plt.legend()
+    # plt.grid()
+    # plt.show()
+
+    # plt.plot(nplanes, nc, "bo", label="chambers per planes")
+    # plt.plot(nplanes, nc, "r-", label="chambers per planes")
+    # # plt.plot(nplanes, ubound(nplanes), "r--", label="upper bound")
+    # plt.xlabel("Number of planes")
+    # plt.ylabel("Number of chambers")
     # plt.yscale("log")
-    plt.legend()
-    plt.grid()
-    plt.show()
+    # plt.legend()
+    # plt.grid()
+    # plt.show()
 
-    plt.plot(nplanes, nc, "bo", label="chambers per planes")
-    plt.plot(nplanes, nc, "r-", label="chambers per planes")
-    # plt.plot(nplanes, ubound(nplanes), "r--", label="upper bound")
-    plt.xlabel("Number of planes")
-    plt.ylabel("Number of chambers")
-    plt.yscale("log")
-    plt.legend()
-    plt.grid()
-    plt.show()
+    # # try fitting a sub-exponential function to the data
+    # from scipy.optimize import curve_fit
 
-    # try fitting a sub-exponential function to the data
-    from scipy.optimize import curve_fit
+    # def func(x, p):
+    #     return np.power(2, x**p)
 
-    def func(x, p):
-        return np.power(2, x**p)
-
-    popt, pcov = curve_fit(func, nplanes, nc, p0=(0.5,))
-    print("Fitted parameters:", popt)
-    plt.plot(nplanes, nc, "bo", label="chambers per planes")
-    plt.plot(nplanes, func(nplanes, *popt), "r--", label="fitted curve")
-    plt.xlabel("Number of planes")
-    plt.ylabel("Number of chambers")
-    plt.yscale("log")
-    plt.legend()
-    plt.grid()
-    plt.show()
+    # popt, pcov = curve_fit(func, nplanes, nc, p0=(0.5,))
+    # print("Fitted parameters:", popt)
+    # plt.plot(nplanes, nc, "bo", label="chambers per planes")
+    # plt.plot(nplanes, func(nplanes, *popt), "r--", label="fitted curve")
+    # plt.xlabel("Number of planes")
+    # plt.ylabel("Number of chambers")
+    # plt.yscale("log")
+    # plt.legend()
+    # plt.grid()
+    # plt.show()
 
     # count_bounds_mod_r_n1_rp(25, verbose=True)
     # count_ranges_n1(20, verbose=True)
@@ -600,9 +618,13 @@ if __name__ == "__main__":
     # print(n_planes)
 
     # count_bounds_mod_r_n1_rp(10, verbose=True)
-    # explore_intercept_bounds(1, 4, verbose=True)
+    explore_intercept_bounds(1, 23, verbose=False)
     # explore_intercept_bounds_mod_r_n1_rp(max_r=10, verbose=True)
     # for r in range(2, 20):
     #     print(f"r={r}: {[S_r_rp(r, rp) for rp in range(1, r)]}")
 
     # print_planes(n=2, r=3, d=0, use_epsilons=False)
+
+    # for r in range(2, 10):
+    #     lb = lower_bound_chambers(n=1, r=r)
+    #     print(f"n=1, r={r}: lower bound chambers = {lb}")
