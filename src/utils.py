@@ -1,6 +1,5 @@
 import itertools
 import math
-from fractions import Fraction
 
 import numpy as np
 
@@ -339,7 +338,10 @@ def get_planes(n: int, r: int, d: int, use_epsilons=False) -> list[tuple]:
     for r_prime in range(1, r // 2 + 1):  # Remove the odd symmetry
         new_planes = []
         for n_ in generate_admissible_matrices_fixed_r_prime(
-            n, r, r_prime, True  # Remove even symetry
+            n,
+            r,
+            r_prime,
+            True,  # Remove even symetry
         ):
             if use_epsilons:
                 n_ = n_[:, 1:]
@@ -405,7 +407,10 @@ def print_planes(n: int, r: int, d: int, use_epsilons=False) -> list[tuple]:
         print(f"Finding planes for n={n}, r={r}, r_prime={r_prime}")
         new_planes = []
         for n_ in generate_admissible_matrices_fixed_r_prime(
-            n, r, r_prime, False  # Remove even symetry
+            n,
+            r,
+            r_prime,
+            False,  # Remove even symetry
         ):
             if use_epsilons:
                 n_ = n_[:, 1:]
@@ -430,13 +435,15 @@ def explore_intercept_bounds(n: int, r: int, verbose=False, remove_symmetry=True
     """ """
     print(f"Exploring intercept bounds for n={n}, r={r}")
 
-    for r_prime in range(1, r//2+1 if remove_symmetry else r):
+    for r_prime in range(1, r // 2 + 1 if remove_symmetry else r):
         print(f"r_prime={r_prime}")
         n_planes = 0
         n_families_rp = 0
         intercepts = {}
         n_central = 0
-        for n_ in generate_admissible_matrices_fixed_r_prime(n, r, r_prime, remove_symmetry):
+        for n_ in generate_admissible_matrices_fixed_r_prime(
+            n, r, r_prime, remove_symmetry
+        ):
             original_n_ = n_.copy()
             n_ = n_[:, 1:]
             lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
@@ -451,11 +458,14 @@ def explore_intercept_bounds(n: int, r: int, verbose=False, remove_symmetry=True
                 intercepts[ks] = intercepts.get(ks, 0) + 1
                 n_central += bool(0 in ks)
 
-
-        print(f"  Number possible families for r'={r_prime}: {math.comb(r, r_prime)**n}")
+        print(
+            f"  Number possible families for r'={r_prime}: {math.comb(r, r_prime) ** n}"
+        )
         print(f"  Number of families for r'={r_prime}: {n_families_rp}")
         print(f"  Intercepts for r'={r_prime}: {intercepts}")
-        print(f"  Number of central planes for r'={r_prime}: {n_central} ({n_central/n_planes*100:.2f}%)")
+        print(
+            f"  Number of central planes for r'={r_prime}: {n_central} ({n_central / n_planes * 100:.2f}%)"
+        )
 
 
 def explore_intercept_bounds_mod_r_n1_rp(max_r: int, verbose=False):
@@ -512,6 +522,7 @@ def S_r_rp(r: int, rp: int):
 def chamber_bounds(n: int, r: int, n_planes: int):
     return n_planes + 1, sum(math.comb(n_planes, i) for i in range(n * r + 1))
 
+
 def lower_bound_chambers(n: int, r: int):
     """
     Calculate the lower bound of the number of chambers given n, r
@@ -519,11 +530,14 @@ def lower_bound_chambers(n: int, r: int):
     # Get all planes
     planes = get_planes(n, r, 0, use_epsilons=False)
     print(planes)
-    n_planes_rpgt1 = sum(len(ks) for v, ks in planes if v[0]%r > 1)
-    n_planes_rp1 = sum(len(ks) for v, ks in planes if v[0]%r == 1)
-    print(f"n={n}, r={r}: n_planes_rp>1 = {n_planes_rpgt1}, n_planes_rp=1 = {n_planes_rp1}")
+    n_planes_rpgt1 = sum(len(ks) for v, ks in planes if v[0] % r > 1)
+    n_planes_rp1 = sum(len(ks) for v, ks in planes if v[0] % r == 1)
+    print(
+        f"n={n}, r={r}: n_planes_rp>1 = {n_planes_rpgt1}, n_planes_rp=1 = {n_planes_rp1}"
+    )
     input("Press Enter to continue...")
     return sum(math.comb(n_planes_rp1, i) for i in range(n * r + 1)) + 0
+
 
 if __name__ == "__main__":
     # Admissible matrices

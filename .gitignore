@@ -1,4 +1,5 @@
 # .prof
+/prof*
 *.prof*
 
 # Byte-compiled / optimized / DLL files

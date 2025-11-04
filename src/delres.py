@@ -1,12 +1,13 @@
 # Simple, exact, compact check using Fractions and NumPy (dtype=object).
 # It decides whether h_{j1} and h_{j2} induce the same affine hyperplane on W := ⋂_{i in I} h_i.
 
-from fractions import Fraction as F
 from time import perf_counter
 
 import numpy as np
+from cdd.gmp import LPSolverType
+from cfractions import Fraction as F
 
-from src.cdd_backend import CDDBackend
+from src.cdd_backend import kFaceCDDBackend
 from src.utils import get_planes
 from src.whitney import (
     get_resonance_arrangement,
@@ -17,149 +18,182 @@ from src.whitney import (
 
 
 def rref(A, b):
-    A = A.copy().astype(object)
-    b = b.copy().astype(object).reshape(-1, 1)
+    # Exact RREF of A x = b over Fractions; returns (A_rref, b_rref, pivots)
+    A = A.astype(object).copy()
+    b = np.asarray(b, dtype=object).reshape(-1).copy()
     m, n = A.shape
     row = 0
     pivots = []
+
     for col in range(n):
         if row == m:
             break
-        # find pivot
-        piv = None
-        for r in range(row, m):
-            if A[r, col] != 0:
-                piv = r
-                break
-        if piv is None:
+        # find pivot in column col at or below row
+        col_slice = A[row:, col]
+        # np.nonzero works with dtype=object for != 0
+        nz = np.nonzero(col_slice != 0)[0]
+        if nz.size == 0:
             continue
-        # swap
+        piv = row + nz[0]
+
+        # swap rows row <-> piv
         if piv != row:
             A[[row, piv]] = A[[piv, row]]
             b[[row, piv]] = b[[piv, row]]
-        # scale
+
+        # scale pivot row to make pivot exactly 1
         inv = F(1, 1) / A[row, col]
-        A[row, :] = [inv * x for x in A[row, :]]
-        b[row, 0] = inv * b[row, 0]
-        # eliminate
+        A[row, :] = A[row, :] * inv
+        b[row] = b[row] * inv
+
+        # eliminate this column in all other rows
+        # vectorised row ops over dtype=object
         for r in range(m):
-            if r != row and A[r, col] != 0:
+            if r != row:
                 factor = A[r, col]
-                A[r, :] = [x - factor * y for x, y in zip(A[r, :], A[row, :])]
-                b[r, 0] = b[r, 0] - factor * b[row, 0]
+                if factor != 0:
+                    A[r, :] = A[r, :] - factor * A[row, :]
+                    b[r] = b[r] - factor * b[row]
+
         pivots.append(col)
         row += 1
-    return A, b.flatten(), pivots
+
+    return A, b, pivots
 
 
 def nonempty_intersection_rref(hyperplanes):
-    n = hyperplanes[0][0].shape[0]
     m = len(hyperplanes)
+    n = hyperplanes[0][0].shape[0]
     A = np.array([hyperplanes[i][0] for i in range(m)], dtype=object)
     b = np.array([hyperplanes[i][1] for i in range(m)], dtype=object)
-    A_rref, b_rref, pivots = rref(A, b)
-    # check inconsistency
-    for r in range(A_rref.shape[0]):
-        if all(A_rref[r, c] == 0 for c in range(A_rref.shape[1])) and b_rref[r] != 0:
-            return False
-    return True
+    A_rref, b_rref, _ = rref(A, b)
+    # inconsistency iff a zero row in A with nonzero b
+    zero_row = (A_rref == 0).all(axis=1)
+    bad = np.any(np.logical_and(zero_row, b_rref != 0))
+    return not bad
 
 
 def nullspace_basis_from_rref(A_rref, pivots, n):
-    pivot_set = set(pivots)
-    frees = [j for j in range(n) if j not in pivot_set]
-    B = []
-    # rows corresponding to pivot order map to pivot columns
     pivot_row_for_col = {p: i for i, p in enumerate(pivots)}
-    for f in frees:
-        v = [F(0, 1)] * n
-        v[f] = F(1, 1)
-        for p in pivots:
-            r = pivot_row_for_col[p]
-            v[p] = -A_rref[r, f]
-        B.append(v)
-    return np.array(B, dtype=object).T  # shape (n, k)
+    free_cols = [j for j in range(n) if j not in pivot_row_for_col]
+    k = len(free_cols)
+    if k == 0:
+        return np.zeros((n, 0), dtype=object)
+
+    B = np.zeros((n, k), dtype=object)
+    for idx, f in enumerate(free_cols):
+        B[f, idx] = F(1, 1)
+        for p, r in pivot_row_for_col.items():
+            B[p, idx] = -A_rref[r, f]
+    return B  # shape (n, k)
 
 
 def particular_solution_from_rref(b_rref, pivots, n):
-    x = np.array([F(0, 1)] * n, dtype=object)
+    x = np.zeros(n, dtype=object)
     for r, p in enumerate(pivots):
         x[p] = b_rref[r]
     return x
 
 
-def proportional(v, w):
-    # Decide if vectors v and w in Q^{k+1} are proportional
-    # Handle zero vectors
-    all_zero_v = all(x == 0 for x in v)
-    all_zero_w = all(x == 0 for x in w)
-    if all_zero_v and all_zero_w:
-        return True
-    if all_zero_v or all_zero_w:
-        return False
-    # Find first non-zero to set ratio
-    i = next(i for i, (x, y) in enumerate(zip(v, w)) if x != 0 or y != 0)
-    if v[i] == 0 or w[i] == 0:
-        # if exactly one is zero at this index, not proportional
-        pass
-    # Check cross-multiplication for all pairs i
-    # More compact: ensure v[i]*w[j] == v[j]*w[i] for all j
-    for j in range(len(v)):
-        if v[i] * w[j] != v[j] * w[i]:
-            return False
-    return True
+def _is_zero_vec(v):  # v: sequence of Fractions
+    return all(x == 0 for x in v)
 
 
-def same_in_LI(hyperplanes, I, j1, j2):
-    # hyperplane format: (a: np.array(dtype=object of Fractions), b: Fraction) meaning a^T x = b
-    n = hyperplanes[0][0].shape[0]  # ambient dimension
-    if len(I) == 0:
-        # W = whole space
-        a1, b1 = hyperplanes[j1]
-        a2, b2 = hyperplanes[j2]
-        v1 = list(a1) + [b1]
-        v2 = list(a2) + [b2]
-        return proportional(v1, v2)
+def _canonical_affine(alpha, c):
+    # alpha: list[Fraction], c: Fraction
+    if _is_zero_vec(alpha):
+        return ("const", 0) if c == 0 else ("const", "empty")
+    v = list(alpha) + [c]
+    p = next(i for i, z in enumerate(v) if z != 0)
+    s = v[p]
+    v = [z / s for z in v]
+    if v[p] < 0:
+        v = [-z for z in v]
+    return ("affine", tuple(v))
+
+
+def _prepare_LI(hyperplanes, I):
+    # Returns (empty, x0, B); B has shape (n, k) with dtype=object
+    n = hyperplanes[0][0].shape[0]
+    if not I:
+        x0 = np.zeros(n, dtype=object)
+        B = np.eye(n, dtype=object)
+        return False, x0, B
     A = np.array([hyperplanes[i][0] for i in I], dtype=object)
     b = np.array([hyperplanes[i][1] for i in I], dtype=object)
-    # RREF of augmented to check consistency and to get x0
     A_rref, b_rref, pivots = rref(A, b)
-    # inconsistency: 0 = nonzero
-    for r in range(A_rref.shape[0]):
-        if all(A_rref[r, c] == 0 for c in range(A_rref.shape[1])) and b_rref[r] != 0:
-            return True  # W empty ⇒ both intersections empty ⇒ equal inside W
+    m, d = A_rref.shape
+    for r in range(m):
+        if all(A_rref[r, c] == 0 for c in range(d)) and b_rref[r] != 0:
+            return True, None, None
     x0 = particular_solution_from_rref(b_rref, pivots, n)
-    B = nullspace_basis_from_rref(A_rref, pivots, n)  # shape (n,k)
-    k = B.shape[1] if B.size else 0
+    B = nullspace_basis_from_rref(A_rref, pivots, n)
+    if B.size == 0:
+        B = np.zeros((n, 0), dtype=object)
+    return False, x0, B
 
-    # Restrict h_j1 and h_j2
-    def restrict(j):
-        a, b = hyperplanes[j]
-        alpha = (a @ B) if k > 0 else np.array([], dtype=object)
+
+def _restrict_key(hyperplanes, x0, B, j):
+    a, b = hyperplanes[j]
+    if B.shape[1] == 0:
+        # L_I is a singleton; restriction is 0 = c
         c = b - (a @ x0)
-        return alpha.tolist(), c
-
-    alpha1, c1 = restrict(j1)
-    alpha2, c2 = restrict(j2)
-    # Cases
-    if all(x == 0 for x in alpha1) and all(x == 0 for x in alpha2):
-        return (c1 == 0 and c2 == 0) or (c1 != 0 and c2 != 0)
-    if all(x == 0 for x in alpha1) or all(x == 0 for x in alpha2):
-        return False
-    v1 = alpha1 + [c1]
-    v2 = alpha2 + [c2]
-    return proportional(v1, v2)
+        return _canonical_affine([], c)
+    alpha = (a @ B).tolist()
+    c = b - (a @ x0)
+    return _canonical_affine(alpha, c)
 
 
-def unique_in_J(
-    j: int, I: list[int], J: list[int], hyperplanes: list[tuple[np.ndarray, F]]
-) -> bool:
-    """Check if hyperplane at index idx is unique in J when restricted to W = ∩_{i in I} h_i."""
-    for j_ in J:
-        if j_ != j:
-            if same_in_LI(hyperplanes, I, j, j_):
-                return False
-    return True
+def _canonical_fullspace(h):
+    # For I = ∅: canonicalise augmented vector (a, b)
+    a, b = h
+    v = list(a) + [b]
+    if _is_zero_vec(v):
+        return ("zero",)  # degenerate 0 = 0 on full space
+    p = next(i for i, z in enumerate(v) if z != 0)
+    s = v[p]
+    v = [z / s for z in v]
+    if v[p] < 0:
+        v = [-z for z in v]
+    return tuple(v)
+
+
+# TODO: Return all duplicates instead of just checking uniqueness
+def unique_in_J_early(
+    j: int,
+    I: list[int],
+    J: list[int],
+    hyperplanes: list[tuple],
+):
+    """
+    Uniqueness check for index j inside L_I among indices J. If assume_distinct is
+    True, assumes hyperplanes are distinct in the full space.
+    Returns:
+    - (is_empty, is_unique)
+    - is_empty: whether L_I is empty
+    - is_unique: whether h_j is unique in H_J when restricted to L_I
+    """
+    # Handle I = ∅ separately for speed
+    if not I:
+        key_j = _canonical_fullspace(hyperplanes[j])
+        for j1 in J:
+            if j1 == j:
+                continue
+            if _canonical_fullspace(hyperplanes[j1]) == key_j:
+                return False, False
+        return False, True
+
+    empty, x0, B = _prepare_LI(hyperplanes, I)
+    if empty:
+        return True, None
+
+    key_j = _restrict_key(hyperplanes, x0, B, j)
+    for j1 in J:
+        if j1 == j:
+            continue
+        if _restrict_key(hyperplanes, x0, B, j1) == key_j:
+            return False, False
+    return False, True
 
 
 def empty(
@@ -167,7 +201,7 @@ def empty(
     I: list[int],
     hyperplanes: list[tuple[np.ndarray, F]],
     inequalities: list[tuple[np.ndarray, F]],
-    lp_solver: CDDBackend,
+    lp_solver: kFaceCDDBackend | None,
 ) -> bool:
     """Check if hyperplane at index j intersects W = ∩_{i in I} h_i."""
     if not inequalities:
@@ -175,8 +209,13 @@ def empty(
         h_j = hyperplanes[j]
         return nonempty_intersection_rref([hyperplanes[i] for i in I] + [h_j]) is False
     # With inequalities: check intersection of hyperplanes and inequalities
-    lp_result = lp_solver.solve(eq_idx=I + [j])
+    lp_result = lp_solver.solve(eq_idx=I + [j], solver=LPSolverType.DUAL_SIMPLEX)
     return not lp_result["interior"]
+
+
+counter = 0
+max_depth = 0
+avg_depth = 0
 
 
 def delition_restriction(
@@ -184,29 +223,39 @@ def delition_restriction(
     J: list[int],
     hyperplanes: list[tuple[np.ndarray, F]],
     inequalities: list[tuple[np.ndarray, F]],
-    lp_solver: CDDBackend,
+    lp_solver: kFaceCDDBackend | None,
+    depth: int = 0,
 ):
     """Perform deletion-restriction on hyperplanes with indices in I and J."""
-    # print(f"delition_restriction called with I={I}, J={J}")
-    if not J:
-        # print("No more hyperplanes in J; returning 1.")
+    if not J:  # Whole space LI is one chamber
+        global counter, max_depth, avg_depth
+        counter += 1
+        max_depth = max(max_depth, depth)
+        avg_depth += depth
+        if counter % 1000 == 0:
+            print(f"Found {counter} chambers so far...")
         return 1
 
-    j = J[0]
-    is_empty = empty(j, I, hyperplanes, inequalities, lp_solver)
-    if not is_empty and unique_in_J(j, I, J, hyperplanes):
-        # print(
-        #     f"Hyperplane {j} is unique in J={J} when restricted to W=∩_I h_i with I={I}."
-        # )
+    j = J[-1]
+
+    if inequalities:  # If there are inequalities, use CDD-based check
+        is_empty = empty(j, I, hyperplanes, inequalities, lp_solver)
+        if is_empty:
+            return delition_restriction(
+                I, J[:-1], hyperplanes, inequalities, lp_solver, depth + 1
+            )
+
+    is_empty, is_unique = unique_in_J_early(j, I, J, hyperplanes)
+    if not is_empty and is_unique:
         return delition_restriction(
-            I, J[1:], hyperplanes, inequalities, lp_solver
-        ) + delition_restriction(I + [j], J[1:], hyperplanes, inequalities, lp_solver)
-    else:
-        # print(
-        #     f"Hyperplane {j} is NOT unique in J={J} when restricted to W=∩_I h_i with I={I}."
-        # )
-        # Deletion
-        return delition_restriction(I, J[1:], hyperplanes, inequalities, lp_solver)
+            I, J[:-1], hyperplanes, inequalities, lp_solver, depth + 1
+        ) + delition_restriction(
+            I + [j], J[:-1], hyperplanes, inequalities, lp_solver, depth + 1
+        )
+
+    return delition_restriction(
+        I, J[:-1], hyperplanes, inequalities, lp_solver, depth + 1
+    )
 
 
 def number_of_regions(
@@ -215,12 +264,13 @@ def number_of_regions(
     """Compute the number of regions of the arrangement of hyperplanes."""
     I: list[int] = []
     J = list(range(len(hyperplanes)))
-    lp_solver = CDDBackend(hyperplanes, inequalities)
+    lp_solver = kFaceCDDBackend(hyperplanes, inequalities) if inequalities else None
     return delition_restriction(I, J, hyperplanes, inequalities, lp_solver)
 
 
-n, r, use_epsilons = 1, 7, False
+n, r, use_epsilons = 1, 7, True
 planes = get_planes(n, r, 0, use_epsilons=use_epsilons)
+print(f"Number of planes for n={n}, r={r}: {sum(len(ks) for v, ks in planes)}")
 hyperplanes = [(v, k) for v, ks in planes for k in ks]
 # hyperplanes = get_resonance_arrangement(5)
 # Toy example: x=0, y=0, x+y=1
@@ -237,7 +287,7 @@ end = perf_counter()
 print(
     f"Number of regions for n={n}, r={r}: {num_regions}, computed in {end - start:.3f} seconds"
 )
-
+print(f"Max depth: {max_depth}, Average depth: {avg_depth / counter:.2f}")
 # ---------- Check with the example from the explanation ----------
 # Ambient R^3
 # h1: x + y + z = 1

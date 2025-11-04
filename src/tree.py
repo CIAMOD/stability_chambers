@@ -1,10 +1,10 @@
-import numpy as np
-from time import perf_counter
+import cProfile
 import json
 import os
+from time import perf_counter
+
 import cdd.gmp
-from fractions import Fraction
-import cProfile
+import numpy as np
 
 try:
     from src.utils import get_planes
@@ -42,9 +42,9 @@ class Polytope:
         mat.rep_type = cdd.gmp.RepType.INEQUALITY
         polyhedron = cdd.gmp.polyhedron_from_matrix(mat)
         V = np.array(cdd.gmp.copy_generators(polyhedron).array)  # ndarray of Fraction
-        assert np.all(
-            V[:, 0] == 1
-        ), "Inequalites do not represent a polytope. Vertices should start with 1."
+        assert np.all(V[:, 0] == 1), (
+            "Inequalites do not represent a polytope. Vertices should start with 1."
+        )
         self._vertices = V[:, 1:]  # Exclude the first column which is 1 for vertices
 
     def is_degenerate(self):
@@ -404,13 +404,13 @@ def test_load_tree(n: int, r: int):
     while queue:
         node1, node2 = queue.pop()
         if node1.cut_hyperplane is None or node2.cut_hyperplane is None:
-            assert (
-                node1.cut_hyperplane is None and node2.cut_hyperplane is None
-            ), f"Nodes differ in nodes {node1} and {node2}"
+            assert node1.cut_hyperplane is None and node2.cut_hyperplane is None, (
+                f"Nodes differ in nodes {node1} and {node2}"
+            )
             continue
-        assert np.allclose(
-            node1.cut_hyperplane[0], node2.cut_hyperplane[0]
-        ), f"Cut hyperplanes differ in nodes {node1} and {node2}"
+        assert np.allclose(node1.cut_hyperplane[0], node2.cut_hyperplane[0]), (
+            f"Cut hyperplanes differ in nodes {node1} and {node2}"
+        )
         queue.extend(zip(node1.children, node2.children))
 
     # Try classifying a point
