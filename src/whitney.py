@@ -7,47 +7,8 @@ from time import perf_counter
 
 import cdd.gmp as cdd
 import numpy as np
-from gurobipy import GRB, Model
 
 from src.utils import get_plane_intercept_bounds, get_planes
-
-
-def planes_intersect_interior(
-    hyperplanes: list[tuple[np.ndarray, float]],
-    inequalities: list[tuple[np.ndarray, float]],
-) -> dict:
-    """
-    hyperplanes: list of (a, b) with a: np.ndarray shape (d,), b: float -> a·x = b
-    inequalities: list of (g, h) with g: np.ndarray shape (d,), h: float -> g·x <= h
-    Returns dict with keys:
-        feasible: bool                     # Ax = b intersects the polytope
-        interior: bool                     # intersection contains a point in the (open) interior
-        x: np.ndarray | None               # witness point when feasible (boundary if interior=False)
-        t_opt: float | None                # interior margin (strictness); >0 means interior
-    """
-    lp_model = Model()
-    dim = len(hyperplanes[0][0])  # dimension of ambient space
-    lp_model.Params.OutputFlag = 0
-    x = lp_model.addVars(dim, lb=-GRB.INFINITY, ub=GRB.INFINITY, name="x")
-    t = lp_model.addVar(lb=0.0, name="t")
-
-    for a, b in hyperplanes:
-        lp_model.addConstr(sum(float(a[j]) * x[j] for j in range(dim)) == float(b))
-    for g, h in inequalities:
-        lp_model.addConstr(sum(float(g[j]) * x[j] for j in range(dim)) <= float(h) - t)
-
-    lp_model.setObjective(t, GRB.MAXIMIZE)
-    lp_model.optimize()
-
-    if lp_model.status != GRB.OPTIMAL:
-        return dict(feasible=False, interior=False, x=None, t_opt=None)
-
-    t_opt = t.X
-    xv = np.array([x[j].X for j in range(dim)], dtype=float)
-
-    # If t_opt > 0, the point satisfies all g·x < h (strict), hence lies in the interior.
-    interior = t_opt > 0.0 + 1e-9
-    return dict(feasible=True, interior=interior, x=xv, t_opt=t_opt)
 
 
 def planes_intersect_interior_cdd(
@@ -289,7 +250,7 @@ def explore_intersections(
             h2 = hyperplanes[j]
             # if intersect_in_simplex_javi(h1, h2, n, r, use_epsilons):
             #     print(f"Hyperplanes {h1} and {h2} intersect in the simplex.")
-            lp_result = planes_intersect_interior([h1, h2], simplex_inequalities)
+            lp_result = planes_intersect_interior_cdd([h1, h2], simplex_inequalities)
             if lp_result["feasible"]:
                 if lp_result["interior"]:
                     # print(

@@ -100,9 +100,9 @@
 <table>
 <tr>
 <th></th>
-<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
 <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
-<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
 <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r=5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
 <th>r=6</th>
 <th>r=7</th>
@@ -217,8 +217,8 @@
 </tr>
 </table>
 
-
 ## 3. Number of chambers
+
 <table>
 <tr>
 <th></th>
@@ -239,8 +239,8 @@
 <td style="background-color:lightyellow">14</td>
 <td style="background-color:lightyellow">80</td>
 <td style="background-color:lightyellow">1296</td>
-<td title=">76703">76724</td>
-<td title=">5315121">>5315121</td>
+<td style="background-color:orange">76724</td>
+<td style="background-color:lightgreen">20258330</td>
 </tr>
 <tr>
 <th>n=2</th>
@@ -331,7 +331,7 @@
 <td>40</td>
 <td>648</td>
 <td>38362</td>
-<td></td>
+<td>10129165</td>
 </tr>
 <tr>
 <th>n=2</th>
@@ -401,7 +401,6 @@
 </tr>
 </table>
 
-
 ## 5. Number of connected components (asymmetric (X,D))
 
 <table>
@@ -425,7 +424,7 @@
 <td>40</td>
 <td>648</td>
 <td>38362</td>
-<td></td>
+<td>10129165</td>
 </tr>
 <tr>
 <th>n=2</th>

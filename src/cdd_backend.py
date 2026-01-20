@@ -86,6 +86,9 @@ class kFaceCDDBackend:
         # Matches the original API shape: obj_func has length d + 2 (leading constant omitted by API)
         self._obj: List[F] = [Q(0)] * (d + 1) + [Q(1)]
 
+        # Counter for number of solves performed
+        self.solve_count: int = 0
+
     def _build_matrix(self, eq_idx: Sequence[int]) -> tuple[object, int]:
         """Create the cdd matrix for the given set of active equalities.
 
@@ -145,6 +148,7 @@ class kFaceCDDBackend:
         mat, _ = self._build_matrix(eq_idx)
         lp = cdd.linprog_from_matrix(mat)
         cdd.linprog_solve(lp, solver=solver or cdd.LPSolverType.DUAL_SIMPLEX)
+        self.solve_count += 1
 
         if lp.status != cdd.LPStatusType.OPTIMAL:
             return dict(feasible=False, interior=False, x=None, t_opt=None)

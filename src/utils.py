@@ -393,6 +393,68 @@ def count_planes(n: int, r: int, verbose=False):
     return n_planes
 
 
+def count_planes_efficient(n: int, r: int, S_r_rp_mem: dict = None, verbose=False):
+    """
+    Count the number of different planes that intersect with the simplex.
+    $$W_{n,r}=\left\{
+		\begin{array}{ll}
+			\sum_{r'=1}^{\lfloor r/2 \rfloor} W_{n,r,r'}             & \text{if } r \text{ is odd}  \\
+			\sum_{r'=1}^{r/2 -1} W_{n,r,r'}+ \frac{1}{2} W_{n,r,r/2} & \text{if } r \text{ is even}
+		\end{array} \right.,$$
+	where
+	$$
+		W_{n,r,r'}=\frac{1}{r} \binom{r}{r'}^{n-1} (n S_{r,r'}-\binom{r}{r'}gcd(r,r'))
+	$$
+	and
+	$$S_{r,r'}=\sum_{\bar{n}\in \Omega_{1,r,r'}} (u_{\bar{n}}-l_{\bar{n}}).$$
+
+    l and u are plane intercept bounds.
+
+    Use a dictionary to store precomputed S_r_rp values.
+
+    Returns:
+    --------
+    planes : list
+        List of all directing vectors and its possible intercepts.
+    """
+    if verbose:
+        print(f"Counting intersecting planes for n={n}, r={r}")
+
+    n_planes = 0
+    for r_prime in range(1, r // 2 + 1):
+        if verbose:
+            print(f" r_prime={r_prime}")
+
+        # Calculate S_r_rp if not provided
+        if S_r_rp_mem is not None and (r, r_prime) in S_r_rp_mem:
+            S_r_rp = S_r_rp_mem[(r, r_prime)]
+        else:
+            S_r_rp = 0
+            for n_ in generate_admissible_matrices_fixed_r_prime(
+                n=1, r=r, r_prime=r_prime, remove_even_symetry=False
+            ):
+                n_ = n_[:, 1:]
+                lower, upper = get_plane_intercept_bounds(r_prime - r * n_)
+                S_r_rp += int(upper - lower)
+            if S_r_rp_mem is not None:
+                S_r_rp_mem[(r, r_prime)] = S_r_rp
+
+        gcd_r_rp = math.gcd(r_prime, r)
+        r_choose_rp = math.comb(r, r_prime)
+        W_n_r_rp = (r_choose_rp ** (n - 1)) * (n * S_r_rp - r_choose_rp * gcd_r_rp) // r
+
+        # If r is even and r' = r/2, divide by 2
+        if r % 2 == 0 and r_prime == r // 2:
+            W_n_r_rp //= 2
+
+        if verbose:
+            print(f"    Number of planes: {W_n_r_rp}")
+
+        n_planes += W_n_r_rp
+
+    return n_planes
+
+
 def print_planes(n: int, r: int, d: int, use_epsilons=False) -> list[tuple]:
     """
     Find all planes that intersect with the simplex.
@@ -632,7 +694,7 @@ if __name__ == "__main__":
     # print(n_planes)
 
     # count_bounds_mod_r_n1_rp(10, verbose=True)
-    explore_intercept_bounds(1, 23, verbose=False)
+    # explore_intercept_bounds(1, 23, verbose=False)
     # explore_intercept_bounds_mod_r_n1_rp(max_r=10, verbose=True)
     # for r in range(2, 20):
     #     print(f"r={r}: {[S_r_rp(r, rp) for rp in range(1, r)]}")
@@ -642,3 +704,17 @@ if __name__ == "__main__":
     # for r in range(2, 10):
     #     lb = lower_bound_chambers(n=1, r=r)
     #     print(f"n=1, r={r}: lower bound chambers = {lb}")
+
+    # n_planes = count_planes(8, 5, verbose=True)
+    # print(n_planes)
+    # n_planes = count_planes_efficient(10, 5, verbose=True)
+    # print(n_planes)
+
+    # Compute all plane numbers for n in 1,12 and r i 2,12 into a dict
+    plane_counts = {}
+    for n in range(1, 21):
+        plane_counts[n] = {}
+        for r in range(2, 12):
+            plane_counts[n][r] = count_planes_efficient(n, r)
+
+    print(plane_counts)

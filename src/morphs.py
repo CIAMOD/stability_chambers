@@ -1,28 +1,31 @@
-import os
-import tqdm
 import json
+import os
 from time import perf_counter
 
+import tqdm
 
 try:
+    from src.transformations import (
+        basic_transformation,
+        generate_d_invariant_transformations,
+        generate_d_invariant_transformations_no_pullback,
+    )
+    from src.tree import (
+        OUT_FOLDER as TREE_OUT_FOLDER,
+    )
     from src.tree import (
         TreeNode,
         compute_tree,
         load_tree,
-        OUT_FOLDER as TREE_OUT_FOLDER,
-    )
-    from src.transformations import (
-        generate_d_invariant_transformations,
-        generate_d_invariant_transformations_no_pullback,
-        basic_transformation,
     )
 except ImportError:
-    from tree import TreeNode, compute_tree, load_tree, OUT_FOLDER as TREE_OUT_FOLDER
     from transformations import (
+        basic_transformation,
         generate_d_invariant_transformations,
         generate_d_invariant_transformations_no_pullback,
-        basic_transformation,
     )
+    from tree import OUT_FOLDER as TREE_OUT_FOLDER
+    from tree import TreeNode, compute_tree, load_tree
 
 OUT_FOLDER = "data/morphs/"
 
@@ -97,6 +100,7 @@ def get_morphs(
                 "automorphisms": [],
             }
             alpha_rep = node.get_alpha_representative(n, r)[None, :, :]
+            print("Alpha representative:\n", alpha_rep)
             neighbors: set[TreeNode] = set()
             T0_generator = (
                 generate_d_invariant_transformations(n, r, 0)
@@ -104,10 +108,12 @@ def get_morphs(
                 else generate_d_invariant_transformations_no_pullback(n, r, 0)
             )
             for bt in T0_generator:
+                print(f"\tApplying transformation: {bt}")
                 new_alpha, _ = basic_transformation(alpha_rep, 0, *bt)
                 new_alpha[0] -= new_alpha[0, :, 0][:, None]
                 new_centroid = new_alpha[0, :, 1:].flatten()
                 new_node = root.classify(new_centroid)
+                print(f"\tResulting node: {new_node}")
 
                 if new_node != node and new_node not in neighbors:
                     connected_component["n_chambers"] += 1
@@ -166,7 +172,7 @@ def morph_info(n: int, r: int, asymmetric: bool = False, verbose: bool = True) -
 
 
 def main():
-    n, r = 3, 3
+    n, r = 2, 3
     _ = morph_info(n, r, asymmetric=False, verbose=True)
 
 

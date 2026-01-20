@@ -1,6 +1,7 @@
 import cProfile
 import json
 import os
+from fractions import Fraction
 from time import perf_counter
 
 import cdd.gmp
@@ -149,12 +150,12 @@ class TreeNode:
         else:
             return self.children[1].classify(alpha)
 
-    def __repr__(self):
-        return (
-            f"""TreeNode(depth={self.depth}, """
-            f"""is_leaf={len(self.children) == 0}, """
-            f"""cut={self.cut_hyperplane})"""
-        )
+    # def __repr__(self):
+    #     return (
+    #         f"""TreeNode(depth={self.depth}, """
+    #         f"""is_leaf={len(self.children) == 0}, """
+    #         f"""cut={self.cut_hyperplane})"""
+    #     )
 
 
 def get_simplex_inequalities(n: int, r: int):

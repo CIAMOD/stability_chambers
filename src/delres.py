@@ -2,25 +2,25 @@
 # It decides whether h_{j1} and h_{j2} induce the same affine hyperplane on W := ⋂_{i in I} h_i.
 
 from time import perf_counter
+from typing import List, Set, Tuple
 
 import numpy as np
 from cdd.gmp import LPSolverType
-from cfractions import Fraction as F
+
+# from cfractions import Fraction as F
+# from quicktions import Fraction as F
+from gmpy2 import mpq as F
 
 from src.cdd_backend import kFaceCDDBackend
 from src.utils import get_planes
 from src.whitney import (
     get_resonance_arrangement,
     get_simplex_inequalities,
-    planes_intersect_interior,
     planes_intersect_interior_cdd,
 )
 
 
 def rref(A, b):
-    # Exact RREF of A x = b over Fractions; returns (A_rref, b_rref, pivots)
-    A = A.astype(object).copy()
-    b = np.asarray(b, dtype=object).reshape(-1).copy()
     m, n = A.shape
     row = 0
     pivots = []
@@ -61,18 +61,6 @@ def rref(A, b):
     return A, b, pivots
 
 
-def nonempty_intersection_rref(hyperplanes):
-    m = len(hyperplanes)
-    n = hyperplanes[0][0].shape[0]
-    A = np.array([hyperplanes[i][0] for i in range(m)], dtype=object)
-    b = np.array([hyperplanes[i][1] for i in range(m)], dtype=object)
-    A_rref, b_rref, _ = rref(A, b)
-    # inconsistency iff a zero row in A with nonzero b
-    zero_row = (A_rref == 0).all(axis=1)
-    bad = np.any(np.logical_and(zero_row, b_rref != 0))
-    return not bad
-
-
 def nullspace_basis_from_rref(A_rref, pivots, n):
     pivot_row_for_col = {p: i for i, p in enumerate(pivots)}
     free_cols = [j for j in range(n) if j not in pivot_row_for_col]
@@ -105,11 +93,7 @@ def _canonical_affine(alpha, c):
         return ("const", 0) if c == 0 else ("const", "empty")
     v = list(alpha) + [c]
     p = next(i for i, z in enumerate(v) if z != 0)
-    s = v[p]
-    v = [z / s for z in v]
-    if v[p] < 0:
-        v = [-z for z in v]
-    return ("affine", tuple(v))
+    return ("affine", tuple(z / v[p] for z in v))
 
 
 def _prepare_LI(hyperplanes, I):
@@ -158,59 +142,66 @@ def _canonical_fullspace(h):
     return tuple(v)
 
 
-# TODO: Return all duplicates instead of just checking uniqueness
-def unique_in_J_early(
+def intersects_support(
     j: int,
     I: list[int],
-    J: list[int],
-    hyperplanes: list[tuple],
-):
-    """
-    Uniqueness check for index j inside L_I among indices J. If assume_distinct is
-    True, assumes hyperplanes are distinct in the full space.
-    Returns:
-    - (is_empty, is_unique)
-    - is_empty: whether L_I is empty
-    - is_unique: whether h_j is unique in H_J when restricted to L_I
-    """
-    # Handle I = ∅ separately for speed
-    if not I:
-        key_j = _canonical_fullspace(hyperplanes[j])
-        for j1 in J:
-            if j1 == j:
-                continue
-            if _canonical_fullspace(hyperplanes[j1]) == key_j:
-                return False, False
-        return False, True
-
-    empty, x0, B = _prepare_LI(hyperplanes, I)
-    if empty:
-        return True, None
-
-    key_j = _restrict_key(hyperplanes, x0, B, j)
-    for j1 in J:
-        if j1 == j:
-            continue
-        if _restrict_key(hyperplanes, x0, B, j1) == key_j:
-            return False, False
-    return False, True
-
-
-def empty(
-    j: int,
-    I: list[int],
-    hyperplanes: list[tuple[np.ndarray, F]],
-    inequalities: list[tuple[np.ndarray, F]],
     lp_solver: kFaceCDDBackend | None,
 ) -> bool:
-    """Check if hyperplane at index j intersects W = ∩_{i in I} h_i."""
-    if not inequalities:
-        # No inequalities: just check intersection of hyperplanes
-        h_j = hyperplanes[j]
-        return nonempty_intersection_rref([hyperplanes[i] for i in I] + [h_j]) is False
-    # With inequalities: check intersection of hyperplanes and inequalities
+    """Check if hyperplane at index j intersects W = ∩_{i in I} h_i inside the support inequalities."""
     lp_result = lp_solver.solve(eq_idx=I + [j], solver=LPSolverType.DUAL_SIMPLEX)
-    return not lp_result["interior"]
+    return lp_result["interior"]
+
+
+def _filter_unique_nonempty_J(
+    I: list[int],
+    J: list[int],
+    hyperplanes: list[Tuple[np.ndarray, F]],
+    inequalities: list[Tuple[np.ndarray, F]],
+    lp_solver: kFaceCDDBackend | None,
+) -> list[int]:
+    """
+    From the candidate index set J, remove:
+      - any j with h_j ∩ W = ∅ (respecting inequalities if provided), and
+      - any j whose restriction to L_I duplicates a previously seen restricted hyperplane.
+
+    Order is preserved: first occurrence is kept.
+    If L_I is detected empty by _prepare_LI, return J unchanged to preserve original control flow.
+    """
+    if not J:
+        return J
+
+    # Fast path when I = ∅
+    if not I:
+        seen: Set[Tuple] = set()
+        filtered: List[int] = []
+        for j in J:
+            key = _canonical_fullspace(hyperplanes[j])
+            if key in seen:
+                continue
+            seen.add(key)
+            filtered.append(j)
+        return filtered
+
+    # Prepare coordinates on L_I for restricted keys
+    # print(hyperplanes, I)
+    li_empty, x0, B = _prepare_LI(hyperplanes, I)
+    if li_empty:
+        # Cannot form restricted keys; keep J as is and let recursion discard via original logic
+        return J
+
+    seen: Set[Tuple] = set()
+    filtered: List[int] = []
+    for j in J:
+        key = _restrict_key(hyperplanes, x0, B, j)
+        if key in seen:
+            continue
+        seen.add(key)
+        if key == ("const", "empty"):
+            continue
+        if inequalities and not intersects_support(j, I, lp_solver):
+            continue
+        filtered.append(j)
+    return filtered
 
 
 counter = 0
@@ -227,6 +218,9 @@ def delition_restriction(
     depth: int = 0,
 ):
     """Perform deletion-restriction on hyperplanes with indices in I and J."""
+    # print(f"Depth {depth}: I={I}, J={J}")
+    J = _filter_unique_nonempty_J(I, J, hyperplanes, inequalities, lp_solver)
+
     if not J:  # Whole space LI is one chamber
         global counter, max_depth, avg_depth
         counter += 1
@@ -237,83 +231,58 @@ def delition_restriction(
         return 1
 
     j = J[-1]
-
-    if inequalities:  # If there are inequalities, use CDD-based check
-        is_empty = empty(j, I, hyperplanes, inequalities, lp_solver)
-        if is_empty:
-            return delition_restriction(
-                I, J[:-1], hyperplanes, inequalities, lp_solver, depth + 1
-            )
-
-    is_empty, is_unique = unique_in_J_early(j, I, J, hyperplanes)
-    if not is_empty and is_unique:
-        return delition_restriction(
-            I, J[:-1], hyperplanes, inequalities, lp_solver, depth + 1
-        ) + delition_restriction(
-            I + [j], J[:-1], hyperplanes, inequalities, lp_solver, depth + 1
-        )
-
-    return delition_restriction(
+    c_del = delition_restriction(
         I, J[:-1], hyperplanes, inequalities, lp_solver, depth + 1
     )
+    c_res = delition_restriction(
+        I + [j], J[:-1], hyperplanes, inequalities, lp_solver, depth + 1
+    )
+    return c_del + c_res
 
 
 def number_of_regions(
-    hyperplanes: list[tuple[np.ndarray, F]], inequalities: list[tuple[np.ndarray, F]]
+    hyperplanes: list[tuple[np.ndarray, F]],
+    inequalities: list[tuple[np.ndarray, F]] = [],
+    lp_solver: kFaceCDDBackend | None = None,
 ):
     """Compute the number of regions of the arrangement of hyperplanes."""
     I: list[int] = []
     J = list(range(len(hyperplanes)))
-    lp_solver = kFaceCDDBackend(hyperplanes, inequalities) if inequalities else None
+    print(type(hyperplanes[0][0]), type(hyperplanes[0][0][0]), type(hyperplanes[0][1]))
     return delition_restriction(I, J, hyperplanes, inequalities, lp_solver)
 
 
-n, r, use_epsilons = 1, 7, True
-planes = get_planes(n, r, 0, use_epsilons=use_epsilons)
-print(f"Number of planes for n={n}, r={r}: {sum(len(ks) for v, ks in planes)}")
-hyperplanes = [(v, k) for v, ks in planes for k in ks]
-# hyperplanes = get_resonance_arrangement(5)
-# Toy example: x=0, y=0, x+y=1
-# hyperplanes = [
-#     (np.array([F(1, 1), F(0, 1)], dtype=object), F(0, 1)),  # x=0
-#     (np.array([F(0, 1), F(1, 1)], dtype=object), F(0, 1)),  # y=0
-#     (np.array([F(1, 1), F(1, 1)], dtype=object), F(1, 1)),  # x+y=1
-# ]
-inequalities = get_simplex_inequalities(n, r, use_epsilons=use_epsilons)
-# inequalities = []
-start = perf_counter()
-num_regions = number_of_regions(hyperplanes, inequalities)
-end = perf_counter()
-print(
-    f"Number of regions for n={n}, r={r}: {num_regions}, computed in {end - start:.3f} seconds"
-)
-print(f"Max depth: {max_depth}, Average depth: {avg_depth / counter:.2f}")
-# ---------- Check with the example from the explanation ----------
-# Ambient R^3
-# h1: x + y + z = 1
-# h2: x - z = 0
-# W is a line.
-# h:  x = 0
-# h': x + z = 0  (these should be the same on W)
+def moduli_chambers(n: int, r: int, use_epsilons: bool = True) -> int:
+    """Compute the number of moduli chambers for given n and r."""
+    planes = get_planes(n, r, 0, use_epsilons=use_epsilons)
+    print(f"Number of planes for n={n}, r={r}: {sum(len(ks) for v, ks in planes)}")
+    hyperplanes = [(v, k) for v, ks in planes for k in ks]
+    inequalities = get_simplex_inequalities(n, r, use_epsilons=use_epsilons)
+    lp_solver = kFaceCDDBackend(hyperplanes, inequalities)
+    start = perf_counter()
+    num_regions = number_of_regions(hyperplanes, inequalities, lp_solver)
+    end = perf_counter()
+    print(
+        f"Number of regions for n={n}, r={r}: {num_regions}, computed in {end - start:.3f} seconds"
+    )
+    print(f"Max depth: {max_depth}, Average depth: {avg_depth / counter:.2f}")
+    print(f"Total LP solves: {lp_solver.solve_count if lp_solver else 0}")
+    return num_regions
 
 
-# def vec(*xs):
-#     return np.array([F(x, 1) for x in xs], dtype=object)
+def resonance_chambers(d: int) -> int:
+    """Compute the number of chambers of the resonance arrangement in dimension d."""
+    hyperplanes = get_resonance_arrangement(d)
+    start = perf_counter()
+    num_regions = number_of_regions(hyperplanes, [], None)
+    end = perf_counter()
+    print(
+        f"Number of resonance chambers for d={d}: {num_regions}, computed in {end - start:.3f} seconds"
+    )
+    print(f"Max depth: {max_depth}, Average depth: {avg_depth / counter:.2f}")
+    return num_regions
 
 
-# hyperplanes = [
-#     (vec(1, 1, 1), F(1, 1)),  # h0  (our h1 in text)
-#     (vec(1, 0, -1), F(0, 1)),  # h1  (our h2 in text)
-#     (vec(1, 0, 0), F(0, 1)),  # h2  (h)
-#     (vec(1, 0, 1), F(0, 1)),  # h3  (h')
-# ]
-
-# I = [0, 1]  # indices for W
-# j1 = 2  # h
-# j2 = 3  # h'
-
-# print("Same inside W:", same_in_W(hyperplanes, I, j1, j2))
-
-# # A quick negative check: compare h (x=0) with x=1 inside the same W; not the same.
-# hyperplanes_neg = hyperplanes + [(vec(1, 0, 0), F(1, 1))]  # h4: x = 1
-# print("Same inside W (negative case):", same_in_W(hyperplanes_neg, I, j1, 4))
+if __name__ == "__main__":
+    resonance_chambers(5)
+    # moduli_chambers(1, 7, use_epsilons=True)
