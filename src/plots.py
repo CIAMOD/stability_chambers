@@ -1,19 +1,20 @@
+import argparse
 import math
 import os
+
 import matplotlib.pyplot as plt
 import numpy as np
-import argparse
 
 try:
     from src.utils import (
-        get_plane_intercept_bounds,
         generate_admissible_matrices_fixed_r_prime,
+        get_plane_intercept_bounds,
         get_random_alpha_matrices,
     )
 except ImportError:
     from utils import (
-        get_plane_intercept_bounds,
         generate_admissible_matrices_fixed_r_prime,
+        get_plane_intercept_bounds,
         get_random_alpha_matrices,
     )
 
@@ -256,7 +257,7 @@ def plot_bombed_chambers_n1_r3_d0(n_alphas=1000):
     plt.rcParams.update({"font.size": 16})
 
     # Figure title are the parameters
-    fig.suptitle(f"$n=$1, $r=$3, $d=$0")
+    fig.suptitle("$n=$1, $r=$3, $d=$0")
 
     ax = fig.add_subplot(111)
     ax.set_aspect("equal")

@@ -237,7 +237,9 @@ def calculate_M_fast_tensorized_decimal(
 
 
 # graphs
-def calculate_M_vector(alphas: np.ndarray, d: int, max_N_chunk_size: int = None):
+def calculate_M_vector(
+    alphas: np.ndarray, d: int, max_N_chunk_size: int = None, as_float: bool = False
+):
     """
     Calculate the M vector for the given alpha matrices.
 
@@ -247,6 +249,10 @@ def calculate_M_vector(alphas: np.ndarray, d: int, max_N_chunk_size: int = None)
         Weight system tensor of shape (n_alphas, n, r)
     d : int
         Degree of the bundle
+    max_N_chunk_size : int, optional
+        Maximum size of the N chunks to use, by default None
+    as_float : bool, optional
+        Whether to return the M values as floats, by default False
 
     Returns
     -------
@@ -264,7 +270,7 @@ def calculate_M_vector(alphas: np.ndarray, d: int, max_N_chunk_size: int = None)
 
     # Create empty M vector
     S = calculate_S(n, r)
-    M = np.zeros((n_alphas, S), dtype=INT_DTYPE)
+    M = np.zeros((n_alphas, S), dtype=FLOAT_DTYPE if as_float else INT_DTYPE)
 
     index = 0
     for r_prime in range(1, r):
@@ -272,11 +278,14 @@ def calculate_M_vector(alphas: np.ndarray, d: int, max_N_chunk_size: int = None)
             n, r, r_prime, max_N_chunk_size
         ):
             N_chunk_size = N_chunk.shape[0]
-            M[:, index : index + N_chunk_size] = np.floor(
-                calculate_M_fast_tensorized_decimal(
-                    r, alphas, d, N_chunk, r_prime
-                ).squeeze()
-            )
+            M[:, index : index + N_chunk_size] = calculate_M_fast_tensorized_decimal(
+                r, alphas, d, N_chunk, r_prime
+            ).squeeze()
+            if not as_float:
+                M[:, index : index + N_chunk_size] = np.floor(
+                    M[:, index : index + N_chunk_size]
+                )
+
             index += N_chunk_size
     return M
 
@@ -609,11 +618,11 @@ if __name__ == "__main__":
     # bounds = get_plane_intercept_bounds(np.array([[-1], [-1], [1]]))
     # print(bounds)
 
-    # n, r, d = 2, 3, 0
-    # planes = get_planes(n, r, d, use_epsilons=True)
-    # print(len(planes))
-    # for plane in planes:
-    #     print(plane)
+    n, r, d = 2, 3, 0
+    planes = get_planes(n, r, d, use_epsilons=True)
+    print(len(planes))
+    for plane in planes:
+        print(plane)
 
     # for n in range(1, 9):
     #     ms = [
@@ -711,10 +720,27 @@ if __name__ == "__main__":
     # print(n_planes)
 
     # Compute all plane numbers for n in 1,12 and r i 2,12 into a dict
-    plane_counts = {}
-    for n in range(1, 21):
-        plane_counts[n] = {}
-        for r in range(2, 12):
-            plane_counts[n][r] = count_planes_efficient(n, r)
+    # plane_counts = {}
+    # for n in range(1, 21):
+    #     plane_counts[n] = {}
+    #     for r in range(2, 12):
+    #         plane_counts[n][r] = count_planes_efficient(n, r)
 
-    print(plane_counts)
+    # print(plane_counts)
+    # print(
+    #     calculate_M_vector(
+    #         np.array(
+    #             [
+    #                 [0, 1 / 4 + 0.013, 1 / 2, 3 / 4 + 0.013],
+    #                 [0, 1 / 4 + 0.021, 1 / 2, 3 / 4 + 0.021],
+    #             ]
+    #         ),
+    #         d=0,
+    #     )
+    # )
+    # i = 1
+    # for r_prime in range(1, 4):
+    #     for n_ in generate_admissible_matrices_fixed_r_prime(2, 4, r_prime):
+    #         print(f"i={i}")
+    #         print(n_)
+    #         i += 1

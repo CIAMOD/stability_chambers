@@ -5,23 +5,23 @@ import sys
 
 try:
     from src.montecarlo import min_bound_chambers
-    from src.tree import compute_tree
     from src.morphs import morph_info
+    from src.tree import compute_tree
     from src.utils import (
         count_planes,
-        print_planes,
         explore_intercept_bounds,
         explore_intercept_bounds_mod_r_n1_rp,
+        print_planes,
     )
-except:
+except ImportError:
     from montecarlo import min_bound_chambers
-    from tree import compute_tree
     from morphs import morph_info
+    from tree import compute_tree
     from utils import (
         count_planes,
-        print_planes,
         explore_intercept_bounds,
         explore_intercept_bounds_mod_r_n1_rp,
+        print_planes,
     )
 
 

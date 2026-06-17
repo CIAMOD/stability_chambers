@@ -1,6 +1,7 @@
-import numpy as np
 import itertools
 from typing import Generator
+
+import numpy as np
 
 
 def pullback(alphas: np.ndarray, d: np.array, sigma: list[int] | tuple[int]):
@@ -211,3 +212,8 @@ if __name__ == "__main__":
 
     print("Dual operation")
     print(dualization(alpha, d))
+
+    print(
+        type(generate_d_invariant_transformations),
+        type(generate_d_invariant_transformations(2, 4, 1)),
+    )
